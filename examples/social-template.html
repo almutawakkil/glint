@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glint · Local social demonstration</title><style>/*STYLE*/
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:30px 0}.demo-challenge{padding:24px 0;border-top:1px solid var(--line)}.demo-challenge fieldset{display:grid;gap:15px}.demo-challenge label{display:block;font-size:12px}.demo-challenge input:not([type=checkbox]),.demo-challenge select{display:block;width:100%;max-width:100%;padding:10px;margin:6px 0;background:var(--surface);border:1px solid var(--line);border-radius:6px}.demo-challenge ul{font-size:13px}@media(max-width:560px){.columns{grid-template-columns:1fr}}</style><body><div id="app" class="shell"><header class="topbar"><span class="brand"><span>glint</span></span><span class="small muted">ISOLATED LOCAL DEMO</span></header><main><section class="intro"><p class="eyebrow">SCENARIO G · FICTIONAL PEOPLE</p><h1>A little presence.</h1><p class="muted">An in-memory demonstration. No accounts, server, messages or uploads. Refresh to reset.</p></section><div class="button-row"><button class="button primary" id="run">Connect Amina & Sam</button><button class="button" id="share" disabled>Share “Studying”</button><button class="button" id="age" disabled>View five hours later</button><button class="button" id="revoke" disabled>Revoke sharing</button><button class="button" id="block" disabled>Block connection</button></div><div class="columns"><section class="panel"><h2><span class="friend-glint" aria-hidden="true"></span>Amina</h2><div id="amina"></div></section><section class="panel"><h2>Sam’s view</h2><div id="sam"></div></section></div><p id="demo-status" role="status" class="muted"></p><p class="small muted">Circle membership permits seeing member names. It does not grant access to a person’s status. Only an accepted friendship grants access to explicitly shared fields in this design. Invitations are one-use and expire; codes here are demonstration data.</p><section class="demo-challenge panel"><h2>A circle challenge</h2><p class="small muted">Recreation only, entered by hand. No external game account or integration. Results are shared with participating members of the Study group.</p>
+<fieldset id="challenge-form" disabled>
+<label>Challenge name<input id="challenge-name" value="Word puzzle" maxlength="60"></label>
+<label>Result type<select id="challenge-type"><option value="attempts">Attempts (count)</option><option value="score">Score (points)</option><option value="time">Time (seconds)</option><option value="completion">Completion only</option></select></label>
+<label>Preference<select id="challenge-better"><option value="lower">Lower first</option><option value="higher">Higher first</option><option value="none">No ranking</option></select></label>
+<div class="button-row"><button id="create-challenge" class="button">Sam creates challenge</button><button id="join-challenge" class="button" disabled>Amina joins</button></div>
+<label>Amina’s result<input id="challenge-value" type="number" min="0" max="1000000000" value="3"></label>
+<label><input type="checkbox" id="challenge-done" checked> Completed</label>
+<div class="button-row"><button id="report-challenge" class="button" disabled>Save result</button><button id="withdraw-challenge" class="button" disabled>Withdraw & remove results</button></div>
+</fieldset><p id="challenge-status" role="status" class="small muted"></p><ul id="challenge-results"></ul></section></main><footer>Encourage friends over life. Compete over puzzles.</footer></div><script>/*MOCK*/</script><script>
+const network=new GlintSocialMock.MockNetwork(),a=network.user('Amina'),b=network.user('Sam');let connected=false,now=Date.now(),family,study,challenge;
+const el=id=>document.getElementById(id);
+function draw(){el('amina').textContent=connected?'Friends with Sam. Shared circles: Family, Study group. Personal notes, trackers and focus history stay private.':'No online identity is created by personal Glint. These two identities exist only in this demonstration.';
+try{const s=network.view(b.id,a.id,now);el('sam').textContent=s?(s.status||'No activity shared')+' · Last shared '+Math.floor(s.ageMs/3600000)+' hours ago. '+(s.stale?'May no longer apply.':'A snapshot, not live presence.'):'Nothing shared. A quiet day is welcome.';}catch{el('sam').textContent='No authorized connection. No status is visible.';}}
+el('run').onclick=()=>{const r=network.request(a.id,b.code);network.accept(b.id,r);family=network.circle(a.id,'Family');study=network.circle(b.id,'Study group');network.join(b.id,network.invite(a.id,family));network.join(a.id,network.invite(b.id,study));connected=true;el('challenge-form').disabled=false;el('run').disabled=true;for(const id of ['share','age','revoke','block'])el(id).disabled=false;el('demo-status').textContent='Friend request explicitly accepted. Both people joined two private circles with separate invitations.';draw();};
+el('share').onclick=()=>{network.share(a.id,{status:'Studying'},now);el('demo-status').textContent='Preview of the entire shared payload: status “Studying” and an update timestamp. No personal database.';draw();};
+el('age').onclick=()=>{now+=5*3600000;draw();};el('revoke').onclick=()=>{network.unshare(a.id);el('demo-status').textContent='Shared status removed immediately from subsequent reads.';draw();};
+el('block').onclick=()=>{network.block(a.id,b.id);el('challenge-form').disabled=true;el('challenge-results').replaceChildren();for(const id of ['share','age','revoke','block'])el(id).disabled=true;el('demo-status').textContent='Connection blocked. Reads are denied even though the circle records still exist.';draw();};draw();
+function challengeAction(fn){try{fn();}catch(e){el('challenge-status').textContent=e.message;}}
+function drawResults(){
+const key=Glint.puzzleKey(new Date(now)),rows=network.results(a.id,challenge,key),list=el('challenge-results');
+list.replaceChildren();
+el('challenge-status').textContent='Shared day '+key+' · 3:30 AM America/Chicago · honor system';
+for(const row of rows){const li=document.createElement('li');li.textContent=row.name+' · '+(row.complete?'Completed':'Left open')+(row.value===null?'':' · '+row.value+' '+({attempts:'attempts',score:'points',time:'seconds'}[network.challenges.get(challenge).resultType]));list.append(li);}
+}
+el('challenge-type').onchange=()=>{
+const completion=el('challenge-type').value==='completion';
+el('challenge-better').disabled=completion;if(completion)el('challenge-better').value='none';
+el('challenge-value').disabled=completion;
+};
+el('create-challenge').onclick=()=>challengeAction(()=>{
+const type=el('challenge-type').value,better=type==='completion'?'none':el('challenge-better').value;
+challenge=network.challenge(b.id,study,el('challenge-name').value,type,better);
+for(const key of ['challenge-name','challenge-type','challenge-better'])el(key).disabled=true;el('create-challenge').disabled=true;el('join-challenge').disabled=false;
+el('challenge-status').textContent='Sam created a private circle challenge. Amina has not joined or shared a result.';
+});
+el('join-challenge').onclick=()=>challengeAction(()=>{network.participate(a.id,challenge);el('join-challenge').disabled=true;el('report-challenge').disabled=false;el('withdraw-challenge').disabled=false;drawResults();});
+el('report-challenge').onclick=()=>challengeAction(()=>{
+const type=network.challenges.get(challenge).resultType;
+network.report(a.id,challenge,{value:type==='completion'?null:Number(el('challenge-value').value),complete:el('challenge-done').checked},Glint.puzzleKey(new Date(now)));
+drawResults();
+});
+el('withdraw-challenge').onclick=()=>challengeAction(()=>{network.withdrawChallenge(a.id,challenge);el('challenge-results').replaceChildren();el('challenge-status').textContent='Participation withdrawn; Amina’s reported results removed.';el('report-challenge').disabled=true;el('withdraw-challenge').disabled=true;el('join-challenge').disabled=false;});
+</script></body></html>

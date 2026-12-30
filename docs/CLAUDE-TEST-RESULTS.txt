@@ -1,0 +1,9 @@
+Reference harnesses only, separate from canonical test count.
+
+CLAUDE V1
+
+37 passed, 0 failed.
+
+CLAUDE V2
+
+18 passed, 0 failed.

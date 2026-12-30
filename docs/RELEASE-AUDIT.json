@@ -1,0 +1,29 @@
+{
+  "version": "1.2.0-rc.2",
+  "dataSchema": 4,
+  "tests": {
+    "passed": 90,
+    "failed": 0,
+    "skipped": 0
+  },
+  "staticHosting": {
+    "rootAndSubpathHTTP": "passed, exact bytes",
+    "relativeResources": "passed",
+    "manifestScope": "relative ./",
+    "precacheAndUpdates": "passed in worker simulation; actual browser pending",
+    "personalData": "schema migrations and exact source backup tested; worker never mutates personal storage"
+  },
+  "browser": {
+    "attempted": true,
+    "rendered": false,
+    "reason": "Missing Chromium; official download HTTP 403"
+  },
+  "publication": "not performed",
+  "userApprovedVisualFoundation": "unchanged original V1 CSS; final light rendering pending",
+  "packaging": {
+    "extractedRebuild": "byte-identical",
+    "extractedTestsPassed": 90,
+    "implementationSha256": "63bd96989b4d0adef7fdfaf074403ef162bc2e8d057e9ee7976ed63ad1c8d6f5",
+    "details": "RELEASE-CONSISTENCY.json"
+  }
+}

@@ -1,0 +1,233 @@
+/* Canonical integration layer. claude-v1.css is copied byte-for-byte.
+   This file connects RC2 semantics/controls to that visual foundation. */
+:root{--peach:#d8b39b;--neutral:var(--neutral-glow);--muted:var(--fg-soft);--accent:var(--fg);--accent-ink:var(--bg)}
+#app.shell{padding:0;isolation:isolate}
+header.topbar{height:auto;min-height:80px}
+.brand{color:var(--fg);text-decoration:none}
+.brand-icon{width:22px;height:22px}
+.icon-button{border:0;background:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--fg-soft);font-size:25px;flex-shrink:0}
+.icon-button svg{width:22px;height:22px}
+.icon-button:hover{background:var(--hairline)}
+main{min-height:65vh;outline:none}
+nav.tabbar{position:fixed;left:50%;transform:translateX(-50%);width:min(100%,520px);z-index:40;
+  border-top:none;border-radius:var(--radius-l) var(--radius-l) 0 0;
+  background:color-mix(in srgb, var(--bg) 70%, transparent);
+  box-shadow:0 -1px 0 var(--hairline),0 -12px 24px -16px rgba(0,0,0,.12)}
+.tabbar__btn{color:var(--fg-soft)}
+.tabbar__btn[aria-current=page] span{font-weight:650}
+footer{padding:0 24px 100px;display:flex;justify-content:space-between;gap:10px;font-size:10px;color:var(--fg-soft)}
+.local-mark{white-space:nowrap}.local-mark>span{font-size:18px;vertical-align:middle}
+h2,h3,p{margin-top:0}h2{font-family:var(--font-display);font-weight:500;font-size:21px}
+.hero{position:relative;padding:9px 0 20px}
+.hero .dateline{font-size:13px;letter-spacing:0;text-transform:none;color:var(--fg-soft);margin-bottom:7px}
+.hero h1.heading{max-width:none;font-size:26px;letter-spacing:0;line-height:1.25;margin-bottom:9px}
+.hero-actions{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.tone-button{border:0;background:none;padding:5px 0;font-size:12px;color:var(--fg-soft);cursor:pointer}
+.tone-button span{margin-left:7px}
+.progress-caption{font-size:11px;color:var(--fg-soft);display:flex;align-items:center;gap:5px}
+.progress-stars{font-size:12px;letter-spacing:1px;color:var(--emerald);text-shadow:0 0 6px color-mix(in srgb,var(--emerald) 70%,transparent)}
+.atmosphere-key{margin-top:5px;max-width:350px}
+.atmosphere-key summary{font-size:11px;color:var(--fg-soft);padding:5px 0;cursor:pointer}
+.atmosphere-key p{font-size:12px;line-height:1.5;color:var(--fg-soft);margin:7px 0}
+/* The day as an evolving artwork: the hero caption flashes once on completion,
+   and the composition gains a persistent ribbon. See ATMOSPHERE.md. */
+.completion-bloom .heading{animation:glint-complete 900ms ease-out}
+@keyframes glint-complete{0%{opacity:.4;transform:translateY(3px)}45%{opacity:1;transform:translateY(-1px)}100%{opacity:1;transform:none}}
+.puzzle-badge{display:inline-flex;align-items:center;color:var(--emerald);font-weight:600}
+.intentions .panel__title{font-family:var(--font-ui);font-size:13px;font-weight:400;letter-spacing:0;margin-bottom:12px}
+.intention-list{list-style:none;padding:0;margin:7px 0 0}
+.intention-list li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--hairline)}
+.intention-list li:last-child{border-bottom:0}
+.intention-list .check{color:var(--bg);font-size:13px;padding:0;cursor:pointer}
+.check[aria-pressed=true]{background:var(--fg);border-color:var(--fg)}
+.intention-text{overflow-wrap:anywhere;font-size:15.5px}
+.done .intention-text{color:var(--fg-soft);text-decoration:line-through;text-decoration-color:var(--hairline-strong)}
+.more-button{width:28px;height:28px;flex:0 0 28px;border:0;background:none;color:var(--fg-soft);border-radius:50%;font-size:18px;padding:0}
+.more-button:hover{background:var(--hairline)}
+.add-intention input{min-width:0;color:var(--fg)}
+.add-intention input::placeholder{color:var(--fg-soft)}
+.add-intention button{font-size:22px}
+.empty{font-size:13px;color:var(--fg-soft);line-height:1.5;margin:14px 0 0}
+.discovery-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;color:var(--fg-soft)}
+.eyebrow{font-family:var(--font-ui);font-weight:400;font-size:11px;letter-spacing:.04em;color:var(--fg-soft)}
+.discovery-header>span:last-child{font-family:var(--font-display);font-size:21px;color:var(--emerald)}
+.discovery h2,.discovery-teaser h2,.discovery-full h2{font-family:var(--font-display);font-size:21px;font-weight:500;line-height:1.35;letter-spacing:0;margin:0 0 9px}
+.discovery-body{font-family:var(--font-display);font-size:19px;line-height:1.5;margin:0}
+.discovery-credit{display:flex;align-items:baseline;justify-content:space-between;gap:9px;font-size:11px;color:var(--fg-soft);margin-top:14px}
+.discovery-credit a{text-underline-offset:3px}
+.daily-link{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-top:1px solid var(--hairline);background:none;padding:15px 0 0;margin-top:19px;font-size:13px;color:var(--fg);cursor:pointer}
+.check-in>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;font-size:13px;min-height:26px}
+.check-in>summary::-webkit-details-marker{display:none}
+.summary-hint{font-size:11px;color:var(--fg-soft)}.summary-hint b{font-size:16px;font-weight:400;margin-left:10px}
+.check-in[open] .summary-hint b{display:inline-block;transform:rotate(45deg)}
+.check-in-body{padding-top:12px}
+.tracker-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--hairline)}
+.tracker-line>span{font-size:12px;flex-shrink:0;color:var(--fg-soft)}
+.tracker-controls{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px}
+.tracker-line .chip{font-size:11px;padding:7px 10px;min-height:32px}
+.text-button{border:0;background:none;color:var(--fg-soft);font-size:11px;line-height:1.5;padding:8px 0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.focus-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.focus-strip h3{font-family:var(--font-ui);font-size:13px;font-weight:400;margin:0}
+.focus-strip p{font-size:11px;color:var(--fg-soft);margin:3px 0 0;max-width:220px}
+.focus-strip:not(:has(#focus-clock)) p{display:none}
+.timer{font-family:var(--font-display);font-size:30px;font-variant-numeric:tabular-nums}
+.button{border:1px solid var(--hairline-strong);border-radius:999px;padding:10px 17px;font-size:13px;line-height:1.35;min-height:40px;background:transparent;color:var(--fg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none}
+.button.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.button:active{transform:scale(.97)}
+.button:disabled{opacity:.45;cursor:default}
+.button-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.focus-long{font-size:12px;color:var(--fg-soft);margin:8px 0 16px}
+.sessions-list{font-size:11px;color:var(--fg-soft);padding:0 4px 16px}
+.sessions-list button{border:0;background:none;font-size:11px;text-decoration:underline;padding:4px;margin-left:8px}
+.note-area{padding:4px 4px 14px}
+.note-area summary{font-size:12px;color:var(--fg-soft);cursor:pointer}
+.note-area textarea{width:100%;min-height:100px;margin-top:12px;padding:13px;background:var(--surface);border:1px solid var(--hairline-strong);border-radius:16px;color:var(--fg);resize:vertical}
+.note-hint{font-size:10px;color:var(--fg-soft);margin:5px 0 0}
+.intro{padding:12px 0 5px}.intro .eyebrow{font-size:12px;margin-bottom:8px}
+.intro h1.heading{font-size:26px;margin-bottom:16px}
+.intro>p:last-child{font-size:13px;line-height:1.5;color:var(--fg-soft);margin-top:-6px;margin-bottom:19px}
+.puzzle-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.puzzle-top h2{font-family:var(--font-ui);font-size:13px;font-weight:400;margin:0}
+.puzzle-help{font-size:12px;color:var(--fg-soft);margin:8px 0 0}
+.puzzle-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;max-width:260px;margin:16px auto 0;background:var(--hairline-strong);padding:4px;border-radius:16px}
+.cell{position:relative;aspect-ratio:1;background:var(--surface);border:0;border-radius:6px;font-family:var(--font-display);font-size:22px;display:flex;align-items:center;justify-content:center;color:var(--fg);cursor:pointer;min-width:0}
+.cell.given{color:var(--fg-soft);background:var(--ivory-soft)}
+:root[data-theme=dark] .cell.given{background:#23262c}
+.cell:nth-child(4n+2){margin-right:3px}.cell:nth-child(n+5):nth-child(-n+8){margin-bottom:3px}
+.cell.selected{box-shadow:inset 0 0 0 2px var(--fg)}
+.cell.conflict:after{content:"!";position:absolute;top:2px;right:4px;font:11px var(--font-ui);text-decoration:underline}
+.cell:focus-visible{outline-offset:-4px}
+.keypad{display:flex;gap:8px;justify-content:center;margin-top:16px}
+.keypad button{width:44px;height:44px;border-radius:50%;border:1px solid var(--hairline-strong);background:transparent;font-family:var(--font-display);font-size:18px;color:var(--fg)}
+.keypad button:disabled{opacity:.4}
+.puzzle-message{font-size:12px;color:var(--fg-soft);margin:13px 0 2px;min-height:19px}
+#puzzle-complete{font-family:var(--font-display);font-size:21px;padding:12px 0}
+.puzzle-notes summary{font-size:11px;color:var(--fg-soft);cursor:pointer}
+.small{font-size:12px;line-height:1.6}.muted{color:var(--fg-soft)}
+.calendar.panel{padding:16px}
+.weekday{text-align:center;color:var(--fg-soft);font-size:10px}
+.history-head{display:flex;align-items:center;justify-content:space-between}
+.history-head h2{font-family:var(--font-ui);font-size:14px;margin:0}
+.day-tile{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1;min-width:0;border-radius:50%;border:1px solid var(--hairline);background:var(--ivory-soft);padding:5px;color:var(--fg);font-size:10px;display:flex;align-items:center;justify-content:center}
+:root[data-theme=dark] .day-tile{background:#23262c}
+.day-tile.recorded:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 25% 20%,var(--hue),transparent 70%),radial-gradient(circle at 80% 80%,var(--hue2),transparent 70%),radial-gradient(circle at 55% 55%,var(--hue),transparent 85%);filter:saturate(var(--energy,.78)) brightness(calc(.85 + var(--energy,.78) * .2));opacity:.5}
+/* A miniature of the day's own generative composition, not a flat wash. */
+.day-tile .art-layer{position:absolute;inset:0;z-index:-1;border-radius:50%;overflow:hidden}
+.day-tile .art-blob{filter:blur(5px) saturate(var(--art-sat,1)) brightness(calc(var(--day-light,1) * var(--luminosity,1)));opacity:.64;animation:none!important}
+.day-artwork{position:relative;width:100%;aspect-ratio:16/10;border-radius:20px;overflow:hidden;margin:4px 0 16px;background:var(--ivory-soft)}
+:root[data-theme=dark] .day-artwork{background:#1b1d22}
+.day-artwork .art-layer{position:absolute;inset:0}
+.day-artwork .art-blob{filter:blur(22px) saturate(var(--art-sat,1)) brightness(calc(var(--day-light,1) * var(--luminosity,1)));opacity:.75;mix-blend-mode:multiply}
+:root[data-theme=dark] .day-artwork .art-blob{mix-blend-mode:screen;opacity:.55}
+.day-tile[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--fg)}
+.day-tile.today{text-decoration:underline;text-underline-offset:3px}
+.record-marker{position:absolute;bottom:0;right:6px;font-size:10px}
+.history-detail h3{font-family:var(--font-display);font-weight:400;font-size:19px;line-height:1.4}
+.history-detail li{font-size:14px;margin:7px 0}.history-detail ul{padding-left:18px}
+.history-note{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.history-metrics{display:flex;flex-wrap:wrap;gap:12px;color:var(--fg-soft);font-size:12px;margin:16px 0}
+.legacy-board summary{font-size:11px;cursor:pointer}
+.archive-grid{display:grid;grid-template-columns:repeat(4,1fr);max-width:220px;margin:12px 0;border:1px solid var(--hairline-strong)}
+.archive-grid span{padding:10px;text-align:center;border:1px solid var(--hairline);font-family:var(--font-display)}
+dialog{position:fixed;inset:auto 0 0;margin:0 auto;background:var(--bg);color:var(--fg);width:100%;max-width:520px;max-height:88dvh;overflow:auto;border:0;border-radius:24px 24px 0 0;padding:24px 24px calc(32px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px #0003}
+dialog::backdrop{background:#0a0a0c66}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.dialog-head .eyebrow{font-size:10px;margin:0}
+dialog h2{font-family:var(--font-display);font-size:22px;font-weight:500;margin-bottom:16px}
+dialog>p.muted{font-size:13px;line-height:1.5}
+select{background:var(--surface);color:var(--fg);border:1px solid var(--hairline-strong);border-radius:9px;padding:8px;max-width:65%;font-size:13px}
+.setting-row{font-size:13px}
+fieldset{border:0;padding:0;margin:18px 0}legend{font-size:13px;margin-bottom:10px}
+.checks{display:flex;gap:12px;flex-wrap:wrap}.checks label{font-size:12px;display:flex;gap:5px;align-items:center;min-height:30px}
+input[type=checkbox]{accent-color:var(--fg);width:17px;height:17px}
+.settings-section{border-top:1px solid var(--hairline);padding-top:17px;margin-top:20px}
+.settings-section h3{font-size:14px;font-weight:500}
+#editor-fields label{display:block;font-size:13px;margin-bottom:16px}
+#editor-fields input:not([type=checkbox]),#editor-fields select{display:block;width:100%;max-width:100%;font-size:16px;background:var(--surface);border:1px solid var(--hairline-strong);border-radius:10px;padding:10px;margin-top:7px}
+#editor-fields input[type=checkbox]{vertical-align:middle}
+.file-button{position:relative;overflow:hidden;cursor:pointer}
+.file-button input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.file-button:focus-within{outline:2px solid var(--fg);outline-offset:3px}
+.field-error{font-size:12px;border-left:2px solid var(--fg-soft);padding-left:12px}
+.retention-box{padding:12px;border:1px solid var(--hairline);border-radius:12px;font-size:12px}
+dialog details>summary{font-size:12px;cursor:pointer;padding:10px 0}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;background:var(--fg);color:var(--bg);padding:10px 17px;border-radius:18px;font-size:12px;max-width:calc(100% - 30px);width:max-content}
+#toast button{border:0;background:none;color:inherit;text-decoration:underline;padding:5px 0;margin-left:12px}
+#storage-alert,#update{position:relative;z-index:45;background:var(--ivory-soft);color:var(--fg);padding:12px 20px;font-size:12px;text-align:center}
+:root[data-theme=dark] #storage-alert,:root[data-theme=dark] #update{background:#23262c}
+#update button{background:none;border:0;color:inherit;padding:5px;text-decoration:underline}
+#active-focus-banner{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;font-size:12px;color:var(--fg-soft)}
+#active-focus-banner[hidden]{display:none}
+#return-focus{background:none;border:0;font-size:12px;color:var(--fg);text-decoration:underline}
+#banner-focus-clock{font-variant-numeric:tabular-nums;margin-left:8px}
+.skip{position:fixed;top:-100px;z-index:100;background:var(--fg);color:var(--bg);padding:10px}
+.skip:focus{top:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;padding:0;margin:-1px;border:0}
+body.inactive *{animation-play-state:paused!important}
+@media(max-width:560px){input,textarea,select,.add-intention input{font-size:16px}.hero h1.heading{font-size:26px}main{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}}
+@media(max-width:350px){main{padding-left:18px;padding-right:18px}.panel{padding:20px}.panel--tight{padding:16px}.tracker-line{flex-wrap:wrap}.tracker-controls{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){.atmosphere{display:none}.panel,.day-tile{border:1px solid CanvasText}.cell.selected{outline:2px solid Highlight}.check[aria-pressed=true]{outline:2px solid Highlight}}
+.source-day{margin-top:15px;font-size:12px}
+.source-day summary{cursor:pointer;color:var(--fg-soft)}
+.source-day pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.6;background:var(--hairline);padding:12px;border-radius:12px}
+#source-archives .text-button{margin-right:8px}
+.discovery-proof{margin-top:12px}
+.discovery-proof summary{font-size:11px;color:var(--fg-soft);cursor:pointer}
+.discovery-proof p{margin:8px 0 0}
+.friend-glint{display:inline-block;position:relative;width:40px;height:34px;vertical-align:middle;margin-right:10px;pointer-events:none}
+.friend-glint:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,var(--blue),transparent 70%);filter:blur(4px)}
+.day-tile.recorded:after{content:"";position:absolute;top:4px;right:5px;width:4px;height:4px;border-radius:50%;background:var(--fg);box-shadow:0 0 7px var(--emerald);opacity:var(--progress,0)}
+.game-marker{position:absolute;bottom:1px;left:5px;font-size:9px}
+/* The living atmosphere: the entire canvas is the Glint. Every layer below
+   reads the same independent inputs (direction/rhythm hue, mood hue, energy,
+   local time of day, water/caffeine, puzzle completion) that used to be
+   crammed into one small corner object. See ATMOSPHERE.md for the mapping. */
+.atmosphere__glow{filter:saturate(var(--art-sat,.9)) brightness(calc(var(--day-light,1) * var(--luminosity,1)));transition:filter 3s ease,opacity 3s ease;opacity:calc(var(--glow-opacity,.55) * var(--luminosity,1))}
+.atmosphere:before,.atmosphere:after{content:"";position:absolute;inset:0;pointer-events:none}
+.atmosphere:before{background:radial-gradient(ellipse at 70% 12%,#f3c88b,transparent 60%);opacity:calc(var(--warmth,.2) * .32);transition:opacity 4s ease}
+.atmosphere:after{background:radial-gradient(ellipse at 22% 70%,#6679a9,transparent 66%);opacity:calc(var(--depth,.2) * .3);transition:opacity 4s ease}
+.atmosphere__glow:before{content:"";position:absolute;inset:5%;border-radius:45%;background:radial-gradient(ellipse at 62% 34%,#fff,transparent 53%);opacity:var(--water,0);transition:opacity 1.2s ease}
+.atmosphere__glow:after{content:"";position:absolute;inset:8%;background:repeating-linear-gradient(117deg,transparent 0 48px,#ffffff70 49px,transparent 52px 84px);mask-image:radial-gradient(ellipse,#000,transparent 65%);opacity:var(--caffeine,0);transition:opacity 1.2s ease}
+/* Horizon: a quiet warm-to-cool band tracking local time of day, the one
+   layer that changes continuously through the day rather than on an event. */
+.atmosphere__horizon{position:absolute;inset:0;background:
+    linear-gradient(170deg,color-mix(in srgb,#f7c982 calc(var(--warmth,.2) * 85%),transparent) 0%,transparent 48%),
+    linear-gradient(0deg,color-mix(in srgb,#5f7aa6 calc(var(--depth,.2) * 80%),transparent) 0%,transparent 54%);
+  mix-blend-mode:multiply;opacity:.55;transition:background 4s ease}
+:root[data-theme=dark] .atmosphere__horizon{mix-blend-mode:soft-light;opacity:.85}
+/* Generative wallpaper: a deterministic, seeded composition of soft
+   overlapping organic forms (see core.js composition()) in the spirit of an
+   abstract iPhone-generation wallpaper — translucent surfaces, layered
+   color and optical depth, rather than a flat gradient with faint patches.
+   Each <i.art-blob> is one form, positioned/sized/rotated by its own
+   custom properties, computed per calendar day so it's reconstructible
+   from stored data alone. */
+.art-layer{position:absolute;inset:0;overflow:hidden;mix-blend-mode:normal}
+.art-blob{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);
+  transform:translate(-50%,-50%) rotate(var(--rot));border-radius:38% 62% 61% 39%/42% 38% 62% 58%;
+  background:radial-gradient(ellipse at 38% 32%,var(--hue),transparent 72%);
+  filter:blur(calc(14px + var(--softness,1.8) * 6px)) saturate(var(--art-sat,.9)) brightness(calc(var(--day-light,1) * var(--luminosity,1)));
+  opacity:calc(.5 * var(--luminosity,1));mix-blend-mode:soft-light;transition:filter 3s ease,opacity 3s ease}
+.art-blob:nth-child(odd){mix-blend-mode:multiply}
+:root[data-theme=dark] .art-blob{mix-blend-mode:screen}
+:root[data-theme=dark] .art-blob:nth-child(odd){mix-blend-mode:lighten}
+/* Ribbons: one persistent curved streak per completed intention, up to five —
+   the artistic response to accomplishment, bounded and never a score. */
+.art-ribbon{position:absolute;left:var(--x);top:var(--y);width:var(--len);height:14%;
+  transform:translate(-50%,-50%) rotate(var(--rot));border-radius:999px;
+  background:linear-gradient(90deg,transparent,var(--hue) 35%,var(--hue) 65%,transparent);
+  filter:blur(7px) saturate(1.2) brightness(calc(var(--day-light,1) * var(--luminosity,1)));
+  opacity:.6;mix-blend-mode:soft-light;animation:glint-ribbon-in 900ms ease-out backwards}
+:root[data-theme=dark] .art-ribbon{mix-blend-mode:screen;opacity:.42}
+@keyframes glint-ribbon-in{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--rot)) scale(.7)}100%{opacity:.6;transform:translate(-50%,-50%) rotate(var(--rot)) scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ .atmosphere__glow.animate ~ .art-layer .art-blob{animation:glint-drift var(--drift,40s) ease-in-out infinite alternate}
+ .atmosphere__glow.animate ~ .art-layer .art-blob:nth-child(2n){animation-direction:alternate-reverse}
+ @keyframes glint-drift{from{transform:translate(-50%,-50%) rotate(var(--rot)) scale(1)}to{transform:translate(calc(-50% + 3%),calc(-50% - 2%)) rotate(calc(var(--rot) + 6deg)) scale(1.06)}}
+}
+@media(prefers-reduced-motion:reduce){.art-blob,.art-ribbon,.atmosphere__glow{transition:none!important;animation:none!important}}
+.other-games h2{font-family:var(--font-ui);font-size:13px;margin:0 0 8px}
+.external-game{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:12px;overflow-wrap:anywhere}
+.external-game+.external-game{border-top:1px solid var(--hairline)}
+@media(max-width:350px){.keypad{gap:5px}}

@@ -1,0 +1,13 @@
+# Optional external daily game records
+
+Enable Wordle and Krillion individually in Settings. Other daily games is hidden on Daily when neither is enabled. Disabling a game hides its quick-entry control without deleting history. There are no external integrations, authentication, scraping, streaks, alerts or leaderboards.
+
+Daily defaults to the current device-local calendar date, and the editor exposes Played on for correction. gameResults[YYYY-MM-DD][wordle|krillion] is independent of Glint's 03:30 America/Chicago window. Travel changes the default date but never relabels existing results. A different external game's own time zone is not inferred; choose the date you mean. Moving an entry to an occupied date is rejected, leaving both unchanged. History shows all recorded games even when disabled; edit/remove from there. Game-only days receive a calendar marker. Shared puzzle and external local-date results remain separately labeled.
+
+Each result has policy local-date-v1, complete, value, elapsedMs and text. Wordle uses complete=true and integer value 1–6, or complete=false and value=null for unsuccessful. Optional duration is entered in seconds and stored in milliseconds. Krillion stores free-form result text up to 160 characters, value=null and optional elapsedMs; complete means a result was recorded, not that a victory or physiological/emotional conclusion was inferred. Validation bounds duration to seven days as an input guard, not an expected completion time.
+
+The official page https://krillion.io/ was opened December 30, 2026. It exposed navigation but no verifiable detailed result/scoring format. Similar-named sites and secondary descriptions differed, so no fixed Krillion range or invented win condition is enforced. A person can type a score, depth, or copied summary in their own words. Glint stores no game answers or protected puzzle content.
+
+The existing in-memory social challenge model already uses complete/value/elapsedMs and a date policy. Those compatible concepts are reused here rather than duplicating challenge mechanics. A future explicit sharing adapter must preserve the local date policy and preview only selected results; it must never silently translate them into a Chicago competition window. Current records have no shared flag and are never uploaded. No new live social implementation is included.
+
+Schema 4 validates these records, exports/restores them and includes game-only dates in reviewed retention. Removing a personal day's entries leaves recreational results. Delete a result explicitly or use reviewed retention/delete-all. Older schema-3 Glint rejects the new database instead of dropping unknown records.

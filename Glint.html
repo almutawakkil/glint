@@ -1,0 +1,3263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f5ef"><meta name="description" content="A little brightness in your day. A quiet place for intentions, a tiny puzzle, and something to discover. Private, offline, yours.">
+
+<meta name="color-scheme" content="light dark">
+<title>Glint · A little brightness</title>
+
+<style>/* Glint — styles
+   Type: system font stacks only (see DESIGN.md — ensures true offline/local-file
+   parity between the hosted PWA and the standalone HTML edition, with no
+   network font requests and no bundled font-licensing weight).
+   Color: see DESIGN.md token table. */
+
+:root{
+  --ink:#15171c;
+  --ink-soft:#2a2d35;
+  --ivory:#f7f5ef;
+  --ivory-soft:#eceae2;
+  --paper:#ffffff;
+  --line:rgba(21,23,28,0.10);
+  --line-strong:rgba(21,23,28,0.18);
+  --text:#1c1e24;
+  --text-soft:#5b5e68;
+  --text-faint:#8a8d96;
+
+  --sage:#8fa998;
+  --amber:#d9a85c;
+  --blue:#6e8ca0;
+  --lavender:#a796c4;
+  --emerald:#4f9c82;
+  --neutral-glow:#cfcabd;
+
+  --radius-s:10px;
+  --radius-m:16px;
+  --radius-l:26px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px;
+
+  --dur-fast:140ms;
+  --dur-med:320ms;
+  --dur-slow:900ms;
+  --ease:cubic-bezier(.25,.8,.35,1);
+
+  --shadow-soft:0 1px 2px rgba(21,23,28,0.05), 0 8px 24px -12px rgba(21,23,28,0.16);
+  --font-display: ui-serif, Georgia, "Iowan Old Style", "Palatino Linotype", "URW Palladio L", serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  color-scheme: light;
+  --bg: var(--ivory);
+  --surface: var(--paper);
+  --fg: var(--text);
+  --fg-soft: var(--text-soft);
+  --fg-faint: var(--text-faint);
+  --hairline: var(--line);
+  --hairline-strong: var(--line-strong);
+}
+
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0f1013;
+  --surface:#1a1c21;
+  --fg:#eeece6;
+  --fg-soft:#b4b2ac;
+  --fg-faint:#7d7c79;
+  --hairline:rgba(238,236,230,0.10);
+  --hairline-strong:rgba(238,236,230,0.18);
+  --shadow-soft:0 1px 2px rgba(0,0,0,0.3), 0 10px 30px -14px rgba(0,0,0,0.6);
+}
+
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0f1013;
+    --surface:#1a1c21;
+    --fg:#eeece6;
+    --fg-soft:#b4b2ac;
+    --fg-faint:#7d7c79;
+    --hairline:rgba(238,236,230,0.10);
+    --hairline-strong:rgba(238,236,230,0.18);
+    --shadow-soft:0 1px 2px rgba(0,0,0,0.3), 0 10px 30px -14px rgba(0,0,0,0.6);
+  }
+}
+
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--fg);
+  font-family:var(--font-ui);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+
+body::before{
+  content:"";
+  position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px);
+  background:var(--bg); z-index:40;
+}
+
+button, input, textarea, select{ font-family:inherit; color:inherit; }
+button{ cursor:pointer; }
+a{ color:inherit; }
+
+.visually-hidden{
+  position:absolute; width:1px; height:1px; overflow:hidden;
+  clip:rect(0,0,0,0); white-space:nowrap; border:0; padding:0; margin:-1px;
+}
+
+:focus-visible{
+  outline:2px solid var(--emerald);
+  outline-offset:2px;
+  border-radius:6px;
+}
+
+#app{
+  max-width:520px;
+  margin:0 auto;
+  min-height:100%;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+
+/* ---------- Atmosphere canopy ---------- */
+.atmosphere{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  transition: background var(--dur-slow) var(--ease);
+}
+.atmosphere__glow{
+  position:absolute; inset:0;
+  opacity:var(--glow-opacity, 0.55);
+  background:
+    radial-gradient(70% 55% at 20% 0%, var(--hue1, var(--neutral-glow)) 0%, transparent 60%),
+    radial-gradient(60% 50% at 100% 20%, var(--hue2, var(--neutral-glow)) 0%, transparent 65%);
+  filter: saturate(var(--sat,0.8)) brightness(var(--bright,1));
+  transition: opacity var(--dur-slow) var(--ease), filter var(--dur-slow) var(--ease);
+}
+@media (prefers-reduced-motion: no-preference){
+  .atmosphere__glow.animate{
+    animation: drift 26s ease-in-out infinite alternate;
+  }
+}
+@keyframes drift{
+  from{ transform: translate3d(0,0,0) scale(1); }
+  to{ transform: translate3d(-1.5%, 1.5%, 0) scale(1.04); }
+}
+
+/* ---------- Header / nav ---------- */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:var(--sp-5) var(--sp-5) var(--sp-3);
+}
+.wordmark{
+  display:flex; align-items:center; gap:var(--sp-2);
+  font-family:var(--font-display);
+  font-size:21px;
+  letter-spacing:0.01em;
+}
+.wordmark__mark{ display:block; width:22px; height:22px; }
+.iconbtn{
+  background:transparent; border:none; border-radius:50%;
+  width:40px; height:40px; display:flex; align-items:center; justify-content:center;
+  color:var(--fg-soft);
+  transition:background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.iconbtn:hover{ background:var(--hairline); color:var(--fg); }
+
+main{ flex:1; padding:0 var(--sp-5) calc(96px + var(--sp-5)); }
+
+.tabbar{
+  position:sticky; bottom:0;
+  margin-top:auto;
+  display:flex;
+  padding: var(--sp-2) var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom,0px));
+  gap:var(--sp-1);
+  background:var(--bg); /* opaque fallback, overridden below where color-mix()/backdrop-filter are supported */
+  background:color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  border-top:1px solid var(--hairline);
+}
+.tabbar__btn{
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+  background:none; border:none; padding:var(--sp-2) 0; border-radius:var(--radius-s);
+  color:var(--fg-faint); font-size:11.5px; letter-spacing:0.01em;
+  transition:color var(--dur-fast) var(--ease);
+}
+.tabbar__btn svg{ width:22px; height:22px; }
+.tabbar__btn[aria-current="page"]{ color:var(--fg); }
+.tabbar__btn[aria-current="page"] svg{ color:var(--emerald); }
+
+/* ---------- Generic blocks ---------- */
+.screen{ animation:rise var(--dur-med) var(--ease) both; }
+@media (prefers-reduced-motion: reduce){ .screen{ animation:none; } }
+@keyframes rise{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+
+.dateline{ color:var(--fg-faint); font-size:13px; margin:0 0 2px; }
+h1.heading{
+  font-family:var(--font-display);
+  font-weight:500;
+  font-size:26px;
+  line-height:1.25;
+  margin:0 0 var(--sp-5);
+  max-width:21ch;
+}
+
+.panel{
+  background:var(--surface); /* opaque fallback; refined below where color-mix() is supported */
+  background:color-mix(in srgb, var(--surface) 88%, transparent);
+  border:1px solid var(--hairline);
+  border-radius:var(--radius-l);
+  padding:var(--sp-5);
+  margin-bottom:var(--sp-4);
+  box-shadow:var(--shadow-soft);
+}
+.panel--tight{ padding:var(--sp-4); }
+.panel__title{
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:13px; color:var(--fg-soft); margin:0 0 var(--sp-3);
+}
+.panel__title .hint{ font-size:12px; color:var(--fg-faint); font-weight:400; }
+
+.explain{ font-size:14.5px; color:var(--fg-soft); line-height:1.5; margin:var(--sp-2) 0 0; }
+
+/* Intentions */
+.intention-row{
+  display:flex; align-items:flex-start; gap:var(--sp-3);
+  padding:var(--sp-3) 0;
+  border-bottom:1px solid var(--hairline);
+}
+.intention-row:last-child{ border-bottom:none; }
+.check{
+  flex:none; width:24px; height:24px; border-radius:50%;
+  border:1.5px solid var(--hairline-strong);
+  display:flex; align-items:center; justify-content:center;
+  background:transparent;
+  transition:all var(--dur-fast) var(--ease);
+  margin-top:1px;
+}
+.check svg{ width:13px; height:13px; opacity:0; transform:scale(0.6); transition:all var(--dur-fast) var(--ease); color:#fff;}
+.check[aria-checked="true"]{ background:var(--emerald); border-color:var(--emerald); }
+.check[aria-checked="true"] svg{ opacity:1; transform:scale(1); }
+.intention-text{
+  flex:1; font-size:15.5px; line-height:1.4; padding-top:1px;
+  background:transparent; border:none; width:100%; resize:none;
+}
+.intention-text[data-done="true"]{ color:var(--fg-faint); text-decoration:line-through; text-decoration-color:var(--hairline-strong); }
+.intention-remove{
+  flex:none; background:none; border:none; color:var(--fg-faint); width:28px; height:28px;
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+}
+.intention-remove:hover{ background:var(--hairline); color:var(--fg); }
+.add-intention{
+  display:flex; align-items:center; gap:var(--sp-3); margin-top:var(--sp-2);
+}
+.add-intention input{
+  flex:1; border:none; background:transparent; font-size:15.5px; padding:var(--sp-2) 0;
+}
+.add-intention input::placeholder{ color:var(--fg-faint); }
+.add-intention button{
+  flex:none; width:32px; height:32px; border-radius:50%; border:1px solid var(--hairline-strong);
+  background:transparent; display:flex; align-items:center; justify-content:center; color:var(--fg-soft);
+}
+
+/* Trackers */
+.tracker-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:var(--sp-3); }
+.tracker{
+  border:1px solid var(--hairline); border-radius:var(--radius-m); padding:var(--sp-3) var(--sp-4);
+  display:flex; flex-direction:column; gap:2px;
+}
+.tracker__label{ font-size:12.5px; color:var(--fg-faint); }
+.tracker__value{ font-size:19px; font-variant-numeric:tabular-nums; }
+.tracker__row{ display:flex; align-items:center; justify-content:space-between; margin-top:var(--sp-1); }
+.stepper{ display:flex; align-items:center; gap:var(--sp-2); }
+.stepper button{
+  width:26px; height:26px; border-radius:50%; border:1px solid var(--hairline-strong);
+  background:transparent; font-size:15px; line-height:1; display:flex; align-items:center; justify-content:center;
+}
+.chip-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:var(--sp-2); }
+.chip{
+  padding:6px 12px; border-radius:999px; border:1px solid var(--hairline-strong);
+  font-size:13px; background:transparent; color:var(--fg-soft);
+}
+.chip[aria-pressed="true"]{ background:var(--fg); color:var(--bg); border-color:var(--fg); }
+
+/* Focus timer */
+.timer-face{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-4); }
+.timer-clock{ font-family:var(--font-display); font-size:34px; font-variant-numeric:tabular-nums; }
+.timer-label{ color:var(--fg-faint); font-size:13px; }
+.timer-controls{ display:flex; gap:var(--sp-2); }
+.btn{
+  border:none; border-radius:999px; padding:10px 18px; font-size:14px; font-weight:500;
+  background:var(--fg); color:var(--bg);
+  transition:transform var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+.btn:active{ transform:scale(0.96); }
+.btn--ghost{ background:transparent; color:var(--fg); border:1px solid var(--hairline-strong); }
+.btn--quiet{ background:var(--hairline); color:var(--fg); }
+.btn[disabled]{ opacity:0.4; pointer-events:none; }
+
+/* Puzzle */
+.sudoku{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:4px;
+  width:100%; max-width:260px; margin:var(--sp-4) auto 0;
+  background:var(--hairline-strong); padding:4px; border-radius:var(--radius-m);
+}
+.sudoku__cell{
+  aspect-ratio:1; background:var(--surface); border:none; border-radius:6px;
+  font-size:22px; font-family:var(--font-display); display:flex; align-items:center; justify-content:center;
+  color:var(--fg);
+}
+.sudoku__cell[data-given="true"]{ color:var(--fg-faint); background:var(--ivory-soft); }
+:root[data-theme="dark"] .sudoku__cell[data-given="true"]{ background:#23262c; }
+.sudoku__cell[data-conflict="true"]{ box-shadow: inset 0 0 0 2px var(--amber); }
+.sudoku__cell.box-right{ margin-right:3px; }
+.sudoku__cell.box-bottom{ margin-bottom:3px; }
+.numpad{ display:flex; gap:var(--sp-2); justify-content:center; margin-top:var(--sp-4); }
+.numpad button{
+  width:44px; height:44px; border-radius:50%; border:1px solid var(--hairline-strong);
+  background:transparent; font-size:18px; font-family:var(--font-display);
+}
+.numpad button:last-child{ color:var(--fg-faint); }
+
+.puzzle-done{
+  text-align:center; padding:var(--sp-4) 0;
+}
+.puzzle-done__time{ font-family:var(--font-display); font-size:30px; }
+
+/* Discovery */
+.discovery-kind{
+  display:inline-block; font-size:11.5px; letter-spacing:0.02em; color:var(--fg-faint);
+  padding:3px 9px; border:1px solid var(--hairline-strong); border-radius:999px; margin-bottom:var(--sp-3);
+}
+.discovery-text{ font-family:var(--font-display); font-size:19px; line-height:1.5; margin:0; }
+.discovery-source{ margin-top:var(--sp-3); font-size:12.5px; color:var(--fg-faint); }
+
+/* History */
+.month-nav{ display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--sp-4); }
+.month-nav button{ background:none; border:none; color:var(--fg-soft); width:32px; height:32px; }
+.month-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+.month-grid .dow{ font-size:10.5px; text-align:center; color:var(--fg-faint); padding-bottom:4px; }
+.day-swatch{
+  aspect-ratio:1; border-radius:8px; border:1px solid var(--hairline);
+  position:relative; background:var(--ivory-soft);
+  display:flex; align-items:flex-end; justify-content:flex-start; padding:4px;
+  font-size:10px; color:var(--fg-faint);
+}
+:root[data-theme="dark"] .day-swatch{ background:#23262c; }
+.day-swatch[data-has="true"]{ color:rgba(0,0,0,0.55); }
+.day-swatch[data-today="true"]{ box-shadow:inset 0 0 0 2px var(--fg); }
+.day-swatch .dot{ position:absolute; top:5px; right:5px; width:5px; height:5px; border-radius:50%; background:var(--emerald); }
+.day-detail{ margin-top:var(--sp-4); }
+
+/* Settings sheet */
+.sheet-backdrop{
+  position:fixed; inset:0; background:rgba(10,10,12,0.4); z-index:50;
+  display:flex; align-items:flex-end; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity var(--dur-med) var(--ease);
+}
+.sheet-backdrop.open{ opacity:1; pointer-events:auto; }
+.sheet{
+  background:var(--bg); width:100%; max-width:520px; max-height:88vh; overflow-y:auto;
+  border-radius:24px 24px 0 0; padding:var(--sp-5) var(--sp-5) calc(var(--sp-6) + env(safe-area-inset-bottom,0px));
+  transform:translateY(16px); transition:transform var(--dur-med) var(--ease);
+  box-shadow:0 -10px 40px rgba(0,0,0,0.2);
+}
+.sheet-backdrop.open .sheet{ transform:translateY(0); }
+.sheet__handle{ width:36px; height:4px; border-radius:4px; background:var(--hairline-strong); margin:0 auto var(--sp-4); }
+.sheet h2{ font-family:var(--font-display); font-weight:500; font-size:20px; margin:0 0 var(--sp-4); }
+.setting-row{
+  display:flex; align-items:center; justify-content:space-between; padding:var(--sp-3) 0;
+  border-bottom:1px solid var(--hairline); gap:var(--sp-4);
+}
+.setting-row:last-child{ border-bottom:none; }
+.setting-row__label{ font-size:14.5px; }
+.setting-row__sub{ font-size:12.5px; color:var(--fg-faint); margin-top:2px; }
+.segmented{ display:flex; border:1px solid var(--hairline-strong); border-radius:999px; padding:2px; }
+.segmented button{
+  border:none; background:none; padding:6px 12px; border-radius:999px; font-size:13px; color:var(--fg-soft);
+}
+.segmented button[aria-pressed="true"]{ background:var(--fg); color:var(--bg); }
+.switch{
+  width:42px; height:25px; border-radius:999px; border:none; background:var(--hairline-strong); position:relative; flex:none;
+  transition:background var(--dur-fast) var(--ease);
+}
+.switch::after{
+  content:""; position:absolute; top:2.5px; left:2.5px; width:20px; height:20px; border-radius:50%;
+  background:#fff; box-shadow:0 1px 3px rgba(0,0,0,0.3); transition:transform var(--dur-fast) var(--ease);
+}
+.switch[aria-pressed="true"]{ background:var(--emerald); }
+.switch[aria-pressed="true"]::after{ transform:translateX(17px); }
+
+.future-card{
+  display:flex; align-items:center; gap:var(--sp-4); padding:var(--sp-4); border-radius:var(--radius-m);
+  border:1px dashed var(--hairline-strong); color:var(--fg-faint); font-size:13.5px;
+}
+
+.empty-note{ color:var(--fg-faint); font-size:13.5px; text-align:center; padding:var(--sp-6) 0; }
+
+.toast{
+  position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom,0px)); transform:translate(-50%, 8px);
+  background:var(--fg); color:var(--bg); padding:10px 18px; border-radius:999px; font-size:13.5px;
+  opacity:0; pointer-events:none; transition:all var(--dur-med) var(--ease); z-index:60; white-space:nowrap;
+}
+.toast.show{ opacity:1; transform:translate(-50%,0); }
+
+::selection{ background:color-mix(in srgb, var(--emerald) 30%, transparent); }
+
+@media (min-width:640px){
+  .topbar{ padding-top:var(--sp-6); }
+}
+</style><style>/* Canonical integration layer. claude-v1.css is copied byte-for-byte.
+   This file connects RC2 semantics/controls to that visual foundation. */
+:root{--peach:#d8b39b;--neutral:var(--neutral-glow);--muted:var(--fg-soft);--accent:var(--fg);--accent-ink:var(--bg)}
+#app.shell{padding:0;isolation:isolate}
+header.topbar{height:auto;min-height:80px}
+.brand{color:var(--fg);text-decoration:none}
+.brand-icon{width:22px;height:22px}
+.icon-button{border:0;background:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--fg-soft);font-size:25px;flex-shrink:0}
+.icon-button svg{width:22px;height:22px}
+.icon-button:hover{background:var(--hairline)}
+main{min-height:65vh;outline:none}
+nav.tabbar{position:fixed;left:50%;transform:translateX(-50%);width:min(100%,520px);z-index:40;
+  border-top:none;border-radius:var(--radius-l) var(--radius-l) 0 0;
+  background:color-mix(in srgb, var(--bg) 70%, transparent);
+  box-shadow:0 -1px 0 var(--hairline),0 -12px 24px -16px rgba(0,0,0,.12)}
+.tabbar__btn{color:var(--fg-soft)}
+.tabbar__btn[aria-current=page] span{font-weight:650}
+footer{padding:0 24px 100px;display:flex;justify-content:space-between;gap:10px;font-size:10px;color:var(--fg-soft)}
+.local-mark{white-space:nowrap}.local-mark>span{font-size:18px;vertical-align:middle}
+h2,h3,p{margin-top:0}h2{font-family:var(--font-display);font-weight:500;font-size:21px}
+.hero{position:relative;padding:9px 0 20px}
+.hero .dateline{font-size:13px;letter-spacing:0;text-transform:none;color:var(--fg-soft);margin-bottom:7px}
+.hero h1.heading{max-width:none;font-size:26px;letter-spacing:0;line-height:1.25;margin-bottom:9px}
+.hero-actions{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.tone-button{border:0;background:none;padding:5px 0;font-size:12px;color:var(--fg-soft);cursor:pointer}
+.tone-button span{margin-left:7px}
+.progress-caption{font-size:11px;color:var(--fg-soft);display:flex;align-items:center;gap:5px}
+.progress-stars{font-size:12px;letter-spacing:1px;color:var(--emerald);text-shadow:0 0 6px color-mix(in srgb,var(--emerald) 70%,transparent)}
+.atmosphere-key{margin-top:5px;max-width:350px}
+.atmosphere-key summary{font-size:11px;color:var(--fg-soft);padding:5px 0;cursor:pointer}
+.atmosphere-key p{font-size:12px;line-height:1.5;color:var(--fg-soft);margin:7px 0}
+/* The day as an evolving artwork: the hero caption flashes once on completion,
+   and the composition gains a persistent ribbon. See ATMOSPHERE.md. */
+.completion-bloom .heading{animation:glint-complete 900ms ease-out}
+@keyframes glint-complete{0%{opacity:.4;transform:translateY(3px)}45%{opacity:1;transform:translateY(-1px)}100%{opacity:1;transform:none}}
+.puzzle-badge{display:inline-flex;align-items:center;color:var(--emerald);font-weight:600}
+.intentions .panel__title{font-family:var(--font-ui);font-size:13px;font-weight:400;letter-spacing:0;margin-bottom:12px}
+.intention-list{list-style:none;padding:0;margin:7px 0 0}
+.intention-list li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--hairline)}
+.intention-list li:last-child{border-bottom:0}
+.intention-list .check{color:var(--bg);font-size:13px;padding:0;cursor:pointer}
+.check[aria-pressed=true]{background:var(--fg);border-color:var(--fg)}
+.intention-text{overflow-wrap:anywhere;font-size:15.5px}
+.done .intention-text{color:var(--fg-soft);text-decoration:line-through;text-decoration-color:var(--hairline-strong)}
+.more-button{width:28px;height:28px;flex:0 0 28px;border:0;background:none;color:var(--fg-soft);border-radius:50%;font-size:18px;padding:0}
+.more-button:hover{background:var(--hairline)}
+.add-intention input{min-width:0;color:var(--fg)}
+.add-intention input::placeholder{color:var(--fg-soft)}
+.add-intention button{font-size:22px}
+.empty{font-size:13px;color:var(--fg-soft);line-height:1.5;margin:14px 0 0}
+.discovery-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;color:var(--fg-soft)}
+.eyebrow{font-family:var(--font-ui);font-weight:400;font-size:11px;letter-spacing:.04em;color:var(--fg-soft)}
+.discovery-header>span:last-child{font-family:var(--font-display);font-size:21px;color:var(--emerald)}
+.discovery h2,.discovery-teaser h2,.discovery-full h2{font-family:var(--font-display);font-size:21px;font-weight:500;line-height:1.35;letter-spacing:0;margin:0 0 9px}
+.discovery-body{font-family:var(--font-display);font-size:19px;line-height:1.5;margin:0}
+.discovery-credit{display:flex;align-items:baseline;justify-content:space-between;gap:9px;font-size:11px;color:var(--fg-soft);margin-top:14px}
+.discovery-credit a{text-underline-offset:3px}
+.daily-link{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-top:1px solid var(--hairline);background:none;padding:15px 0 0;margin-top:19px;font-size:13px;color:var(--fg);cursor:pointer}
+.check-in>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;font-size:13px;min-height:26px}
+.check-in>summary::-webkit-details-marker{display:none}
+.summary-hint{font-size:11px;color:var(--fg-soft)}.summary-hint b{font-size:16px;font-weight:400;margin-left:10px}
+.check-in[open] .summary-hint b{display:inline-block;transform:rotate(45deg)}
+.check-in-body{padding-top:12px}
+.tracker-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--hairline)}
+.tracker-line>span{font-size:12px;flex-shrink:0;color:var(--fg-soft)}
+.tracker-controls{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px}
+.tracker-line .chip{font-size:11px;padding:7px 10px;min-height:32px}
+.text-button{border:0;background:none;color:var(--fg-soft);font-size:11px;line-height:1.5;padding:8px 0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.focus-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.focus-strip h3{font-family:var(--font-ui);font-size:13px;font-weight:400;margin:0}
+.focus-strip p{font-size:11px;color:var(--fg-soft);margin:3px 0 0;max-width:220px}
+.focus-strip:not(:has(#focus-clock)) p{display:none}
+.timer{font-family:var(--font-display);font-size:30px;font-variant-numeric:tabular-nums}
+.button{border:1px solid var(--hairline-strong);border-radius:999px;padding:10px 17px;font-size:13px;line-height:1.35;min-height:40px;background:transparent;color:var(--fg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none}
+.button.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.button:active{transform:scale(.97)}
+.button:disabled{opacity:.45;cursor:default}
+.button-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.focus-long{font-size:12px;color:var(--fg-soft);margin:8px 0 16px}
+.sessions-list{font-size:11px;color:var(--fg-soft);padding:0 4px 16px}
+.sessions-list button{border:0;background:none;font-size:11px;text-decoration:underline;padding:4px;margin-left:8px}
+.note-area{padding:4px 4px 14px}
+.note-area summary{font-size:12px;color:var(--fg-soft);cursor:pointer}
+.note-area textarea{width:100%;min-height:100px;margin-top:12px;padding:13px;background:var(--surface);border:1px solid var(--hairline-strong);border-radius:16px;color:var(--fg);resize:vertical}
+.note-hint{font-size:10px;color:var(--fg-soft);margin:5px 0 0}
+.intro{padding:12px 0 5px}.intro .eyebrow{font-size:12px;margin-bottom:8px}
+.intro h1.heading{font-size:26px;margin-bottom:16px}
+.intro>p:last-child{font-size:13px;line-height:1.5;color:var(--fg-soft);margin-top:-6px;margin-bottom:19px}
+.puzzle-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.puzzle-top h2{font-family:var(--font-ui);font-size:13px;font-weight:400;margin:0}
+.puzzle-help{font-size:12px;color:var(--fg-soft);margin:8px 0 0}
+.puzzle-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;max-width:260px;margin:16px auto 0;background:var(--hairline-strong);padding:4px;border-radius:16px}
+.cell{position:relative;aspect-ratio:1;background:var(--surface);border:0;border-radius:6px;font-family:var(--font-display);font-size:22px;display:flex;align-items:center;justify-content:center;color:var(--fg);cursor:pointer;min-width:0}
+.cell.given{color:var(--fg-soft);background:var(--ivory-soft)}
+:root[data-theme=dark] .cell.given{background:#23262c}
+.cell:nth-child(4n+2){margin-right:3px}.cell:nth-child(n+5):nth-child(-n+8){margin-bottom:3px}
+.cell.selected{box-shadow:inset 0 0 0 2px var(--fg)}
+.cell.conflict:after{content:"!";position:absolute;top:2px;right:4px;font:11px var(--font-ui);text-decoration:underline}
+.cell:focus-visible{outline-offset:-4px}
+.keypad{display:flex;gap:8px;justify-content:center;margin-top:16px}
+.keypad button{width:44px;height:44px;border-radius:50%;border:1px solid var(--hairline-strong);background:transparent;font-family:var(--font-display);font-size:18px;color:var(--fg)}
+.keypad button:disabled{opacity:.4}
+.puzzle-message{font-size:12px;color:var(--fg-soft);margin:13px 0 2px;min-height:19px}
+#puzzle-complete{font-family:var(--font-display);font-size:21px;padding:12px 0}
+.puzzle-notes summary{font-size:11px;color:var(--fg-soft);cursor:pointer}
+.small{font-size:12px;line-height:1.6}.muted{color:var(--fg-soft)}
+.calendar.panel{padding:16px}
+.weekday{text-align:center;color:var(--fg-soft);font-size:10px}
+.history-head{display:flex;align-items:center;justify-content:space-between}
+.history-head h2{font-family:var(--font-ui);font-size:14px;margin:0}
+.day-tile{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1;min-width:0;border-radius:50%;border:1px solid var(--hairline);background:var(--ivory-soft);padding:5px;color:var(--fg);font-size:10px;display:flex;align-items:center;justify-content:center}
+:root[data-theme=dark] .day-tile{background:#23262c}
+.day-tile.recorded:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 25% 20%,var(--hue),transparent 70%),radial-gradient(circle at 80% 80%,var(--hue2),transparent 70%),radial-gradient(circle at 55% 55%,var(--hue),transparent 85%);filter:saturate(var(--energy,.78)) brightness(calc(.85 + var(--energy,.78) * .2));opacity:.5}
+/* A miniature of the day's own generative composition, not a flat wash. */
+.day-tile .art-layer{position:absolute;inset:0;z-index:-1;border-radius:50%;overflow:hidden}
+.day-tile .art-blob{filter:blur(5px) saturate(var(--art-sat,1)) brightness(calc(var(--day-light,1) * var(--luminosity,1)));opacity:.64;animation:none!important}
+.day-artwork{position:relative;width:100%;aspect-ratio:16/10;border-radius:20px;overflow:hidden;margin:4px 0 16px;background:var(--ivory-soft)}
+:root[data-theme=dark] .day-artwork{background:#1b1d22}
+.day-artwork .art-layer{position:absolute;inset:0}
+.day-artwork .art-blob{filter:blur(22px) saturate(var(--art-sat,1)) brightness(calc(var(--day-light,1) * var(--luminosity,1)));opacity:.75;mix-blend-mode:multiply}
+:root[data-theme=dark] .day-artwork .art-blob{mix-blend-mode:screen;opacity:.55}
+.day-tile[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--fg)}
+.day-tile.today{text-decoration:underline;text-underline-offset:3px}
+.record-marker{position:absolute;bottom:0;right:6px;font-size:10px}
+.history-detail h3{font-family:var(--font-display);font-weight:400;font-size:19px;line-height:1.4}
+.history-detail li{font-size:14px;margin:7px 0}.history-detail ul{padding-left:18px}
+.history-note{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.history-metrics{display:flex;flex-wrap:wrap;gap:12px;color:var(--fg-soft);font-size:12px;margin:16px 0}
+.legacy-board summary{font-size:11px;cursor:pointer}
+.archive-grid{display:grid;grid-template-columns:repeat(4,1fr);max-width:220px;margin:12px 0;border:1px solid var(--hairline-strong)}
+.archive-grid span{padding:10px;text-align:center;border:1px solid var(--hairline);font-family:var(--font-display)}
+dialog{position:fixed;inset:auto 0 0;margin:0 auto;background:var(--bg);color:var(--fg);width:100%;max-width:520px;max-height:88dvh;overflow:auto;border:0;border-radius:24px 24px 0 0;padding:24px 24px calc(32px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px #0003}
+dialog::backdrop{background:#0a0a0c66}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.dialog-head .eyebrow{font-size:10px;margin:0}
+dialog h2{font-family:var(--font-display);font-size:22px;font-weight:500;margin-bottom:16px}
+dialog>p.muted{font-size:13px;line-height:1.5}
+select{background:var(--surface);color:var(--fg);border:1px solid var(--hairline-strong);border-radius:9px;padding:8px;max-width:65%;font-size:13px}
+.setting-row{font-size:13px}
+fieldset{border:0;padding:0;margin:18px 0}legend{font-size:13px;margin-bottom:10px}
+.checks{display:flex;gap:12px;flex-wrap:wrap}.checks label{font-size:12px;display:flex;gap:5px;align-items:center;min-height:30px}
+input[type=checkbox]{accent-color:var(--fg);width:17px;height:17px}
+.settings-section{border-top:1px solid var(--hairline);padding-top:17px;margin-top:20px}
+.settings-section h3{font-size:14px;font-weight:500}
+#editor-fields label{display:block;font-size:13px;margin-bottom:16px}
+#editor-fields input:not([type=checkbox]),#editor-fields select{display:block;width:100%;max-width:100%;font-size:16px;background:var(--surface);border:1px solid var(--hairline-strong);border-radius:10px;padding:10px;margin-top:7px}
+#editor-fields input[type=checkbox]{vertical-align:middle}
+.file-button{position:relative;overflow:hidden;cursor:pointer}
+.file-button input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.file-button:focus-within{outline:2px solid var(--fg);outline-offset:3px}
+.field-error{font-size:12px;border-left:2px solid var(--fg-soft);padding-left:12px}
+.retention-box{padding:12px;border:1px solid var(--hairline);border-radius:12px;font-size:12px}
+dialog details>summary{font-size:12px;cursor:pointer;padding:10px 0}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;background:var(--fg);color:var(--bg);padding:10px 17px;border-radius:18px;font-size:12px;max-width:calc(100% - 30px);width:max-content}
+#toast button{border:0;background:none;color:inherit;text-decoration:underline;padding:5px 0;margin-left:12px}
+#storage-alert,#update{position:relative;z-index:45;background:var(--ivory-soft);color:var(--fg);padding:12px 20px;font-size:12px;text-align:center}
+:root[data-theme=dark] #storage-alert,:root[data-theme=dark] #update{background:#23262c}
+#update button{background:none;border:0;color:inherit;padding:5px;text-decoration:underline}
+#active-focus-banner{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;font-size:12px;color:var(--fg-soft)}
+#active-focus-banner[hidden]{display:none}
+#return-focus{background:none;border:0;font-size:12px;color:var(--fg);text-decoration:underline}
+#banner-focus-clock{font-variant-numeric:tabular-nums;margin-left:8px}
+.skip{position:fixed;top:-100px;z-index:100;background:var(--fg);color:var(--bg);padding:10px}
+.skip:focus{top:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;padding:0;margin:-1px;border:0}
+body.inactive *{animation-play-state:paused!important}
+@media(max-width:560px){input,textarea,select,.add-intention input{font-size:16px}.hero h1.heading{font-size:26px}main{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}}
+@media(max-width:350px){main{padding-left:18px;padding-right:18px}.panel{padding:20px}.panel--tight{padding:16px}.tracker-line{flex-wrap:wrap}.tracker-controls{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){.atmosphere{display:none}.panel,.day-tile{border:1px solid CanvasText}.cell.selected{outline:2px solid Highlight}.check[aria-pressed=true]{outline:2px solid Highlight}}
+.source-day{margin-top:15px;font-size:12px}
+.source-day summary{cursor:pointer;color:var(--fg-soft)}
+.source-day pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.6;background:var(--hairline);padding:12px;border-radius:12px}
+#source-archives .text-button{margin-right:8px}
+.discovery-proof{margin-top:12px}
+.discovery-proof summary{font-size:11px;color:var(--fg-soft);cursor:pointer}
+.discovery-proof p{margin:8px 0 0}
+.friend-glint{display:inline-block;position:relative;width:40px;height:34px;vertical-align:middle;margin-right:10px;pointer-events:none}
+.friend-glint:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,var(--blue),transparent 70%);filter:blur(4px)}
+.day-tile.recorded:after{content:"";position:absolute;top:4px;right:5px;width:4px;height:4px;border-radius:50%;background:var(--fg);box-shadow:0 0 7px var(--emerald);opacity:var(--progress,0)}
+.game-marker{position:absolute;bottom:1px;left:5px;font-size:9px}
+/* The living atmosphere: the entire canvas is the Glint. Every layer below
+   reads the same independent inputs (direction/rhythm hue, mood hue, energy,
+   local time of day, water/caffeine, puzzle completion) that used to be
+   crammed into one small corner object. See ATMOSPHERE.md for the mapping. */
+.atmosphere__glow{filter:saturate(var(--art-sat,.9)) brightness(calc(var(--day-light,1) * var(--luminosity,1)));transition:filter 3s ease,opacity 3s ease;opacity:calc(var(--glow-opacity,.55) * var(--luminosity,1))}
+.atmosphere:before,.atmosphere:after{content:"";position:absolute;inset:0;pointer-events:none}
+.atmosphere:before{background:radial-gradient(ellipse at 70% 12%,#f3c88b,transparent 60%);opacity:calc(var(--warmth,.2) * .32);transition:opacity 4s ease}
+.atmosphere:after{background:radial-gradient(ellipse at 22% 70%,#6679a9,transparent 66%);opacity:calc(var(--depth,.2) * .3);transition:opacity 4s ease}
+.atmosphere__glow:before{content:"";position:absolute;inset:5%;border-radius:45%;background:radial-gradient(ellipse at 62% 34%,#fff,transparent 53%);opacity:var(--water,0);transition:opacity 1.2s ease}
+.atmosphere__glow:after{content:"";position:absolute;inset:8%;background:repeating-linear-gradient(117deg,transparent 0 48px,#ffffff70 49px,transparent 52px 84px);mask-image:radial-gradient(ellipse,#000,transparent 65%);opacity:var(--caffeine,0);transition:opacity 1.2s ease}
+/* Horizon: a quiet warm-to-cool band tracking local time of day, the one
+   layer that changes continuously through the day rather than on an event. */
+.atmosphere__horizon{position:absolute;inset:0;background:
+    linear-gradient(170deg,color-mix(in srgb,#f7c982 calc(var(--warmth,.2) * 85%),transparent) 0%,transparent 48%),
+    linear-gradient(0deg,color-mix(in srgb,#5f7aa6 calc(var(--depth,.2) * 80%),transparent) 0%,transparent 54%);
+  mix-blend-mode:multiply;opacity:.55;transition:background 4s ease}
+:root[data-theme=dark] .atmosphere__horizon{mix-blend-mode:soft-light;opacity:.85}
+/* Generative wallpaper: a deterministic, seeded composition of soft
+   overlapping organic forms (see core.js composition()) in the spirit of an
+   abstract iPhone-generation wallpaper — translucent surfaces, layered
+   color and optical depth, rather than a flat gradient with faint patches.
+   Each <i.art-blob> is one form, positioned/sized/rotated by its own
+   custom properties, computed per calendar day so it's reconstructible
+   from stored data alone. */
+.art-layer{position:absolute;inset:0;overflow:hidden;mix-blend-mode:normal}
+.art-blob{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);
+  transform:translate(-50%,-50%) rotate(var(--rot));border-radius:38% 62% 61% 39%/42% 38% 62% 58%;
+  background:radial-gradient(ellipse at 38% 32%,var(--hue),transparent 72%);
+  filter:blur(calc(14px + var(--softness,1.8) * 6px)) saturate(var(--art-sat,.9)) brightness(calc(var(--day-light,1) * var(--luminosity,1)));
+  opacity:calc(.5 * var(--luminosity,1));mix-blend-mode:soft-light;transition:filter 3s ease,opacity 3s ease}
+.art-blob:nth-child(odd){mix-blend-mode:multiply}
+:root[data-theme=dark] .art-blob{mix-blend-mode:screen}
+:root[data-theme=dark] .art-blob:nth-child(odd){mix-blend-mode:lighten}
+/* Ribbons: one persistent curved streak per completed intention, up to five —
+   the artistic response to accomplishment, bounded and never a score. */
+.art-ribbon{position:absolute;left:var(--x);top:var(--y);width:var(--len);height:14%;
+  transform:translate(-50%,-50%) rotate(var(--rot));border-radius:999px;
+  background:linear-gradient(90deg,transparent,var(--hue) 35%,var(--hue) 65%,transparent);
+  filter:blur(7px) saturate(1.2) brightness(calc(var(--day-light,1) * var(--luminosity,1)));
+  opacity:.6;mix-blend-mode:soft-light;animation:glint-ribbon-in 900ms ease-out backwards}
+:root[data-theme=dark] .art-ribbon{mix-blend-mode:screen;opacity:.42}
+@keyframes glint-ribbon-in{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--rot)) scale(.7)}100%{opacity:.6;transform:translate(-50%,-50%) rotate(var(--rot)) scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ .atmosphere__glow.animate ~ .art-layer .art-blob{animation:glint-drift var(--drift,40s) ease-in-out infinite alternate}
+ .atmosphere__glow.animate ~ .art-layer .art-blob:nth-child(2n){animation-direction:alternate-reverse}
+ @keyframes glint-drift{from{transform:translate(-50%,-50%) rotate(var(--rot)) scale(1)}to{transform:translate(calc(-50% + 3%),calc(-50% - 2%)) rotate(calc(var(--rot) + 6deg)) scale(1.06)}}
+}
+@media(prefers-reduced-motion:reduce){.art-blob,.art-ribbon,.atmosphere__glow{transition:none!important;animation:none!important}}
+.other-games h2{font-family:var(--font-ui);font-size:13px;margin:0 0 8px}
+.external-game{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:12px;overflow-wrap:anywhere}
+.external-game+.external-game{border-top:1px solid var(--hairline)}
+@media(max-width:350px){.keypad{gap:5px}}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to your day</a>
+<div id="storage-alert" role="alert" hidden></div>
+<div id="update" hidden>A fresh Glint is ready. <button id="apply-update">Save & update</button><button id="later-update">Later</button></div>
+<div id="app" class="shell"><div id="ambient" class="atmosphere" aria-hidden="true"><div class="atmosphere__glow"></div><div class="atmosphere__horizon"></div><div class="art-layer"></div></div>
+<header class="topbar">
+<a class="brand wordmark" href="#today" aria-label="Glint home"><svg class="brand-icon" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="gm" x2="1" y2="1"><stop stop-color="#4f9c82"/><stop offset="1" stop-color="#a796c4"/></linearGradient></defs><path d="M20 3.7c1.8 6.6 4.3 10.3 10.7 12.1-6.4 1.9-8.9 5.5-10.7 12.2-1.8-6.7-4.3-10.3-10.7-12.2C15.7 14 18.2 10.3 20 3.7Z" fill="url(#gm)"/></svg><span>Glint</span></a>
+
+<button id="open-settings" class="icon-button" aria-label="Open settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--paper)"/><circle cx="15" cy="17" r="3" fill="var(--paper)"/></svg></button>
+</header>
+<div id="active-focus-banner" hidden><span>Focus <span id="banner-focus-clock"></span></span><button id="return-focus">Return ↗</button></div>
+<main id="main" tabindex="-1"></main>
+<footer><span>A little brightness in your day.</span><span class="local-mark"><span aria-hidden="true">◦</span> Private & on this device</span></footer><nav class="tabbar" aria-label="Main"><button class="tabbar__btn" data-page="today" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.5 12H2.1M21.9 12h-2.4M6 6l-1.4-1.4M19.4 19.4L18 18M18 6l1.4-1.4M4.6 19.4L6 18" stroke-linecap="round"/></svg><span>Today</span></button><button class="tabbar__btn" data-page="daily" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 9.5h16M8 3v3M16 3v3" stroke-linecap="round"/></svg><span>Daily</span></button><button class="tabbar__btn" data-page="history" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 7v5l3.2 2" stroke-linecap="round"/><circle cx="12" cy="12" r="8.5"/></svg><span>History</span></button></nav>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="settings"><div class="dialog-head"><p class="eyebrow">MAKE YOURSELF AT HOME</p><button class="close icon-button" aria-label="Close settings">×</button></div><h2>Settings</h2><p class="muted">Your entries stay in this browser. No account is needed.</p>
+<label class="setting-row">Appearance<select id="theme"><option value="auto">Match device</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<fieldset><legend>Visible trackers</legend><div id="tracker-settings" class="checks"></div></fieldset>
+<fieldset><legend>Other daily games</legend><div id="game-settings" class="checks"></div><p class="small muted">Optional manual records. Turning a game off keeps its history.</p></fieldset>
+<label class="setting-row"><input type="checkbox" id="title-name"> Show session name in the browser tab</label>
+<label class="setting-row">Keep history<select id="retention"><option value="0">Until I delete it</option><option value="30">30 days</option><option value="7">7 days</option></select></label>
+<p class="small muted">Nothing expires by default. Shorter retention offers a review before removing older days.</p><div id="retention-review"></div>
+<div class="settings-section"><h3>Your data</h3><p class="small muted">Browser storage can be cleared or evicted. Keep a backup of days you want to preserve. Exports are readable JSON, not encrypted.</p><div class="button-row"><button id="export" class="button">Export backup</button><label class="button file-button">Restore backup<input type="file" id="import" accept=".json,application/json"></label></div><div id="source-archives"></div><div id="migration-backup-info" hidden><p class="small muted">An original pre-upgrade backup is also stored on this device. Deleting individual days does not edit this backup.</p><div class="button-row"><button id="export-rc1" class="text-button">Export original backup</button><button id="delete-rc1" class="text-button">Remove original backup…</button></div></div><p id="import-result" role="status" class="small"></p><button id="persistent" class="text-button">Ask browser to preserve storage</button></div>
+<details><summary>About & installation</summary><p class="small muted">Glint · Built for brief visits. Shared puzzle and discovery days begin at 3:30 AM America/Chicago, with daylight saving time. Personal days follow your device’s local date.</p><p class="small muted" id="edition-note"></p><p class="small muted">Hosted edition: use your browser’s “Install app” or “Add to Home Screen” option. iPhone: open in Safari, then Share → Add to Home Screen. An initial online visit must finish before offline use.</p><button id="install-app" class="button" hidden>Install Glint</button></details>
+<div class="settings-section"><button id="delete-all" class="text-button danger">Delete all local Glint data…</button></div></dialog>
+<dialog id="editor"><form id="editor-form"><div class="dialog-head"><p class="eyebrow">A SMALL ADJUSTMENT</p><button type="button" class="close icon-button" aria-label="Close editor">×</button></div><h2 id="editor-title"></h2><div id="editor-fields"></div><div class="button-row"><button type="submit" class="button primary">Save</button><button type="button" class="button close">Cancel</button></div></form></dialog>
+<dialog id="confirm"><div class="dialog-head"><p class="eyebrow">BEFORE YOU CONTINUE</p><button class="close icon-button" aria-label="Close confirmation">×</button></div><h2 id="confirm-title"></h2><p id="confirm-message"></p><div class="button-row"><button id="confirm-yes" class="button primary">Continue</button><button class="button close">Cancel</button></div></dialog>
+<script>(function(root,factory){
+  const api=factory();
+  if(typeof module==='object')module.exports=api;
+  else root.GlintV1=api;
+}
+)(typeof globalThis!=='undefined'?globalThis:this,()=>{
+  'use strict';
+  const VERSION=1;
+  const dayKey=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+
+  1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  const puzzleKey=(d=new Date())=>d.toISOString().slice(0,10);
+  const dateIndex=k=>Math.floor(Date.parse(k+
+  'T00:00:00Z')/86400000);
+  function rng(seed){
+    let s=seed>>>0;
+    return()=>{
+      s+=0x6D2B79F5;
+      let t=s;
+      t=Math.imul(t^t>>>15,t|1);
+      t^=t+
+      Math.imul(t^t>>>7,t|61);
+      return((t^t>>>14)>>>0)/4294967296;
+    }
+    ;
+  }
+  function shuffle(a,r){
+    a=[...a];
+    for(let i=a.length-1;
+    i>0;
+    i--){
+      let j=Math.floor(r()*(i+
+      1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+  function candidates(b,i){
+    const row=i>>2,col=i%4;
+    return [1,2,3,4].filter(n=>!b.some((v,j)=>v===n&&((j>>2)===row||j%4===col||Math.floor((j>>2)/2)===Math.floor(row/2)&&Math.floor(j%4/2)===Math.floor(col/2))));
+  }
+  function validComplete(b){
+    return Array.isArray(b)&&b.length===16&&b.every(n=>Number.isInteger(n)&&n>=1&&n<=4)&&b.every((v,i)=>{
+      let a=b.slice();
+      a[i]=0;
+      return candidates(a,i).includes(v);
+    }
+    );
+  }
+  function solutions(board,limit=2){
+    let count=0,first=null;
+    function solve(b){
+      if(count>=limit)return;
+      let idx=-1,opts=null;
+      for(let i=0;
+      i<16;
+      i++)if(!b[i]){
+        const c=candidates(b,i);
+        if(!c.length)return;
+        if(!opts||c.length<opts.length){
+          idx=i;
+          opts=c;
+        }
+      }
+      if(idx===-1){
+        if(!validComplete(b))return;
+        count++;
+        first=first||b.slice();
+        return;
+      }
+      for(const n of opts){
+        b[idx]=n;
+        solve(b);
+        b[idx]=0;
+      }
+    }
+    solve(board.slice());
+    return {
+      count,first
+    }
+    ;
+  }
+  function puzzle(key){
+    const r=rng(dateIndex(key)^0x474C494E),digits=shuffle([1,2,3,4],r),bands=shuffle([0,1],r),stacks=shuffle([0,1],r);
+    const rows=bands.flatMap(b=>shuffle([b*2,b*2+
+    1],r)),cols=stacks.flatMap(b=>shuffle([b*2,b*2+
+    1],r));
+    const solution=rows.flatMap(y=>cols.map(x=>digits[(y*2+
+    Math.floor(y/2)+
+    x)%4]));
+    const givens=solution.slice();
+    for(const i of shuffle([...Array(16).keys()],r)){
+      let v=givens[i];
+      givens[i]=0;
+      if(solutions(givens).count!==1)givens[i]=v;
+      if(givens.filter(Boolean).length<=7)break;
+    }
+    return {
+      key,givens,solution
+    }
+    ;
+  }
+  function blankDay(){
+    return {
+      intentions:[],metrics:{
+      }
+      ,state:'',note:'',sessions:[]
+    }
+    ;
+  }
+  function empty(){
+    return {
+      version:VERSION,days:{
+      }
+      ,puzzles:{
+      }
+      ,active:null,settings:{
+        theme:'auto',retention:0,trackers:['energy','sleep','water','caffeine']
+      }
+    }
+    ;
+  }
+  function elapsed(a,now=Date.now()){
+    return Math.max(0,a.accumulated+
+    (a.started===null?0:Math.max(0,now-a.started)));
+  }
+  function atmosphere(d){
+    const m=d.metrics||{
+    }
+    ,s=d.state||'';
+    let primary='neutral',secondary='neutral',words=[];
+    if(s==='resting'){
+      primary='blue';
+      words.push('Space for rest');
+    }
+    else if(s==='winding'){
+      primary='lavender';
+      words.push('Winding down');
+    }
+    else if(s==='busy'){
+      primary='amber';
+      words.push('A demanding rhythm');
+    }
+    else if(s==='settled'){
+      primary='sage';
+      words.push('Feeling settled');
+    }
+    else if(m.energy==='low'){
+      primary='amber';
+      words.push('Low energy, as you reported');
+    }
+    else if(m.energy==='steady'){
+      primary='sage';
+      words.push('Steady energy');
+    }
+    else if(m.energy==='bright'){
+      primary='peach';
+      words.push('Bright energy');
+    }
+    const done=(d.intentions||[]).filter(i=>i.done).length;
+    if(done){
+      secondary='emerald';
+      words.push(done+
+      ' meaningful '+
+      (done===1?'intention':'intentions')+
+      ' completed');
+    }
+    if(!words.length)words.push('An open day. Nothing to measure.');
+    return {
+      primary,secondary,words:words.join(' · ')
+    }
+    ;
+  }
+  function assert(ok,msg){
+    if(!ok)throw Error(msg);
+  }
+  const text=(v,max)=>typeof v==='string'&&v.length<=max;
+  const validDate=k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&Number.isFinite(dateIndex(k))&&new Date(k+
+  'T00:00:00Z').toISOString().slice(0,10)===k;
+  function validate(raw){
+    assert(raw&&typeof raw==='object'&&!Array.isArray(raw),'Expected a Glint backup object.');
+    assert(raw.version===1,'Unsupported backup version. Your existing data has not changed.');
+    const out=empty();
+    assert(raw.days&&typeof raw.days==='object'&&!Array.isArray(raw.days),'Missing days.');
+    assert(Object.keys(raw.days).length<=20000,'Too many days.');
+    for(const [key,d]of Object.entries(raw.days)){
+      assert(validDate(key),'Invalid day date.');
+      assert(d&&Array.isArray(d.intentions)&&d.intentions.length<=100,'Invalid intentions.');
+      const clean=blankDay();
+      let ids=new Set();
+      for(const i of d.intentions){
+        assert(i&&text(i.id,100)&&!ids.has(i.id)&&text(i.text,240)&&typeof i.done==='boolean','Invalid intention.');
+        ids.add(i.id);
+        clean.intentions.push({
+          id:i.id,text:i.text,done:i.done
+        }
+        );
+      }
+      assert(['','resting','winding','busy','settled'].includes(d.state||''),'Invalid rhythm.');
+      clean.state=d.state||'';
+      assert(text(d.note||'',4000),'Note is too long.');
+      clean.note=d.note||'';
+      const m=d.metrics||{
+      }
+      ;
+      for(const [k,v]of Object.entries(m)){
+        if(k==='energy'){
+          assert(['low','steady','bright'].includes(v),'Invalid energy.');
+          clean.metrics[k]=v;
+        }
+        else{
+          const bounds={
+            sleep:24,water:20000,caffeine:3000
+          }
+          ;
+          assert(k in bounds&&typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=bounds[k],'Invalid tracker value.');
+          clean.metrics[k]=v;
+        }
+      }
+      assert(Array.isArray(d.sessions||[])&&(d.sessions||[]).length<=1000,'Invalid sessions.');
+      for(const s of d.sessions||[]){
+        assert(s&&text(s.label,80)&&Number.isFinite(s.ms)&&s.ms>=0&&s.ms<=604800000,'Invalid focus session.');
+        clean.sessions.push({
+          label:s.label,ms:s.ms
+        }
+        );
+      }
+      out.days[key]=clean;
+    }
+    const p=raw.puzzles||{
+    }
+    ;
+    assert(typeof p==='object'&&!Array.isArray(p)&&Object.keys(p).length<=20000,'Invalid puzzles.');
+    for(const [key,v]of Object.entries(p)){
+      assert(validDate(key)&&v&&Array.isArray(v.board)&&v.board.length===16&&v.board.every(n=>Number.isInteger(n)&&n>=0&&n<=4),'Invalid puzzle board.');
+      const gen=puzzle(key);
+      assert(gen.givens.every((n,i)=>!n||v.board[i]===n),'Puzzle clues were altered.');
+      assert(Number.isFinite(v.ms)&&v.ms>=0&&v.ms<=31536000000&&typeof v.complete==='boolean','Invalid puzzle result.');
+      assert(!v.complete||validComplete(v.board),'Invalid puzzle completion.');
+      out.puzzles[key]={
+        board:v.board.slice(),ms:v.ms,complete:v.complete
+      }
+      ;
+    }
+    const s=raw.settings||{
+    }
+    ;
+    assert(['auto','light','dark'].includes(s.theme||'auto'),'Invalid theme.');
+    assert([0,7,30].includes(s.retention||0),'Invalid retention.');
+    assert(Array.isArray(s.trackers||[])&&(s.trackers||[]).every(k=>['energy','sleep','water','caffeine'].includes(k)),'Invalid visible trackers.');
+    out.settings={
+      theme:s.theme||'auto',retention:s.retention||0,trackers:[...new Set(s.trackers||[])]
+    }
+    ;
+    if(raw.active){
+      const a=raw.active;
+      assert(text(a.label,80)&&validDate(a.day)&&Number.isFinite(a.accumulated)&&a.accumulated>=0&&a.accumulated<=604800000&&(a.started===null||Number.isFinite(a.started)&&a.started>0),'Invalid active session.');
+      out.active={
+        label:a.label,day:a.day,accumulated:a.accumulated,started:a.started
+      }
+      ;
+    }
+    return out;
+  }
+  function migrate(raw){
+    if(raw.version===1)return validate(raw);
+    throw Error('This data version needs a compatible Glint. Nothing was overwritten.');
+  }
+  function expired(db,today){
+    if(!db.settings.retention)return[];
+    const cutoff=dateIndex(today)-db.settings.retention+
+    1;
+    return [...new Set([...Object.keys(db.days),...Object.keys(db.puzzles)])].filter(k=>dateIndex(k)<cutoff&&db.active?.day!==k).sort();
+  }
+  function discovery(key,entries){
+    return entries[((dateIndex(key)%entries.length)+
+    entries.length)%entries.length];
+  }
+  return {
+    VERSION,dayKey,puzzleKey,dateIndex,rng,puzzle,candidates,solutions,validComplete,blankDay,empty,elapsed,atmosphere,validate,migrate,expired,discovery
+  }
+  ;
+}
+);
+</script><script>/* Glint: pure rules. The v1 puzzle algorithm remains frozen in legacy-v1.js. */
+(function (root, factory) {
+  const api = factory(typeof module === 'object' ? require('./legacy-v1.js') : root.GlintV1);
+  if (typeof module === 'object') module.exports = api;
+  else root.Glint = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (V1) {
+  'use strict';
+  const VERSION = 4;
+  const {dayKey, dateIndex, rng, puzzle, candidates, solutions, validComplete, elapsed} = V1;
+  const clamp01 = n => Math.max(0, Math.min(1, n));
+  const RESET = Object.freeze({zone: 'America/Chicago', hour: 3, minute: 30, policy: 'chicago-0330-v1'});
+  const chicago = new Intl.DateTimeFormat('en-US', {
+    timeZone: RESET.zone, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  });
+  function puzzleKey(date = new Date()) {
+    const parts = Object.fromEntries(chicago.formatToParts(date).filter(p => p.type !== 'literal').map(p => [p.type, p.value]));
+    const key = parts.year + '-' + parts.month + '-' + parts.day;
+    if (Number(parts.hour) * 60 + Number(parts.minute) >= 210) return key;
+    return new Date(Date.parse(key + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+  }
+  const DIRECTIONS = Object.freeze([
+    ['', 'An open day'], ['fresh', 'A fresh start'], ['ambitious', 'Ambitious'], ['curious', 'Curious']
+  ]);
+  const RHYTHMS = Object.freeze([
+    ['', 'Nothing in particular'], ['focused', 'Focused'], ['slow', 'Taking things slowly'],
+    ['moment', 'Taking a moment'], ['recovering', 'Recovering'], ['resting', 'Resting'],
+    ['winding', 'Winding down'], ['busy', 'Busy'], ['settled', 'Settled']
+  ]);
+  const MOODS = Object.freeze([
+    ['content', 'Content'], ['hopeful', 'Hopeful'], ['excited', 'Excited'], ['calm', 'Calm'], ['quiet', 'Quiet'], ['sad', 'Sad'], ['unsure', 'Unsure'], ['heavy', 'Heavy']
+  ]);
+  function blankDay() {
+    return {intentions: [], metrics: {}, state: '', direction: '', manualHue: '', note: '', sessions: [], hour: null};
+  }
+  function empty() {
+    return {
+      version: VERSION, contentPolicy: RESET.policy, days: {}, puzzles: {}, legacyPuzzles: {}, sourceArchives: [], gameResults: {},
+      active: null,
+      settings: {theme: 'auto', retention: 0, trackers: ['energy', 'mood', 'sleep', 'water', 'caffeine'], checkInOpen: false, games: [], titleName: true}
+    };
+  }
+  function atmosphere(day) {
+    const metrics = day.metrics || {};
+    const direction = day.direction || '';
+    const state = day.state || '';
+    const primary = day.manualHue || ({fresh: 'peach', ambitious: 'amber', curious: 'lavender'})[direction] ||
+      ({focused: 'blue', slow: 'sage', moment: 'neutral', recovering: 'blue', resting: 'blue',
+        winding: 'lavender', busy: 'amber', settled: 'sage'})[state] || 'neutral';
+    const secondary = ({content: 'sage', hopeful: 'peach', excited: 'amber', calm: 'blue', quiet: 'blue', sad: 'lavender', unsure: 'neutral', heavy: 'lavender'})[metrics.mood] || 'neutral';
+    const energy = ({low: 0.5, steady: 0.85, bright: 1.22})[metrics.energy] ?? 0.78;
+    const brightness = ({low: 0.92, steady: 1, bright: 1.1})[metrics.energy] ?? 1;
+    const completed = (day.intentions || []).filter(i => i.done).length;
+    // Absolute completions, never a ratio: adding unfinished work cannot dim this light.
+    const progress = completed ? Math.min(0.7, 0.56 + 0.14 * (1 - Math.exp(-(completed - 1) / 2))) : 0;
+    const descriptions = [];
+    if (day.manualHue) descriptions.push('Color: '+day.manualHue+', chosen by you');
+    if (direction) descriptions.push(DIRECTIONS.find(d => d[0] === direction)?.[1] || '');
+    if (state) descriptions.push(RHYTHMS.find(d => d[0] === state)?.[1] || '');
+    if (metrics.mood) descriptions.push('Mood: ' + MOODS.find(m => m[0] === metrics.mood)?.[1].toLowerCase());
+    if (metrics.energy) descriptions.push('Energy: ' + metrics.energy);
+    if (completed) descriptions.push(completed + (completed === 1 ? ' intention completed' : ' intentions completed'));
+    return {
+      primary, secondary, energy, brightness, completed, progress,
+      moving: ['focused', 'busy'].includes(state),
+      words: descriptions.length ? descriptions.join(' · ') : 'Nothing to enter. An open day.',
+      explanation: 'Direction colors the light; mood adds a second shade. Energy softens or brightens it. Completed intentions leave their own glimmer. Local time adds warmth and depth. Visible water and caffeine entries add fixed artistic textures, not health judgments; more does not mean better. A finished Glint puzzle adds a separate small sparkle.'
+    };
+  }
+  const VOICE = Object.freeze({
+    open: ['Hello, today.', 'What catches your interest today?', 'A little possibility in today.', 'Good to see you here.', 'A puzzle, a thought, a little Glint.', 'Something interesting might fit here.'],
+    progress: ['One intention, complete.', 'Nice—one thing finished.', 'One less thing on your mind.', 'You did the thing.', 'Something you meant to do, done.'],
+    ambitious: ['What shall we make happen?', 'Let’s make a start.', 'An idea with a little momentum.', 'Something worth getting into.'],
+    curious: ['What shall we find out?', 'Something worth looking at twice.', 'Follow a small question.', 'A good question is a fine beginning.'],
+    fresh: ['Hello, fresh page.', 'Begin wherever you like.', 'Ready for something new?'],
+    quiet: ['A moment for whatever you choose.', 'You’re welcome here.', 'No plans required.'],
+    winding: ['An evening moment.', 'A little Glint before you go.', 'Something small for the evening.']
+  });
+  function message(day, key) {
+    const a = atmosphere(day);
+    const context = a.completed ? 'progress' : day.state === 'winding' ? 'winding' :
+      (['heavy', 'quiet', 'sad'].includes(day.metrics?.mood) || ['resting', 'recovering', 'slow', 'moment'].includes(day.state)) ? 'quiet' :
+      ['fresh', 'ambitious', 'curious'].includes(day.direction) ? day.direction : 'open';
+    const options = VOICE[context];
+    return options[((dateIndex(key) % options.length) + options.length) % options.length];
+  }
+  function assert(ok, message) { if (!ok) throw Error(message); }
+  const validDate = k => /^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isFinite(dateIndex(k)) &&
+    new Date(k + 'T00:00:00Z').toISOString().slice(0, 10) === k;
+  const shortText = (value, max) => typeof value === 'string' && value.length <= max;
+  // Local-clock art, independent of the shared Chicago content window.
+  function daylightHour(hour) {
+    const anchors = [
+      [0,.66,.06,.66],[5,.70,.10,.60],[8,1.02,.40,.16],
+      [12,1.26,.10,.02],[16,1.12,.74,.12],[19,.90,.92,.36],
+      [22,.68,.16,.70],[24,.66,.06,.66]
+    ];
+    let i=0; while(i<anchors.length-2 && hour>=anchors[i+1][0])i++;
+    const a=anchors[i],b=anchors[i+1],t=(hour-a[0])/(b[0]-a[0]),blend=t*t*(3-2*t);
+    const mix=n=>a[n]+(b[n]-a[n])*blend;
+    return {light:mix(1),warmth:mix(2),depth:mix(3)};
+  }
+  function daylight(date = new Date()) {
+    return daylightHour(date.getHours() + date.getMinutes()/60 + date.getSeconds()/3600);
+  }
+  function lighting(day, date = new Date(), trackers = [], complete = false) {
+    const time=typeof date==='number'?daylightHour(date):daylight(date),m=day.metrics||{},level=m.energy;
+    return {...time,
+      luminosity:({low:.55,steady:1,bright:1.55})[level]||1,
+      saturation:({low:.5,steady:.95,bright:1.5})[level]||.9,
+      softness:({low:5,steady:1.8,bright:.5})[level]||1.8,
+      drift:({low:60,steady:36,bright:18})[level]||40,
+      water:trackers.includes('water') && m.water>0 ? .26 : 0,
+      caffeine:trackers.includes('caffeine') && m.caffeine>0 ? .18 : 0,
+      puzzle:complete ? .7 : 0
+    };
+  }
+  // The day as an evolving generative composition: a deterministic set of
+  // soft overlapping forms (seeded by the calendar date, so it reconstructs
+  // identically from stored data, never from an invented history) plus a
+  // bounded set of persistent "ribbons" for completed intentions. Energy,
+  // mood/direction hue and local time of day (an explicit hour, so a
+  // revisited History day keeps its own light rather than today's) all read
+  // the same independent inputs as atmosphere()/lighting(); nothing here is a
+  // score. A day with few or no intentions is just as valid a composition as
+  // a busy one — only the ribbon count differs, never the base beauty.
+  function composition(day, key, hour, trackers = [], complete = false) {
+    const a = atmosphere(day), light = lighting(day, typeof hour === 'number' ? hour : 13, trackers, complete);
+    const seed = (key ? dateIndex(key) : 0) >>> 0 || 1;
+    const r = rng(seed);
+    const blobs = Array.from({length: 5}, (_, i) => ({
+      x: +((r()*84+8).toFixed(1)), y: +((r()*84+8).toFixed(1)),
+      size: +((44+r()*46).toFixed(1)), rot: Math.round(r()*360),
+      hue: i % 2 ? 'secondary' : 'primary'
+    }));
+    const ribbonCount = Math.min(5, a.completed);
+    const ribbons = Array.from({length: ribbonCount}, (_, i) => {
+      const rr = rng(((seed + (i+1)*7919) >>> 0) || 1);
+      return {
+        x: +((rr()*62+19).toFixed(1)), y: +((rr()*62+19).toFixed(1)),
+        rot: Math.round(rr()*150-75), length: +((56+rr()*38).toFixed(1)),
+        hue: i % 2 ? 'primary' : 'secondary'
+      };
+    });
+    return {blobs, ribbons, light, primary: a.primary, secondary: a.secondary,
+      energy: a.energy, brightness: a.brightness, progress: a.progress,
+      completed: a.completed, moving: a.moving, words: a.words, explanation: a.explanation};
+  }
+  // Same complete/value/elapsedMs vocabulary as the recreational social mock.
+  function gameResult(game, raw) {
+    assert(['wordle','krillion'].includes(game),'Unknown game.');
+    assert(raw && raw.policy==='local-date-v1' && typeof raw.complete==='boolean','Invalid game record.');
+    const elapsedMs=raw.elapsedMs ?? null;
+    assert(elapsedMs===null || Number.isFinite(elapsedMs)&&elapsedMs>=0&&elapsedMs<=604800000,'Invalid completion time.');
+    let value=raw.value ?? null, text=raw.text || '';
+    if(game==='wordle'){
+      assert(raw.complete ? Number.isInteger(value)&&value>=1&&value<=6 : value===null,'Wordle attempts must be 1–6, or unsuccessful.');
+      assert(text==='','Unexpected Wordle text.');
+    }else{
+      assert(value===null,'Use the manual Krillion result field.');
+      assert(shortText(text,160)&&text.trim().length>0,'Enter a result (up to 160 characters).');
+    }
+    return {policy:'local-date-v1',complete:raw.complete,value,elapsedMs,text};
+  }
+  function validatedPuzzles(records) {
+    return V1.validate({...V1.empty(), puzzles: records || {}}).puzzles;
+  }
+  function validate(raw) {
+    assert(raw && typeof raw === 'object' && !Array.isArray(raw), 'Expected a Glint backup object.');
+    assert(raw.version === VERSION, 'Unsupported backup version. Your existing data has not changed.');
+    assert(raw.contentPolicy === RESET.policy, 'Unknown shared-content policy. Nothing was overwritten.');
+    const out = empty();
+    assert(raw.days && typeof raw.days === 'object' && !Array.isArray(raw.days), 'Missing days.');
+    assert(Object.keys(raw.days).length <= 20000, 'Too many days.');
+    for (const [key, day] of Object.entries(raw.days)) {
+      assert(validDate(key), 'Invalid personal date.');
+      assert(day && Array.isArray(day.intentions) && day.intentions.length <= 100, 'Invalid intentions.');
+      const clean = blankDay(), ids = new Set();
+      for (const i of day.intentions) {
+        assert(i && shortText(i.id, 100) && !ids.has(i.id) && shortText(i.text, 240) && typeof i.done === 'boolean', 'Invalid intention.');
+        ids.add(i.id);
+        clean.intentions.push({id: i.id, text: i.text, done: i.done});
+      }
+      assert(RHYTHMS.some(s => s[0] === (day.state || '')), 'Invalid rhythm.');
+      assert(DIRECTIONS.some(s => s[0] === (day.direction || '')), 'Invalid direction.');
+      assert(['','neutral','sage','amber','blue','lavender','peach','emerald'].includes(day.manualHue || ''),'Invalid chosen color.');
+      clean.manualHue = day.manualHue || '';
+      clean.state = day.state || '';
+      clean.direction = day.direction || '';
+      assert(shortText(day.note || '', 4000), 'Note is too long.');
+      clean.note = day.note || '';
+      assert(day.hour === null || day.hour === undefined || (Number.isInteger(day.hour) && day.hour >= 0 && day.hour <= 23), 'Invalid stored hour.');
+      clean.hour = (day.hour === undefined ? null : day.hour);
+      const metrics = day.metrics || {};
+      assert(metrics && typeof metrics === 'object' && !Array.isArray(metrics), 'Invalid metrics.');
+      for (const [name, value] of Object.entries(metrics)) {
+        if (name === 'energy') assert(['low', 'steady', 'bright'].includes(value), 'Invalid energy.');
+        else if (name === 'mood') assert(MOODS.some(m => m[0] === value), 'Invalid mood.');
+        else {
+          const bounds = {sleep: 24, water: 20000, caffeine: 3000};
+          assert(name in bounds && Number.isFinite(value) && value >= 0 && value <= bounds[name], 'Invalid tracker value.');
+        }
+        clean.metrics[name] = value;
+      }
+      assert(Array.isArray(day.sessions || []) && (day.sessions || []).length <= 1000, 'Invalid sessions.');
+      for (const s of day.sessions || []) {
+        assert(s && shortText(s.label, 80) && Number.isFinite(s.ms) && s.ms >= 0 && s.ms <= 604800000, 'Invalid focus session.');
+        assert(s.intentionId === undefined || s.intentionId === null || shortText(s.intentionId, 100), 'Invalid session subject.');
+        clean.sessions.push({label: s.label, ms: s.ms, intentionId: s.intentionId ?? null});
+      }
+      out.days[key] = clean;
+    }
+    assert(Array.isArray(raw.sourceArchives || []) && (raw.sourceArchives || []).length <= 10,'Invalid original imports.');
+    let archiveBytes = 0;
+    for(const archive of raw.sourceArchives || []){
+      assert(archive && shortText(archive.id,100) && shortText(archive.label,100) &&
+        ['claude-v1','claude-v2'].includes(archive.format) && shortText(archive.raw,5*1024*1024),'Invalid import archive.');
+      archiveBytes += archive.raw.length;
+      assert(archiveBytes <= 5*1024*1024,'Original imports exceed the storage limit.');
+      out.sourceArchives.push({id:archive.id,label:archive.label,format:archive.format,raw:archive.raw});
+    }
+    const games=raw.gameResults || {};
+    assert(games && typeof games==='object' && !Array.isArray(games) && Object.keys(games).length<=20000,'Invalid game dates.');
+    for(const [key,records] of Object.entries(games)){
+      assert(validDate(key) && records && typeof records==='object'&&!Array.isArray(records),'Invalid game date.');
+      out.gameResults[key]={};
+      for(const [game,result] of Object.entries(records))out.gameResults[key][game]=gameResult(game,result);
+    }
+    out.puzzles = validatedPuzzles(raw.puzzles);
+    out.legacyPuzzles = validatedPuzzles(raw.legacyPuzzles);
+    const s = raw.settings || {};
+    assert(['auto', 'light', 'dark'].includes(s.theme || 'auto'), 'Invalid theme.');
+    assert([0, 7, 30].includes(s.retention || 0), 'Invalid retention.');
+    assert(Array.isArray(s.trackers) && s.trackers.every(t => ['energy', 'mood', 'sleep', 'water', 'caffeine'].includes(t)), 'Invalid visible trackers.');
+    assert(typeof s.checkInOpen === 'boolean', 'Invalid check-in preference.');
+    assert(Array.isArray(s.games || []) && (s.games || []).every(g=>['wordle','krillion'].includes(g)),'Invalid games.');
+    assert(s.titleName === undefined || typeof s.titleName === 'boolean', 'Invalid title preference.');
+    out.settings = {games:[...new Set(s.games || [])],theme: s.theme || 'auto', retention: s.retention || 0, trackers: [...new Set(s.trackers)], checkInOpen: s.checkInOpen, titleName: s.titleName === undefined ? true : s.titleName};
+    if (raw.active) {
+      const a = raw.active;
+      assert(shortText(a.label, 80) && validDate(a.day) && Number.isFinite(a.accumulated) && a.accumulated >= 0 &&
+        a.accumulated <= 604800000 && (a.started === null || Number.isFinite(a.started) && a.started > 0), 'Invalid active session.');
+      assert(a.intentionId === undefined || a.intentionId === null || shortText(a.intentionId, 100), 'Invalid session subject.');
+      out.active = {label: a.label, day: a.day, accumulated: a.accumulated, started: a.started, intentionId: a.intentionId ?? null};
+    }
+    return out;
+  }
+  function migrate(raw) {
+    assert(raw && typeof raw === 'object', 'Unreadable backup. Nothing was overwritten.');
+    if (raw.version === VERSION) return validate(raw);
+    if (raw.version === 3) return validate({...raw,version:VERSION});
+    if (raw.version === 2) {
+      if(raw.settings?.hiddenTrackers || Object.values(raw.days || {}).some(d=>d?.trackers || d?.focus))
+        throw Error('This is a Claude export. Use the reviewed import path.');
+      return validate({...raw,version:VERSION,sourceArchives:[]});
+    }
+    if (raw.version === 1) {
+      if(raw.settings?.hiddenTrackers || Object.values(raw.days || {}).some(d=>d?.trackers || d?.focus))
+        throw Error('This is a Claude export. Use the reviewed import path.');
+      const legacy = V1.validate(raw), next = empty();
+      for (const [key, value] of Object.entries(legacy.days)) next.days[key] = {...value, direction: '', manualHue: ''};
+      next.legacyPuzzles = legacy.puzzles;
+      next.active = legacy.active;
+      next.settings = {...legacy.settings, checkInOpen: false, games: []};
+      return validate(next);
+    }
+    throw Error('This data version needs a compatible Glint. Nothing was overwritten.');
+  }
+  function expired(db, today) {
+    if (!db.settings.retention) return [];
+    const cutoff = dateIndex(today) - db.settings.retention + 1;
+    return [...new Set([...Object.keys(db.days), ...Object.keys(db.puzzles), ...Object.keys(db.legacyPuzzles || {}), ...Object.keys(db.gameResults || {})])]
+      .filter(key => dateIndex(key) < cutoff && db.active?.day !== key).sort();
+  }
+  function discovery(key, entries) {
+    // Freeze the old slot schedule; extend only at an explicit future shared date.
+    if(key<'2027-01-01')return V1.discovery(key,entries.slice(0,68));
+    const index=dateIndex(key)-dateIndex('2027-01-01');
+    return entries[((index%entries.length)+entries.length)%entries.length];
+  }
+  return {
+    VERSION, RESET, DIRECTIONS, RHYTHMS, MOODS, VOICE, dayKey, puzzleKey, dateIndex, rng, puzzle, candidates,
+    solutions, validComplete, blankDay, empty, elapsed, atmosphere, daylight, daylightHour, lighting, composition,
+    gameResult, message, validate, migrate, expired, discovery
+  };
+});
+</script><script>/* One curated library. Old slots retained; new schedule begins 2027-01-01. */
+(function(root){const entries=[
+  {
+    "id": "glint-fact-001",
+    "kind": "Fact",
+    "title": "A very slow turn",
+    "body": "Venus takes about 243 Earth days to turn once relative to the stars, but only about 225 Earth days to orbit the Sun. A rotation lasts longer than its year. That is different from measuring a day from one sunrise to the next.",
+    "sources": [
+      "https://science.nasa.gov/venus/venus-facts/"
+    ],
+    "sourceLabel": "NASA · Venus facts",
+    "verified": "2026-12-30"
+  },
+  {
+    "id": "glint-001",
+    "kind": "Original mathematical observation",
+    "title": "Squares made of odd numbers",
+    "body": "1 + 3 + 5 + 7 = 16. Add the first n positive odd numbers and you always get n². Each new odd number can wrap around the previous square as an L-shaped border.",
+    "proof": "The next square gains (n+1)² − n² = 2n+1 cells. Start with 1 and repeat.",
+    "rule": "odd-sum"
+  },
+  {
+    "id": "glint-002",
+    "kind": "Original miniature fiction",
+    "title": "The unnamed aisle",
+    "body": "The bookshop had one unlabeled shelf. “For books you were looking for before you knew their names,” said the owner. It was rarely empty."
+  },
+  {
+    "id": "glint-003",
+    "kind": "Original small amusement",
+    "title": "One more tab",
+    "body": "A browser tab is a very small promise that future-you will suddenly have both time and context."
+  },
+  {
+    "id": "glint-004",
+    "kind": "Original mathematical observation",
+    "title": "Turn a number around",
+    "body": "Choose any two-digit number and reverse its digits. The difference is always a multiple of nine. For 73 and 37, the gap is 36. The result is built into place value.",
+    "proof": "(10a+b) − (10b+a) = 9(a−b). A reversed leading zero is allowed.",
+    "rule": "reverse-two"
+  },
+  {
+    "id": "glint-005",
+    "kind": "Original miniature fiction",
+    "title": "The mapmaker’s margin",
+    "body": "The mapmaker left a small blank square beside the river. When asked why, she said, “That is where people will tell me I missed something.”"
+  },
+  {
+    "id": "glint-006",
+    "kind": "Original small amusement",
+    "title": "A brief negotiation",
+    "body": "The bookmark and the snooze button have never met, but they appear to share a negotiating style."
+  },
+  {
+    "id": "glint-007",
+    "kind": "Original mathematical observation",
+    "title": "A gap of ninety-nine",
+    "body": "Reverse a three-digit number and subtract the smaller value from the larger. The answer is a multiple of 99. The middle digit has no say in the result.",
+    "proof": "(100a+10b+c) − (100c+10b+a) = 99(a−c).",
+    "rule": "reverse-three"
+  },
+  {
+    "id": "glint-fact-002",
+    "kind": "Fact",
+    "title": "Blue at the horizon",
+    "body": "Mars can have a blue glow around the setting Sun. Fine atmospheric dust favors blue light near the Sun’s direction, while other colors spread farther across the sky. The red planet has a surprisingly blue farewell.",
+    "sources": [
+      "https://science.nasa.gov/solar-system/planets/mars/what-does-a-sunrise-sunset-look-like-on-mars/"
+    ],
+    "sourceLabel": "NASA · Martian sunsets",
+    "verified": "2026-12-30"
+  },
+  {
+    "id": "glint-008",
+    "kind": "Original miniature fiction",
+    "title": "A useful inheritance",
+    "body": "His grandfather left him a toolbox with one empty compartment. Inside was a note: “You will need something I never thought of.”"
+  },
+  {
+    "id": "glint-009",
+    "kind": "Original small amusement",
+    "title": "An administrative mystery",
+    "body": "The most organized folder on the computer is called “New folder (3).” Its contents remain a private matter."
+  },
+  {
+    "id": "glint-010",
+    "kind": "Original mathematical observation",
+    "title": "Six possible endings",
+    "body": "A whole number squared can end only in 0, 1, 4, 5, 6 or 9. A final digit of 2, 3, 7 or 8 rules a square out immediately.",
+    "proof": "Only the original last digit matters; square each digit from 0 to 9 to check every case.",
+    "rule": "last-square"
+  },
+  {
+    "id": "glint-011",
+    "kind": "Original miniature fiction",
+    "title": "Lost property",
+    "body": "The station’s lost-property clerk kept an empty drawer labeled “Good ideas.” People smiled at it. Occasionally, they stopped and wrote something down."
+  },
+  {
+    "id": "glint-012",
+    "kind": "Original small amusement",
+    "title": "The notebook index",
+    "body": "The notebook has a page reserved for the index. It is currently indexing a generous amount of potential."
+  },
+  {
+    "id": "glint-013",
+    "kind": "Original mathematical observation",
+    "title": "Odd squares leave one",
+    "body": "Square an odd whole number, then divide by eight. The remainder is always one. For example, 9² = 81 = 8×10 + 1.",
+    "proof": "(2k+1)² = 4k(k+1)+1. One of k and k+1 is even, so the first part is divisible by 8.",
+    "rule": "odd-square"
+  },
+  {
+    "id": "glint-014",
+    "kind": "Original miniature fiction",
+    "title": "The clock repairer",
+    "body": "The clock repairer kept one clock that ran a little slowly. It was the one she looked at when eating lunch."
+  },
+  {
+    "id": "glint-fact-003",
+    "kind": "Fact",
+    "title": "A pattern you can hold",
+    "body": "A Jacquard loom can read a pattern from holes in linked cards. Pins pass through holes or are stopped by the card, controlling which threads rise. Instructions stored in something physical, long before a laptop.",
+    "sources": [
+      "https://collection.sciencemuseumgroup.org.uk/objects/co8405056/jacquard-hand-loom"
+    ],
+    "sourceLabel": "Science Museum Group · Jacquard hand loom",
+    "verified": "2026-12-30"
+  },
+  {
+    "id": "glint-015",
+    "kind": "Original small amusement",
+    "title": "Tea, revised",
+    "body": "Step one: make tea. Step two: become deeply interested in something. Step three: discover iced tea."
+  },
+  {
+    "id": "glint-016",
+    "kind": "Original mathematical observation",
+    "title": "Two triangles, one square",
+    "body": "The triangular numbers 10 and 15 add to 25. Any two consecutive triangular numbers make a square: a triangle of dots and the next-sized triangle fit together.",
+    "proof": "T(n)+T(n+1) = n(n+1)/2 + (n+1)(n+2)/2 = (n+1)².",
+    "rule": "triangles"
+  },
+  {
+    "id": "glint-017",
+    "kind": "Original miniature fiction",
+    "title": "Both ends",
+    "body": "The park bench had two small plaques. Each said “The quiet end.” Visitors usually checked the other plaque, then sat down somewhere in the middle."
+  },
+  {
+    "id": "glint-018",
+    "kind": "Original small amusement",
+    "title": "The optimistic asterisk",
+    "body": "The manual fits on one page. The asterisk has published a separately bound volume."
+  },
+  {
+    "id": "glint-019",
+    "kind": "Original mathematical observation",
+    "title": "One meeting, ten handshakes",
+    "body": "Five people each shake hands with everyone else once. That makes ten handshakes, not twenty: every handshake belongs to two people.",
+    "proof": "For n people there are n(n−1) person-to-person counts; divide by 2 because each pair was counted twice.",
+    "rule": "handshakes"
+  },
+  {
+    "id": "glint-020",
+    "kind": "Original miniature fiction",
+    "title": "The translator’s pencil",
+    "body": "The translator wore a pencil down to a stump. She saved it beside the finished book. It had traveled farther than any of the characters."
+  },
+  {
+    "id": "glint-021",
+    "kind": "Original small amusement",
+    "title": "A reasonable request",
+    "body": "The printer says it needs attention. So do I, but I have managed to keep it out of the error dialog."
+  },
+  {
+    "id": "glint-fact-004",
+    "kind": "Fact",
+    "title": "One surviving map",
+    "body": "Martin Waldseemüller’s 1507 world map used the name America. Of roughly 1,000 copies believed to have been printed, only one is known to survive. An enormous piece of geographic history rests on a very small surviving sample.",
+    "sources": [
+      "https://www.loc.gov/exhibits/exploring-the-early-americas/interactives/waldseemuller-maps/worldmap1507/index.html"
+    ],
+    "sourceLabel": "Library of Congress · 1507 world map",
+    "verified": "2026-12-30"
+  },
+  {
+    "id": "glint-022",
+    "kind": "Original mathematical observation",
+    "title": "Seven has more routes",
+    "body": "With two fair six-sided dice, seven has six routes: 1+6 through 6+1. No other total has as many ordered combinations. The chance of a seven is six out of thirty-six.",
+    "proof": "Count all 36 ordered pairs. The numbers of ways for sums 2 through 12 are 1,2,3,4,5,6,5,4,3,2,1.",
+    "rule": "dice"
+  },
+  {
+    "id": "glint-023",
+    "kind": "Original miniature fiction",
+    "title": "An unusual forecast",
+    "body": "The village weather notice said, “Likely rain. Excellent weather for hearing the roof.” Someone added, “Bring the chair closer.”"
+  },
+  {
+    "id": "glint-024",
+    "kind": "Original small amusement",
+    "title": "The spare cable",
+    "body": "Nobody knows what the cable is for. This is precisely why throwing it away feels so decisive."
+  },
+  {
+    "id": "glint-025",
+    "kind": "Original mathematical observation",
+    "title": "At least one head",
+    "body": "Toss two independent fair coins. The chance of at least one head is three-quarters. It is easier to count the one outcome that does not qualify.",
+    "proof": "The equally likely outcomes are HH, HT, TH and TT. Only TT has no head.",
+    "rule": "coins"
+  },
+  {
+    "id": "glint-026",
+    "kind": "Original miniature fiction",
+    "title": "The impossible drawer",
+    "body": "The carpenter built a drawer that was deeper than the room. The customer asked how. The carpenter offered to include a longer measuring tape."
+  },
+  {
+    "id": "glint-027",
+    "kind": "Original small amusement",
+    "title": "An editorial decision",
+    "body": "“Just a quick note” is an opening sentence with a very optimistic view of the paragraphs that follow."
+  },
+  {
+    "id": "glint-028",
+    "kind": "Original mathematical observation",
+    "title": "Same fence, different space",
+    "body": "Integer-sided rectangles with perimeter 20 can enclose very different areas. A 1×9 rectangle holds 9 square units; a 5×5 square holds 25. Among these rectangles, the square wins.",
+    "proof": "If the sides are x and 10−x, area = x(10−x) = 25−(x−5)².",
+    "rule": "rectangle"
+  },
+  {
+    "id": "glint-fact-005",
+    "kind": "Fact",
+    "title": "Three hearts, two jobs",
+    "body": "An octopus has three hearts. Two send blood through the gills; another sends oxygenated blood around the body. Its oxygen-carrying molecule uses copper, giving oxygenated blood a blue color.",
+    "sources": [
+      "https://ocean.si.edu/ocean-life/invertebrates/octopuses-squids-and-relatives"
+    ],
+    "sourceLabel": "Smithsonian Ocean · Cephalopods",
+    "verified": "2026-12-30"
+  },
+  {
+    "id": "glint-029",
+    "kind": "Original miniature fiction",
+    "title": "Two labels",
+    "body": "At the small museum, a vase had two labels. One explained its age. The other said, “Someone once used this without thinking it was precious.”"
+  },
+  {
+    "id": "glint-030",
+    "kind": "Original small amusement",
+    "title": "The tiny Sudoku",
+    "body": "Four numbers, sixteen squares. The puzzle is small enough to make every misplaced number feel personally acquainted with you."
+  },
+  {
+    "id": "glint-031",
+    "kind": "Original mathematical observation",
+    "title": "An eleven shortcut",
+    "body": "To multiply 23 by 11, put 2+3 between the digits: 253. If the sum is two digits, carry the extra ten. That is why 57×11 becomes 627.",
+    "proof": "11(10a+b)=100a+10(a+b)+b. Carrying works exactly as in ordinary addition.",
+    "rule": "eleven"
+  },
+  {
+    "id": "glint-032",
+    "kind": "Original miniature fiction",
+    "title": "The spare key",
+    "body": "She kept the spare key in a tiny envelope marked “For the day I forget.” Years later she added, “It happens. Come in.”"
+  },
+  {
+    "id": "glint-033",
+    "kind": "Original small amusement",
+    "title": "The experimental biscuit",
+    "body": "A biscuit was placed beside the tea to determine how long it remained crisp. The experiment ended early, for reasons unrelated to the hypothesis."
+  },
+  {
+    "id": "glint-034",
+    "kind": "Original mathematical observation",
+    "title": "An unusually cooperative number",
+    "body": "12,345,679 has no eight. Multiply it by nine and it becomes 111,111,111. Multiply that result by any digit from 1 to 9 and you get nine copies of that digit.",
+    "proof": "12,345,679×9=111,111,111; multiplying the repunit by a single digit needs no carries.",
+    "rule": "ones"
+  },
+  {
+    "id": "glint-035",
+    "kind": "Original miniature fiction",
+    "title": "The last light",
+    "body": "The caretaker turned off the exhibition lights one at a time. In the window, an ordinary cup caught the sunset. It had not been part of the exhibition."
+  },
+  {
+    "id": "glint-fact-006",
+    "kind": "Fact",
+    "title": "A few centimeters of Moon",
+    "body": "Laser measurements using lunar reflectors show the Moon’s average distance from Earth increasing by about 3.8 centimeters a year. The reflectors themselves need no power: they simply send light back toward its source.",
+    "sources": [
+      "https://www.nasa.gov/solar-system/the-apollo-experiment-that-keeps-on-giving/"
+    ],
+    "sourceLabel": "NASA · The Apollo experiment that keeps on giving",
+    "verified": "2026-12-30"
+  },
+  {
+    "id": "glint-036",
+    "kind": "Original small amusement",
+    "title": "The recipe",
+    "body": "“Preparation time: ten minutes” assumes the chopping board, the knife and your motivation are all in the same room."
+  },
+  {
+    "id": "glint-037",
+    "kind": "Original thought experiment",
+    "title": "The optional footnote",
+    "body": "Suppose every object came with one short footnote about how it was made. Which object would you pick up first?"
+  },
+  {
+    "id": "glint-038",
+    "kind": "Original miniature fiction",
+    "title": "The librarian’s reply",
+    "body": "“How long may I keep this?” he asked. “Three weeks,” said the librarian. “But what it does to you may take longer.”"
+  },
+  {
+    "id": "glint-039",
+    "kind": "Original small amusement",
+    "title": "Professional estimation",
+    "body": "The task will take five minutes. Finding out why it did not take five minutes is a separate task."
+  },
+  {
+    "id": "glint-040",
+    "kind": "Original thought experiment",
+    "title": "A different clock",
+    "body": "Imagine a clock that measures a day in changes of light rather than numbers. How would you arrange an appointment?"
+  },
+  {
+    "id": "glint-041",
+    "kind": "Original miniature fiction",
+    "title": "The empty frame",
+    "body": "The painter hung an empty frame by the window. “Still working?” asked a visitor. “No,” she said. “Still looking.”"
+  },
+  {
+    "id": "glint-042",
+    "kind": "Original small amusement",
+    "title": "A short walk",
+    "body": "The walk was for fresh air. The unusually interesting brickwork was an unplanned agenda item."
+  },
+  {
+    "id": "glint-fact-007",
+    "kind": "Fact",
+    "title": "The page beneath the page",
+    "body": "A palimpsest is reused writing material: older writing was scraped or washed off so the page could be written on again. Multispectral imaging can sometimes recover the undertext. Recycling has accidentally preserved texts it was meant to erase.",
+    "sources": [
+      "https://www.bl.uk/stories/blogs/posts/palimpsests-the-art-of-medieval-recycling"
+    ],
+    "sourceLabel": "British Library · Palimpsests",
+    "verified": "2026-12-30"
+  },
+  {
+    "id": "glint-043",
+    "kind": "Original thought experiment",
+    "title": "The excellent mistake",
+    "body": "You are making a catalogue of mistakes that led somewhere interesting. What small mistake from your own work belongs in it?"
+  },
+  {
+    "id": "glint-044",
+    "kind": "Original miniature fiction",
+    "title": "The small bell",
+    "body": "The potter’s doorbell was a cup with a crack. It had lost one job and found another."
+  },
+  {
+    "id": "glint-045",
+    "kind": "Original small amusement",
+    "title": "Version history",
+    "body": "The document is named “final-really-final.” Somewhere, a previous final is learning to accept change."
+  },
+  {
+    "id": "glint-046",
+    "kind": "Original thought experiment",
+    "title": "A quieter signal",
+    "body": "A city replaces one of its alerts with a gentle change in texture underfoot. What useful information could it communicate?"
+  },
+  {
+    "id": "glint-047",
+    "kind": "Original miniature fiction",
+    "title": "The route home",
+    "body": "He took a different road home and arrived seven minutes later. For once, the delay was the part he wanted to remember."
+  },
+  {
+    "id": "glint-048",
+    "kind": "Original small amusement",
+    "title": "A tidy solution",
+    "body": "I put everything in its place. The difficulty is that several things appear to have chosen the same place."
+  },
+  {
+    "id": "glint-049",
+    "kind": "Original thought experiment",
+    "title": "Instructions for a visitor",
+    "body": "Write one sentence to help a visitor understand why people keep photographs of places they can already remember."
+  },
+  {
+    "id": "glint-fact-008",
+    "kind": "Fact",
+    "title": "Water in three forms",
+    "body": "At water’s triple point, ice, liquid water and water vapor coexist in equilibrium at a particular temperature and pressure. This is a carefully controlled physical state, rather than an ordinary glass of ice water.",
+    "sources": [
+      "https://nvlpubs.nist.gov/nistpubs/ir/2024/NIST.IR.8533.pdf"
+    ],
+    "sourceLabel": "NIST · Water-triple-point cells, section 2",
+    "verified": "2026-12-30"
+  },
+  {
+    "id": "glint-050",
+    "kind": "Original miniature fiction",
+    "title": "The temporary entrance",
+    "body": "The sign painter finished “Temporary entrance” just as the builders moved the door again. She returned the next morning with a very large arrow."
+  },
+  {
+    "id": "glint-051",
+    "kind": "Original small amusement",
+    "title": "A late clarification",
+    "body": "The instructions said “allow to settle.” I have decided they may also apply to the person following them."
+  },
+  {
+    "id": "glint-052",
+    "kind": "Original thought experiment",
+    "title": "The repair label",
+    "body": "Imagine possessions displaying how many times they have been repaired. Which scuff would become a badge of affection?"
+  },
+  {
+    "id": "glint-053",
+    "kind": "Original miniature fiction",
+    "title": "A modest discovery",
+    "body": "Inside the old desk was a note: “The drawer sticks. Lift slightly.” A century later, it was still perfectly useful information."
+  },
+  {
+    "id": "glint-054",
+    "kind": "Original small amusement",
+    "title": "The missing pen",
+    "body": "The pen has gone missing again. It has an impressive commitment to working remotely."
+  },
+  {
+    "id": "glint-055",
+    "kind": "Original thought experiment",
+    "title": "A question in a box",
+    "body": "You can send one question to yourself ten years from now, but the reply must be a drawing. What do you ask? What might words have missed?"
+  },
+  {
+    "id": "glint-056",
+    "kind": "Original thought experiment",
+    "title": "An honest estimate",
+    "body": "What everyday thing would be more pleasant if its instructions admitted, “This may take two tries”?"
+  },
+  {
+    "id": "glint-057",
+    "kind": "Original thought experiment",
+    "title": "The missing word",
+    "body": "Invent a word for the moment you understand a sentence you had to reread. Give it a sound that fits."
+  },
+  {
+    "id": "glint-058",
+    "kind": "Original thought experiment",
+    "title": "A small redesign",
+    "body": "Choose an everyday inconvenience. Solve it by removing one step, without adding an app, a subscription or a new object."
+  },
+  {
+    "id": "glint-059",
+    "kind": "Original thought experiment",
+    "title": "The visitor’s notebook",
+    "body": "An explorer visits your kitchen and misunderstands one object completely. What theory do they write down?"
+  },
+  {
+    "id": "glint-060",
+    "kind": "Original thought experiment",
+    "title": "The shape of a pause",
+    "body": "If punctuation could be furniture, what would a comma look like? Would a semicolon have a backrest?"
+  },
+  {
+    "id": "glint-math-013",
+    "kind": "Original mathematical observation",
+    "title": "Pairing to a hundred",
+    "body": "The whole numbers from 1 to 100 add to 5,050. Pair 1 with 100, 2 with 99, and so on: fifty pairs, each totaling 101.",
+    "proof": "More generally, 1+2+…+n = n(n+1)/2, by pairing the list with its reverse.",
+    "rule": "sum"
+  },
+  {
+    "id": "glint-math-014",
+    "kind": "Original mathematical observation",
+    "title": "Five books, many shelves",
+    "body": "Five different books can stand in 120 different orders. There are five choices for the first position, four for the next, and fewer choices after each placement.",
+    "proof": "5×4×3×2×1 = 120. Every order is counted once by its successive position choices.",
+    "rule": "books"
+  },
+  {
+    "id": "glint-math-015",
+    "kind": "Original mathematical observation",
+    "title": "Thirteen birthdays",
+    "body": "In any group of thirteen people, at least two share a birth month. No probability estimate is needed: there are only twelve months available.",
+    "proof": "If each month held at most one birthday, there could be at most twelve people.",
+    "rule": "months"
+  },
+  {
+    "id": "glint-math-016",
+    "kind": "Original mathematical observation",
+    "title": "Two missing corners",
+    "body": "Remove opposite corner squares from an 8×8 checkerboard. It cannot be tiled by dominoes covering two adjacent squares: the two removed corners have the same color.",
+    "proof": "Each domino covers one square of each color. Removing two same-color corners leaves unequal color counts.",
+    "rule": "domino"
+  },
+  {
+    "id": "glint-math-017",
+    "kind": "Original mathematical observation",
+    "title": "Three cuts, seven pieces",
+    "body": "Three straight cuts can divide a flat pancake into seven pieces if the cuts cross one another at three distinct interior points. Sending all three through the center gives only six.",
+    "proof": "A new cut crossing n previous cuts at distinct points can add n+1 regions. The first three cuts add 1,2,3 to the original region.",
+    "rule": "cuts"
+  },
+  {
+    "id": "glint-math-018",
+    "kind": "Original mathematical observation",
+    "title": "A cube’s little equation",
+    "body": "A cube has eight vertices, twelve edges and six faces. The counts make a tidy equation: 8 − 12 + 6 = 2. Try counting the corners before the edges.",
+    "proof": "A cube has 2 layers of 4 vertices, 3 sets of 4 parallel edges and 3 pairs of opposite faces.",
+    "rule": "cube"
+  },
+  {
+    "id": "glint-math-019",
+    "kind": "Original mathematical observation",
+    "title": "A fraction with a short address",
+    "body": "One eighth is exactly 0.125. Three digits are enough because multiplying the numerator and denominator by 125 turns 1/8 into 125/1000.",
+    "proof": "8×125=1000, so 1/8=125/1000.",
+    "rule": "eighth"
+  },
+  {
+    "id": "glint-math-020",
+    "kind": "Original mathematical observation",
+    "title": "Forty, whichever way",
+    "body": "A completed 4×4 Sudoku using 1–4 has a total of 40 across all sixteen squares. Each of its four rows contributes the same ten, regardless of the solution.",
+    "proof": "Each row contains 1+2+3+4=10. Four rows contribute 4×10=40.",
+    "rule": "sudoku"
+  },
+  {
+    "id": "glint-math-021",
+    "kind": "Original mathematical observation",
+    "title": "A sentence that comes back",
+    "body": "“Never odd or even” reads the same backward when spaces and letter case are ignored. The spaces do quite a lot of camouflage work.",
+    "proof": "Remove spaces and lowercase the letters: neveroddoreven equals its reversal.",
+    "rule": "palindrome"
+  },
+  {
+    "id": "glint-math-022",
+    "kind": "Original mathematical observation",
+    "title": "The same letters, listening",
+    "body": "“Listen” and “silent” use exactly the same letters. An anagram can change a word’s meaning without adding anything to its inventory.",
+    "proof": "Sort the letters of each word. Both produce eilnst.",
+    "rule": "anagram"
+  },
+  {
+    "id": "glint-math-023",
+    "kind": "Original mathematical observation",
+    "title": "Twice as wide, four times as much",
+    "body": "Double a circle’s radius and its circumference doubles, but its area becomes four times as large. Length scales one way; surface area scales another.",
+    "proof": "Circumference is 2πr and area is πr². Replacing r by 2r multiplies them by 2 and 4 respectively.",
+    "rule": "circles"
+  },
+  {
+    "id": "glint-math-024",
+    "kind": "Original mathematical observation",
+    "title": "Ninety mirrors",
+    "body": "There are ninety three-digit palindromes in ordinary decimal notation. The first digit has nine choices, the middle has ten, and the last must match the first.",
+    "proof": "Every such number is 100a+10b+a, with a from 1–9 and b from 0–9: 9×10=90.",
+    "rule": "three-palindromes"
+  },
+  {
+    "id": "glint-unified-fact-0",
+    "kind": "Fact",
+    "title": "Two years before the next sunrise",
+    "body": "A full day-night cycle on Mercury lasts about 176 Earth days, while its trip around the Sun takes about 88 Earth days. Its solar day is roughly two of its years.",
+    "sources": [
+      "https://science.nasa.gov/mercury/facts/"
+    ],
+    "sourceLabel": "NASA · Mercury facts",
+    "verified": "2026-12-30"
+  },
+  {
+    "id": "glint-unified-fact-1",
+    "kind": "Fact",
+    "title": "Closest is not hottest",
+    "body": "Mercury is nearest to the Sun, but Venus is the hotter planet. Venus’s dense atmosphere makes proximity only part of the story.",
+    "sources": [
+      "https://science.nasa.gov/mercury/facts/"
+    ],
+    "sourceLabel": "NASA · Mercury facts",
+    "verified": "2026-12-30"
+  },
+  {
+    "id": "glint-unified-fact-2",
+    "kind": "Fact",
+    "title": "A planet found on paper",
+    "body": "Neptune was located after mathematical predictions explained irregularities in Uranus’s orbit. In 1846, Johann Galle found it on his first night searching the predicted area.",
+    "sources": [
+      "https://science.nasa.gov/neptune/neptune-facts/"
+    ],
+    "sourceLabel": "NASA · Neptune facts",
+    "verified": "2026-12-30"
+  },
+  {
+    "id": "glint-unified-fact-3",
+    "kind": "Fact",
+    "title": "A moon going the other way",
+    "body": "Triton, Neptune’s largest moon, orbits opposite to Neptune’s rotation. That unusual direction suggests it may once have been a separate object that Neptune captured.",
+    "sources": [
+      "https://science.nasa.gov/neptune/neptune-facts/"
+    ],
+    "sourceLabel": "NASA · Neptune facts",
+    "verified": "2026-12-30"
+  },
+  {
+    "id": "glint-unified-fact-4",
+    "kind": "Fact",
+    "title": "A reef full of animals",
+    "body": "Corals are animals. Many familiar coral structures are colonies of tiny polyps, each with a mouth and tentacles. Their plant-like stillness is a misleading first impression.",
+    "sources": [
+      "https://oceanservice.noaa.gov/facts/coral.html"
+    ],
+    "sourceLabel": "NOAA · Are corals animals or plants?",
+    "verified": "2026-12-30"
+  },
+  {
+    "id": "glint-unified-fact-5",
+    "kind": "Fact",
+    "title": "Roots that reach for air",
+    "body": "Many mangroves have aerial roots that take oxygen from the air. Their waterlogged soils can be short of oxygen, so these roots are doing a job that is easy to overlook.",
+    "sources": [
+      "https://oceanservice.noaa.gov/education/tutorial_estuaries/est07_adaptations.html"
+    ],
+    "sourceLabel": "NOAA · Estuary adaptations",
+    "verified": "2026-12-30"
+  },
+  {
+    "id": "glint-unified-fact-6",
+    "kind": "Fact",
+    "title": "A ruler made from light",
+    "body": "The meter is defined using the exact vacuum speed of light: 299,792,458 meters per second. Length is linked to a fixed constant and the definition of the second, rather than a particular metal ruler.",
+    "sources": [
+      "https://www.nist.gov/si-redefinition/definitions-si-base-units"
+    ],
+    "sourceLabel": "NIST · SI base-unit definitions",
+    "verified": "2026-12-30"
+  },
+  {
+    "id": "glint-unified-fact-7",
+    "kind": "Fact",
+    "title": "An atomic second",
+    "body": "The SI second is defined using 9,192,631,770 periods of a specified cesium-133 transition. Atomic clocks turn a remarkably steady physical reference into something that can be counted.",
+    "sources": [
+      "https://www.nist.gov/si-redefinition/definitions-si-base-units"
+    ],
+    "sourceLabel": "NIST · SI base-unit definitions",
+    "verified": "2026-12-30"
+  },
+  {
+    "id": "glint-adapted-88",
+    "kind": "Original small amusement",
+    "title": "The domestic observatory",
+    "body": "The dishwasher’s clean-or-dirty status remains a research question. Several people have examined it; no one has published a conclusion.",
+    "provenance": "Adapted from supplied Claude original humor"
+  },
+  {
+    "id": "glint-adapted-89",
+    "kind": "Original small amusement",
+    "title": "Junk drawer archaeology",
+    "body": "Every junk drawer is an archive with a very relaxed approach to cataloguing. The mysterious key has seniority.",
+    "provenance": "Adapted from supplied Claude original humor"
+  },
+  {
+    "id": "glint-adapted-90",
+    "kind": "Original small amusement",
+    "title": "A modest software update",
+    "body": "There is no update so small that it cannot find a reason to restart something at an inconvenient moment.",
+    "provenance": "Adapted from supplied Claude original humor"
+  }
+];if(typeof module==="object")module.exports=entries;else root.GLINT_CONTENT=entries;})(typeof globalThis!=="undefined"?globalThis:this);
+</script><script>/* Reviewed, replacement-only import. Original Claude bytes are retained locally. */
+(function(root,factory){
+ const api=factory(typeof module==='object'?require('./core.js'):root.Glint);
+ if(typeof module==='object')module.exports=api;else root.GlintImport=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(G){
+ function assert(ok,message){if(!ok)throw Error(message);}
+ function preview(text){
+  assert(typeof text==='string'&&text.length<=5*1024*1024,'Backup is larger than 5 MB.');
+  const raw=JSON.parse(text);
+  assert(raw&&typeof raw==='object'&&!Array.isArray(raw),'Expected a backup object.');
+  const days=raw.days;
+  assert(days&&typeof days==='object'&&!Array.isArray(days),'Missing days.');
+  const claude=Array.isArray(raw.settings?.hiddenTrackers)||Object.values(days).some(d=>d&&('trackers'in d||'focus'in d||'manualAtmosphere'in d));
+  if(!claude)return {data:G.migrate(raw),source:'Codex Glint',warnings:[]};
+  assert([1,2].includes(raw.version),'Unsupported Claude schema.');
+  assert(Object.keys(days).length<=20000,'Too many dates.');
+  const format=raw.version===2?'claude-v2':'claude-v1',data=G.empty(),active=[];
+  const warnings=[
+   'Original source bytes will be retained locally and can be exported or removed in Settings.',
+   'Five-point mood/energy, water cups, nutrition and source puzzle results remain readable as original entries. No conversion or puzzle-date guess is made.'
+  ];
+  for(const [key,value] of Object.entries(days)){
+   assert(/^\d{4}-\d{2}-\d{2}$/.test(key)&&new Date(key+'T00:00:00Z').toISOString().slice(0,10)===key,'Invalid source date.');
+   assert(value&&Array.isArray(value.intentions)&&value.intentions.length<=100,'Invalid source intentions.');
+   const day=G.blankDay(),ids=new Set();
+   for(const intention of value.intentions){
+    assert(intention&&typeof intention.text==='string'&&intention.text.length<=240&&typeof intention.done==='boolean','Invalid source intention.');
+    let id=typeof intention.id==='string'&&intention.id.length<=100?intention.id:'import-'+day.intentions.length;
+    assert(!ids.has(id),'Duplicate source intention IDs.');ids.add(id);
+    day.intentions.push({id,text:intention.text,done:intention.done});
+   }
+   const trackers=value.trackers||{};
+   for(const name of ['sleep','caffeine'])if(trackers[name]!==null&&trackers[name]!==undefined)day.metrics[name]=trackers[name];
+   assert(typeof (value.note||'')==='string'&&(value.note||'').length<=4000,'Invalid source reflection.');
+   day.note=value.note||'';
+   const focus=value.focus||{sessions:[],active:null};
+   assert(Array.isArray(focus.sessions||[]),'Invalid source sessions.');
+   day.sessions=(focus.sessions||[]).map(session=>({label:session.label||'',ms:session.ms}));
+   if(focus.active){
+    const a=focus.active;
+    assert(typeof a.paused==='boolean','Invalid source timer state.');
+    active.push({day:key,label:a.label||'',accumulated:a.accumulatedMs,started:a.paused?null:a.startedAt});
+   }
+   if(value.manualAtmosphere?.hue){
+    assert(['neutral','sage','amber','blue','lavender','emerald'].includes(value.manualAtmosphere.hue),'Unknown source color.');
+    day.manualHue=value.manualAtmosphere.hue;
+   }
+   data.days[key]=day;
+  }
+  if(active.length===1)data.active=active[0];
+  if(active.length>1)warnings.push('Multiple source timers exist. They remain in the original archive; none is chosen automatically.');
+  const settings=raw.settings||{};
+  data.settings.theme=settings.theme||'auto';
+  data.settings.retention=settings.retention==='indefinite'||settings.retention===undefined?0:Number(settings.retention);
+  assert(Array.isArray(settings.hiddenTrackers||[]),'Invalid hidden trackers.');
+  data.settings.trackers=data.settings.trackers.filter(name=>!(settings.hiddenTrackers||[]).includes(name));
+  data.settings.checkInOpen=settings.checkinExpanded===true;
+  data.sourceArchives=[{id:'source-'+format,label:raw.version===2?'Original Claude V2 import':'Original Claude V1 import',format,raw:text}];
+  return {data:G.validate(data),source:raw.version===2?'Claude V2':'Claude V1',warnings};
+ }
+ return {preview};
+});
+</script><script>/* Glint UI. All personal data stays on this origin. No personal-data network requests. */
+(()=>{
+  'use strict';
+  const G=Glint,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],KEY='glint.personal.v1';
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }
+  [c]));
+  const uid=()=>typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+
+  '-'+
+  Math.random().toString(36).slice(2);
+  let db=G.empty(),baseline=null,blocked=false,editingAvailable=true,storageWorks=true,page='today',today=G.dayKey(),pk=G.puzzleKey(),selected=-1,puzzleStarted=null,toastTimeout,month=new Date(today+
+  'T12:00:00'),historySelected=today,installPrompt=null,intentionDraft='';
+  const BASE_TITLE=document.title;
+  try{
+    baseline=localStorage.getItem(KEY);
+    if(baseline)db=G.migrate(JSON.parse(baseline));
+  }
+  catch(e){
+    if(baseline){
+      blocked=true;
+      storageAlert('Your saved data could not be read. It has been kept untouched. Export the original in Settings before restoring a backup.');
+    }
+    else{
+      storageWorks=false;
+      storageAlert('Browser storage is unavailable. This visit works in memory; export a backup before closing.');
+    }
+  }
+  function storageAlert(message){
+    $('#storage-alert').textContent=message;
+    $('#storage-alert').hidden=false;
+  }
+  function toast(message,action,label='Undo'){
+    const t=$('#toast');
+    clearTimeout(toastTimeout);
+    t.replaceChildren(document.createTextNode(message));
+    if(action){
+      const b=document.createElement('button');
+      b.textContent=label;
+      b.onclick=()=>{
+        action();
+        t.hidden=true;
+      }
+      ;
+      t.append(b);
+    }
+    t.hidden=false;
+    toastTimeout=setTimeout(()=>t.hidden=true,7000);
+  }
+  function mutate(fn,{
+    allowRecovery=false
+  }
+  ={
+  }
+  ){
+    if(!editingAvailable){
+      toast('Another Glint window is editing. Close it and reload here to make changes.');
+      return false;
+    }
+    if(blocked&&!allowRecovery){
+      toast('Saved data is protected. Use Settings to export or restore it.');
+      return false;
+    }
+    let next=JSON.parse(JSON.stringify(db));
+    try{
+      if(storageWorks){
+        const current=localStorage.getItem(KEY);
+        if(current!==baseline){
+          storageAlert('Another Glint window changed your days. Reload this window before making changes.');
+          toast('Please reload to use the latest saved data.');
+          return false;
+        }
+      }
+      fn(next);
+      next=G.validate(next);
+      const raw=JSON.stringify(next);
+      if(storageWorks){
+        if (baseline && !blocked && JSON.parse(baseline).version === 1 && localStorage.getItem(KEY+'.pre-rc2') === null)
+          localStorage.setItem(KEY+'.pre-rc2',baseline);
+        if(baseline && !blocked && JSON.parse(baseline).version===2 && localStorage.getItem(KEY+'.pre-unified')===null)
+          localStorage.setItem(KEY+'.pre-unified',baseline);
+        if(baseline && !blocked && JSON.parse(baseline).version===3 && localStorage.getItem(KEY+'.pre-release')===null)
+          localStorage.setItem(KEY+'.pre-release',baseline);
+        localStorage.setItem(KEY,raw);
+        baseline=raw;
+      }
+      db=next;
+      if(allowRecovery){
+        blocked=false;
+        $('#storage-alert').hidden=true;
+      }
+      return true;
+    }
+    catch(e){
+      toast('Not saved: '+
+      e.message);
+      return false;
+    }
+  }
+  function day(d=db,key=today){
+    return d.days[key]||(d.days[key]=G.blankDay());
+  }
+  function readDay(key=today){
+    return db.days[key]||G.blankDay();
+  }
+  function setDay(fn){
+    return mutate(d=>{fn(day(d));day(d).hour=new Date().getHours();});
+  }
+  function composeToday(){
+    return G.composition(readDay(),today,new Date().getHours()+new Date().getMinutes()/60,db.settings.trackers,!!db.puzzles[pk]?.complete);
+  }
+  function atmStyle(c) {
+    return '--hue:var(--'+c.primary+');--hue1:var(--'+c.primary+');--hue2:var(--'+c.secondary+
+      ');--energy:'+c.energy+';--sat:'+c.energy+';--brightness:'+c.brightness+';--bright:'+c.brightness+
+      ';--progress:'+c.progress+';--glow-opacity:'+((c.primary==='neutral'&&c.secondary==='neutral')?.3:.55);
+  }
+  function lightStyle(c) {
+    const v=c.light;
+    return '--day-light:'+v.light+';--warmth:'+v.warmth+';--depth:'+v.depth+
+      ';--luminosity:'+v.luminosity+';--art-sat:'+v.saturation+';--softness:'+v.softness+
+      'px;--drift:'+v.drift+'s;--water:'+v.water+';--caffeine:'+v.caffeine+';--puzzle-accent:'+v.puzzle+';';
+  }
+  // Renders the deterministic generative composition (see core.js: composition())
+  // as a set of layered, blurred translucent forms inside #ambient — the full
+  // canvas is the artwork, not one small decorative object.
+  function artworkMarkup(c,{scale=1,ribbons=true}={}){
+    const blobs=c.blobs.map(b=>'<i class="art-blob" style="--x:'+b.x+'%;--y:'+b.y+'%;--size:'+(b.size*scale)+'%;--rot:'+b.rot+'deg;--hue:var(--'+(b.hue==='primary'?c.primary:c.secondary)+')"></i>').join('');
+    const bands=ribbons?c.ribbons.map(r=>'<i class="art-ribbon" style="--x:'+r.x+'%;--y:'+r.y+'%;--rot:'+r.rot+'deg;--len:'+(r.length*scale)+'%;--hue:var(--'+(r.hue==='primary'?c.primary:c.secondary)+')"></i>').join(''):'';
+    return blobs+bands;
+  }
+  function applyAtmosphere() {
+    const c=composeToday(),ambient=$('#ambient');
+    ambient.setAttribute('style',atmStyle(c)+';'+lightStyle(c));
+    ambient.className='atmosphere';
+    ambient.querySelector('.art-layer').innerHTML=artworkMarkup(c,{});
+    ambient.querySelector('.atmosphere__glow').className='atmosphere__glow'+((c.moving||readDay().metrics.energy)?' animate':'');
+    const hero=$('.hero');if(hero)hero.setAttribute('style',atmStyle(c)+';'+lightStyle(c));
+    const banner=$('#active-focus-banner');
+    banner.hidden=!db.active||page==='today';
+    $('#return-focus').onclick=()=>go('today');
+  }
+  function theme(){
+    const setting=db.settings.theme;
+    const dark=setting==='dark'||setting==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches;
+    document.documentElement.dataset.theme=dark?'dark':'light';
+    $('meta[name=theme-color]').content=dark?'#0f1013':'#f7f5ef';
+  }
+  function formatDate(k,opts={
+    weekday:'long',month:'long',day:'numeric'
+  }
+  ){
+    return new Date(k+
+    'T12:00:00').toLocaleDateString(undefined,opts);
+  }
+  function clock(ms){
+    let s=Math.floor(ms/1000);
+    return (s>=3600?Math.floor(s/3600)+
+    ':':'')+
+    String(Math.floor(s/60)%60).padStart(2,'0')+
+    ':'+
+    String(s%60).padStart(2,'0');
+  }
+  function duration(ms){
+    return Math.round(ms/60000)+
+    ' min';
+  }
+  function openEditor(title,fields,onSave){
+    $('#editor-title').textContent=title;
+    $('#editor-fields').innerHTML=fields;
+    $('#editor-form').onsubmit=e=>{
+      e.preventDefault();
+      const f=$('#editor-form');
+      if(!f.reportValidity())return;
+      try{
+        if(onSave(new FormData(f))!==false)$('#editor').close();
+      }
+      catch(err){
+        toast(err.message);
+      }
+    }
+    ;
+    $('#editor').showModal();
+    requestAnimationFrame(()=>$('#editor-fields input, #editor-fields select')?.focus());
+  }
+  function confirmAction(title,message,label='Continue'){
+    return new Promise(resolve=>{
+      const dialog=$('#confirm');
+      $('#confirm-title').textContent=title;
+      $('#confirm-message').textContent=message;
+      $('#confirm-yes').textContent=label;
+      let result=false;
+      $('#confirm-yes').onclick=()=>{
+        result=true;
+        dialog.close();
+      }
+      ;
+      dialog.onclose=()=>resolve(result);
+      dialog.showModal();
+    }
+    );
+  }
+  $$('dialog .close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+  function render(){
+    const active = document.activeElement;
+    const focusData = ['energy','mood','metric','add'].find(key=>active?.dataset?.[key]);
+    const focusSelector = focusData ? '[data-'+focusData+'="'+active.dataset[focusData]+'"]' :
+      active?.id ? '#'+active.id : null;
+    theme();
+    applyAtmosphere();
+    $$('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.page===page?'page':'false'));
+    if(page==='today')renderToday();
+    else if(page==='daily')renderDaily();
+    else renderHistory();
+    tick();
+    if(focusSelector) $(focusSelector)?.focus({preventScroll:true});
+  }
+  function saveNote(){
+    const note=$('#note');
+    return !note||note.value===readDay().note||setDay(d=>d.note=note.value);
+  }
+  function go(next){
+    if(!saveNote())return;
+    flushPuzzle();
+    page=next;
+    selected=-1;
+    history.replaceState(null,'','#'+
+    next);
+    render();
+    $('#main').focus();
+    window.scrollTo({
+      top:0,behavior:'instant'
+    }
+    );
+  }
+  $$('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
+  $('.brand').onclick=e=>{
+    e.preventDefault();
+    go('today');
+  }
+  ;
+  window.addEventListener('hashchange',()=>{
+    const next=location.hash.slice(1);
+    if(['today','daily','history'].includes(next))go(next);
+  }
+  );
+  function discoveryMarkup() {
+    const c = G.discovery(pk, GLINT_CONTENT);
+    return '<article class="panel discovery-full">'+
+      '<div class="discovery-header"><span class="eyebrow">DAILY DISCOVERY</span><span aria-hidden="true">✧</span></div>'+
+      '<h2>'+esc(c.title)+'</h2><p class="discovery-body">'+esc(c.body)+'</p>'+
+      '<div class="discovery-credit"><span>'+esc(c.kind.replace('Original ',''))+'</span>'+
+      (c.sources?'<a href="'+esc(c.sources[0])+'" target="_blank" rel="noopener noreferrer">Source ↗</a>':'<span>Written for Glint</span>')+'</div>'+
+      (c.proof?'<details class="discovery-proof"><summary>Why it works</summary><p class="small muted">'+esc(c.proof)+'</p></details>':'')+'</article>';
+  }
+
+  function renderToday() {
+    const d = readDay(), a = G.atmosphere(d);
+    const intentions = d.intentions.map(i =>
+      '<li class="'+(i.done?'intention-row done':'intention-row')+'"><button class="check" data-toggle="'+esc(i.id)+
+      '" aria-pressed="'+i.done+'" aria-label="'+(i.done?'Undo completion: ':'Complete: ')+esc(i.text)+'">'+
+      (i.done?'✓':'')+'</button><span class="intention-text">'+esc(i.text)+'</span>'+
+      '<button class="more-button" data-edit="'+esc(i.id)+'" aria-label="Edit intention: '+esc(i.text)+'">···</button></li>').join('');
+    $('#main').innerHTML =
+      '<section class="hero screen" style="'+atmStyle(a)+';'+lightStyle(composeToday())+'" aria-label="Your daily atmosphere">'+
+      '<p class="eyebrow dateline">'+esc(formatDate(today))+'</p><h1 class="heading" id="greeting">'+esc(G.message(d,today))+'</h1>'+
+      (a.completed?'<p class="progress-caption"><span class="progress-stars" aria-hidden="true">'+'★'.repeat(Math.min(a.completed,5))+'</span> '+a.completed+(a.completed===1?' intention completed':' intentions completed')+'</p>':'')+
+      '<details class="atmosphere-key"><summary>About this light</summary><p class="atmosphere-text">'+esc(a.words)+'</p><p>'+esc(a.explanation)+'</p></details></section>'+
+      '<section class="intentions panel"><h2 class="panel__title">Today’s intentions</h2>'+
+      '<form class="add-intention" id="intention-form"><label for="intention" class="sr-only">Add an intention</label>'+
+      '<input id="intention" name="intention" value="'+esc(intentionDraft)+'" placeholder="One thing on your mind…" maxlength="240" autocomplete="off" required>'+
+      '<button aria-label="Add intention" type="submit">+</button></form>'+
+      '<ul class="intention-list">'+intentions+'</ul>'+
+      (!d.intentions.length?'<p class="empty">Add an intention if something comes to mind.</p>':'')+'</section>'+
+      focusMarkup()+
+      '<details class="check-in panel panel--tight" id="check-in" '+(db.settings.checkInOpen?'open':'')+'>'+
+      '<summary><span>Check-in</span><span class="summary-hint">Optional <b aria-hidden="true">+</b></span></summary>'+
+      '<div class="check-in-body">'+trackerMarkup(d)+shapeMarkup(d)+'<button class="text-button" id="customize">Choose what to show</button></div></details>'+
+      '<details class="note-area" '+(d.note?'open':'')+'><summary>Reflection</summary>'+
+      '<label class="sr-only" for="note">Private daily note</label><textarea id="note" maxlength="4000" placeholder="A thought, a detail, something to remember.">'+esc(d.note)+'</textarea>'+
+      '<p class="note-hint" id="note-status">Only on this device.</p></details>';
+    bindShape();
+    const checkIn = $('#check-in');
+    checkIn.ontoggle = () => {
+      if ($('#check-in') !== checkIn) return;
+      const open = checkIn.open;
+      if (open !== db.settings.checkInOpen) mutate(data => data.settings.checkInOpen = open);
+    };
+    $('#intention').oninput = e => intentionDraft = e.target.value;
+    $('#intention-form').onsubmit = e => {
+      e.preventDefault();
+      const text = $('#intention').value.trim();
+      if (!text) return;
+      if (readDay().intentions.length >= 100) { toast('A little room: this day can hold up to 100 intentions.'); return; }
+      if (setDay(day => day.intentions.push({id:uid(),text,done:false}))) {
+        intentionDraft = '';
+        render();
+        $('#intention').focus();
+      }
+    };
+    $$('[data-toggle]').forEach(button => button.onclick = () => {
+      const id = button.dataset.toggle, entryDay = today;
+      const completed = !readDay().intentions.find(i => i.id === id).done;
+      if (setDay(day => day.intentions.find(i => i.id === id).done = completed)) {
+        render();
+        $('[data-toggle="'+id+'"]')?.focus();
+        if (completed) $('.hero').classList.add('completion-bloom');
+        toast(completed ? 'An intention, made real.' : 'Left open again.', () => {
+          if (mutate(data => {
+            const i = data.days[entryDay]?.intentions.find(i => i.id === id);
+            if (i) i.done = !completed;
+          })) render();
+        });
+      }
+    });
+    $$('[data-edit]').forEach(b => b.onclick = () => editIntention(b.dataset.edit));
+    $('#customize').onclick = openSettings;
+    $('#note').onchange = () => {
+      if (saveNote()) $('#note-status').textContent = 'Saved. Only on this device.';
+    };
+    bindTrackers();
+    bindFocus();
+  }
+  // Direction/rhythm/manual color, folded into the check-in itself rather than
+  // a separate "atmosphere" dialog, and tucked under one more fold — most
+  // days, mood and energy alone are plenty.
+  function shapeMarkup(d){
+    const options = (items,value) => items.map(([id,label]) => '<option value="'+id+'" '+(value===id?'selected':'')+'>'+esc(label)+'</option>').join('');
+    return '<details class="shape-more"><summary>More ways to shape today’s colors</summary>'+
+      '<label>A direction<select name="direction" id="shape-direction">'+options(G.DIRECTIONS,d.direction)+'</select></label>'+
+      '<label>A rhythm<select name="state" id="shape-state">'+options(G.RHYTHMS,d.state)+'</select></label>'+
+      '<label>Color (optional)<select name="manualHue" id="shape-hue">'+options([['','Use my direction'],['neutral','Neutral'],['sage','Sage'],['amber','Amber'],['blue','Blue'],['lavender','Lavender'],['emerald','Emerald']],d.manualHue||'')+'</select></label>'+
+      '<p class="small muted">Optional. Your mood and energy above already shape the light on their own.</p></details>';
+  }
+  function bindShape(){
+    $('#shape-direction')?.addEventListener('change',e=>{if(setDay(day=>day.direction=e.target.value))render();});
+    $('#shape-state')?.addEventListener('change',e=>{if(setDay(day=>day.state=e.target.value))render();});
+    $('#shape-hue')?.addEventListener('change',e=>{if(setDay(day=>day.manualHue=e.target.value))render();});
+  }
+
+  function editIntention(id){
+    const i=readDay().intentions.find(i=>i.id===id);
+    openEditor('Edit intention','<label>Intention<input name="text" value="'+
+    esc(i.text)+
+    '" required maxlength="240"></label><div class="button-row"><button type="button" class="text-button" id="carry-intention">Move to tomorrow</button><button type="button" class="text-button" id="remove-intention">Remove intention</button></div>',f=>{
+      const value=f.get('text').trim();
+      if(!value)return false;
+      const ok=setDay(d=>d.intentions.find(i=>i.id===id).text=value);
+      if(ok)render();
+      return ok;
+    }
+    );
+    $('#remove-intention').onclick=()=>{
+      const old={
+        ...i
+      }
+      ,index=readDay().intentions.findIndex(i=>i.id===id);
+      if(setDay(d=>d.intentions=d.intentions.filter(i=>i.id!==id))){
+        $('#editor').close();
+        render();
+        toast('Intention removed.',()=>{
+          if(setDay(d=>d.intentions.splice(index,0,old)))render();
+        }
+        );
+      }
+    }
+    ;
+    $('#carry-intention').onclick=()=>{
+      const tomorrow=new Date(today+
+      'T12:00:00');
+      tomorrow.setDate(tomorrow.getDate()+
+      1);
+      const key=G.dayKey(tomorrow);
+      if(mutate(d=>{
+        day(d).intentions=day(d).intentions.filter(x=>x.id!==id);
+        day(d,key).intentions.push({
+          ...i,done:false
+        }
+        );
+      }
+      )){
+        $('#editor').close();
+        render();
+        toast('Moved to tomorrow.');
+      }
+    }
+    ;
+  }
+  function trackerMarkup(d){
+    const m=d.metrics;
+    return db.settings.trackers.map(k=>{
+      if(k==='mood') return '<div class="tracker-line"><span>Mood</span><div class="tracker-controls mood-options">'+
+        G.MOODS.map(([value,label])=>'<button class="chip" data-mood="'+value+'" aria-pressed="'+(m.mood===value)+'">'+
+          (m.mood===value?'✓ ':'')+label+'</button>').join('')+'</div></div>';
+
+      if(k==='energy')return '<div class="tracker-line"><span>Energy</span><div class="tracker-controls">'+
+      [['low','Low'],['steady','Steady'],['bright','Bright']].map(([v,t])=>'<button class="chip" data-energy="'+
+      v+
+      '" aria-pressed="'+
+      (m.energy===v)+
+      '">'+
+      (m.energy===v?'✓ ':'')+
+      t+
+      '</button>').join('')+
+      '</div></div>';
+      if(k==='sleep')return '<div class="tracker-line"><span>Last night’s sleep</span><button class="text-button" data-metric="sleep">'+
+      (m.sleep===undefined?'Add hours':esc(m.sleep)+
+      ' h · edit')+
+      '</button></div>';
+      return '<div class="tracker-line"><span>'+
+      (k==='water'?'Water':'Caffeine')+
+      '</span><div class="tracker-controls"><button class="text-button" data-metric="'+
+      k+
+      '" aria-label="Edit '+
+      k+
+      ' total">'+
+      (m[k]===undefined?'Not recorded':m[k]+
+      (k==='water'?' mL':' mg'))+
+      '</button><button class="chip" data-add="'+
+      k+
+      '" aria-label="'+
+      (k==='water'?'Add 250 milliliters of water':'Record a caffeinated drink')+
+      '">'+
+      (k==='water'?'+ 250 mL':'+ Drink')+
+      '</button></div></div>';
+    }
+    ).join('')||'<p class="empty">No trackers shown.</p>';
+  }
+  function bindTrackers(){
+    $$('[data-mood]').forEach(b=>b.onclick=()=>{
+      if(setDay(d=>{if(d.metrics.mood===b.dataset.mood)delete d.metrics.mood;else d.metrics.mood=b.dataset.mood;}))render();
+    });
+
+    $$('[data-energy]').forEach(b=>b.onclick=()=>{
+      if(setDay(d=>{
+        if(d.metrics.energy===b.dataset.energy)delete d.metrics.energy;
+        else d.metrics.energy=b.dataset.energy;
+      }
+      ))render();
+    }
+    );
+    $$('[data-metric]').forEach(b=>b.onclick=()=>editMetric(b.dataset.metric));
+    $$('[data-add]').forEach(b=>b.onclick=()=>{
+      if(b.dataset.add==='water'){
+        const before=readDay().metrics.water;
+        if(setDay(d=>d.metrics.water=(d.metrics.water||0)+
+        250)){
+          render();
+          toast('Added 250 mL.',()=>{
+            if(setDay(d=>{
+              if(before===undefined)delete d.metrics.water;
+              else d.metrics.water=before;
+            }
+            ))render();
+          }
+          );
+        }
+      }
+      else editMetric('caffeine',true);
+    }
+    );
+  }
+  function editMetric(k,add=false){
+    const config={
+      sleep:['Last night’s sleep','hours',24,.25],water:['Water today','mL',20000,1],caffeine:[add?'A caffeinated drink':'Caffeine today','mg',3000,1]
+    }
+    ,[title,unit,max,step]=config[k];
+    const value=add?'':readDay().metrics[k]??'';
+    openEditor(title,'<label>'+
+    (add?'Caffeine in this drink':'Total')+
+    ' ('+
+    unit+
+    ')<input type="number" name="value" value="'+
+    value+
+    '" min="0" max="'+
+    max+
+    '" step="'+
+    step+
+    '" required inputmode="decimal"></label><p class="small muted">'+
+    (k==='caffeine'?'Use the amount on the label, in milligrams. Drink sizes and caffeine amounts vary. Glint does not set a personal safe limit.':k==='sleep'?'Your estimate is enough. Sleep is recorded here without scoring your day.':'A glass is recorded as 250 mL. Edit the total to match your glass.')+
+    '</p>'+
+    (k==='caffeine'?'<p class="small muted">This is a record, not a recommended allowance. <a href="https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much" target="_blank" rel="noopener noreferrer">FDA caffeine information</a></p><div id="caffeine-warning" class="field-error" hidden><p>This is an unusually large entry. Large amounts of caffeine can be harmful. The amount recorded here is not a safe allowance.</p><label><input type="checkbox" name="verified" value="yes"> I checked the units and want to record this amount.</label></div>':'')+
+    (!add?'<button type="button" class="text-button" id="clear-metric">Clear this entry</button>':''),f=>{
+      const v=Number(f.get('value')),total=add?(readDay().metrics[k]||0)+
+      v:v;
+      if(!Number.isFinite(total)||total<0||total>max){
+        toast('Check the total and measurement unit.');
+        return false;
+      }
+      if(k==='caffeine'&&total>1000&&!f.get('verified')){
+        $('#caffeine-warning').hidden=false;
+        toast('Check the unit: caffeine is in milligrams, not drink volume. This entry is unusually large; large amounts can be harmful. See the FDA reference in this form.');
+        return false;
+      }
+      const ok=setDay(d=>d.metrics[k]=total);
+      if(ok)render();
+      return ok;
+    }
+    );
+    $('#clear-metric')?.addEventListener('click',()=>{
+      if(setDay(d=>delete d.metrics[k])){
+        $('#editor').close();
+        render();
+      }
+    }
+    );
+  }
+  function focusMarkup(){
+    const a=db.active;
+    return '<section class="focus-strip panel panel--tight"><div><h3>'+
+    (a?esc(a.label||'Focus'):'Focus')+
+    '</h3><p>'+
+    (a?(a.started===null?'Paused':'Running'):'An open timer, at your pace.')+
+    '</p></div>'+
+    (a?'<span class="timer" id="focus-clock" aria-label="Elapsed focus time">'+
+    clock(G.elapsed(a))+
+    '</span><div class="button-row"><button id="pause-focus" class="button">'+
+    (a.started===null?'Resume':'Pause')+
+    '</button><button id="finish-focus" class="button primary">Finish</button></div>':'<button id="start-focus" class="button">Start</button>')+
+    '</section>'+
+    (a&&G.elapsed(a)>14400000?'<p class="focus-long">This timer has been open a while. Review or discard the elapsed time when you finish; being away needn’t count as focus.</p>':'')+
+    (readDay().sessions.length?'<div class="sessions-list">'+
+    readDay().sessions.map((s,i)=>'<div>'+
+    esc(s.label||'Focus')+
+    ' · '+
+    duration(s.ms)+
+    '<button data-session="'+
+    i+
+    '" aria-label="Edit session '+
+    esc(s.label)+
+    '">Edit</button></div>').join('')+
+    '</div>':'');
+  }
+  function bindFocus(){
+    $('#start-focus')?.addEventListener('click',()=>{
+      const intentions=readDay().intentions.filter(i=>!i.done);
+      const subjectField=intentions.length?'<label>Subject<select name="subject"><option value="">Custom label</option>'+
+        intentions.map(i=>'<option value="'+esc(i.id)+'">'+esc(i.text)+'</option>').join('')+'</select></label>':'';
+      openEditor('Focus',subjectField+'<label>What are you doing? <span class="muted">(optional)</span><input name="label" maxlength="80" placeholder="Reading, working, a personal project…"></label><p class="small muted">The timer continues when Glint is closed, and shows in your browser tab. You can correct or discard it when you return.</p>',f=>{
+        const subject=f.get('subject'),chosen=subject?intentions.find(i=>i.id===subject):null;
+        const ok=mutate(d=>d.active={
+          label:(chosen?chosen.text:f.get('label').trim()),day:today,accumulated:0,started:Date.now(),intentionId:chosen?.id||null
+        }
+        );
+        if(ok)render();
+        return ok;
+      });
+      if(intentions.length){
+        const select=$('#editor-fields select[name="subject"]'),label=$('#editor-fields input[name="label"]');
+        select.onchange=()=>{ if(select.value){label.value='';label.disabled=true;label.placeholder='Using the selected intention';} else {label.disabled=false;label.placeholder='Reading, working, a personal project…';} };
+      }
+    });
+    $('#pause-focus')?.addEventListener('click',()=>{
+      if(mutate(d=>{
+        const a=d.active;
+        if(a.started===null)a.started=Date.now();
+        else{
+          a.accumulated=Math.min(G.elapsed(a),604800000);
+          a.started=null;
+        }
+      }
+      ))render();
+    }
+    );
+    $('#finish-focus')?.addEventListener('click',()=>{
+      if(!mutate(d=>{
+        d.active.accumulated=Math.min(G.elapsed(d.active),604800000);
+        d.active.started=null;
+      }
+      ))return;
+      render();
+      const a=db.active;
+      openEditor('Review session','<label>Session minutes<input name="minutes" type="number" min="0" max="10080" step="0.1" value="'+
+      (Math.round(a.accumulated/6000)/10)+
+      '" required></label><label>Label<input name="label" maxlength="80" value="'+
+      esc(a.label)+
+      '"></label><p class="small muted">Edit the time if you stepped away. Saved to '+
+      esc(formatDate(a.day))+
+      '. Cancel leaves the timer paused.</p><button type="button" class="text-button" id="discard-focus">Discard this session</button>',f=>{
+        const ok=mutate(d=>{
+          day(d,a.day).sessions.push({
+            label:f.get('label').trim(),ms:Math.round(Number(f.get('minutes'))*60000),intentionId:a.intentionId||null
+          }
+          );
+          d.active=null;
+        }
+        );
+        if(ok)render();
+        return ok;
+      }
+      );
+      $('#discard-focus').onclick=()=>{
+        if(mutate(d=>d.active=null)){
+          $('#editor').close();
+          render();
+          toast('Session discarded.');
+        }
+      }
+      ;
+    }
+    );
+    $$('[data-session]').forEach(b=>b.onclick=()=>{
+      const index=Number(b.dataset.session),s=readDay().sessions[index];
+      openEditor('Adjust your session','<label>Session minutes<input name="minutes" type="number" min="0" max="10080" step="0.1" value="'+
+      Math.round(s.ms/6000)/10+
+      '" required></label><label>Label<input name="label" maxlength="80" value="'+
+      esc(s.label)+
+      '"></label><button type="button" class="text-button" id="delete-session">Remove session</button>',f=>{
+        const ok=setDay(d=>d.sessions[index]={
+          label:f.get('label').trim(),ms:Math.round(Number(f.get('minutes'))*60000)
+        }
+        );
+        if(ok)render();
+        return ok;
+      }
+      );
+      $('#delete-session').onclick=()=>{
+        if(setDay(d=>d.sessions.splice(index,1))){
+          $('#editor').close();
+          render();
+        }
+      }
+      ;
+    }
+    );
+  }
+  function puzzleRecord(){
+    return db.puzzles[pk]||{
+      board:G.puzzle(pk).givens.slice(),ms:0,complete:false
+    }
+    ;
+  }
+  function flushPuzzle(){
+    if(puzzleStarted===null)return;
+    const delta=Math.max(0,Date.now()-puzzleStarted);
+    puzzleStarted=null;
+    mutate(d=>{
+      if(d.puzzles[pk])d.puzzles[pk].ms+=delta;
+    }
+    );
+  }
+  function startPuzzle(){
+    if(puzzleRecord().complete||puzzleStarted!==null||document.hidden)return;
+    if(!db.puzzles[pk]&&!mutate(d=>d.puzzles[pk]=puzzleRecord()))return;
+    puzzleStarted=Date.now();
+  }
+  const gameName=g=>g==='wordle'?'Wordle':'Krillion';
+  function resultText(g,r){return g==='wordle'?(r.complete?r.value+'/6':'Unsuccessful')+(r.elapsedMs===null?'':' · '+clock(r.elapsedMs)):r.text+(r.elapsedMs===null?'':' · '+clock(r.elapsedMs));}
+  function otherGamesMarkup(){
+    if(!db.settings.games.length)return '';
+    const key=G.dayKey();
+    return '<section class="panel panel--tight other-games"><h2>Other daily games</h2><p class="small muted">Manual records · local date '+esc(key)+'. Choose the date you played; separate from Glint’s shared day.</p>'+db.settings.games.map(g=>{
+      const r=db.gameResults[key]?.[g];
+      return '<div class="external-game"><span>'+gameName(g)+(r?' · '+esc(resultText(g,r)):'')+'</span><button class="text-button" data-game="'+g+'">'+(r?'Edit':'Add result')+'</button></div>';
+    }).join('')+'</section>';
+  }
+  function bindOtherGames(){ $$('[data-game]').forEach(b=>b.onclick=()=>editGame(b.dataset.game,G.dayKey())); }
+  function editGame(game,key){
+    const r=db.gameResults[key]?.[game];
+    openEditor(gameName(game)+' result',
+      '<label>Played on<input type="date" name="date" required value="'+key+'"></label>'+
+      (game==='wordle'?'<label>Result<select name="attempts">'+[1,2,3,4,5,6,'X'].map(n=>'<option value="'+n+'" '+((r?(r.complete?r.value:'X'):1)===n?'selected':'')+'>'+ (n==='X'?'Unsuccessful':n+' / 6')+'</option>').join('')+'</select></label>':
+      '<label>Score or result<input name="result" maxlength="160" required value="'+esc(r?.text||'')+'"></label><p class="small muted">Copy your score or result in your own words. Glint does not interpret Krillion scoring.</p>')+
+      '<label>Completion time in seconds (optional)<input type="number" name="seconds" min="0" max="604800" step="0.001" value="'+(r?.elapsedMs==null?'':r.elapsedMs/1000)+'"></label>'+
+      (r?'<label><input type="checkbox" name="remove" value="yes"> Remove this saved result</label>':''),f=>{
+        if(r && f.get('remove')){if(mutate(data=>{delete data.gameResults[key][game];if(!Object.keys(data.gameResults[key]).length)delete data.gameResults[key];}))render();else return false;return;}
+        const target=f.get('date');
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(target))throw Error('Choose a valid date.');
+        const result=G.gameResult(game,{policy:'local-date-v1',complete:f.get('attempts')!=='X',value:game==='wordle'&&f.get('attempts')!=='X'?Number(f.get('attempts')):null,text:game==='krillion'?f.get('result'):'',elapsedMs:f.get('seconds')===''?null:Number(f.get('seconds'))*1000});
+        if(target!==key && db.gameResults[target]?.[game])throw Error('That date already has a result. Edit it through History.');
+        if(mutate(data=>{
+          if(r){delete data.gameResults[key][game];if(!Object.keys(data.gameResults[key]).length)delete data.gameResults[key];}
+          if(!f.get('remove'))(data.gameResults[target]||(data.gameResults[target]={}))[game]=result;
+        }))render();else return false;
+      });
+  }
+  function renderDaily() {
+    const record = puzzleRecord();
+    $('#main').innerHTML =
+      '<section class="intro daily-intro"><p class="eyebrow">'+esc(formatDate(pk,{month:'long',day:'numeric'}))+' · SHARED DAY</p>'+
+      '<h1 class="heading">Today’s puzzle'+(record.complete?' <span class="puzzle-badge">✓ Solved</span>':'')+'</h1></section><div class="daily-layout"><section class="puzzle-panel panel" aria-label="Daily miniature Sudoku">'+
+      '<div class="puzzle-top"><h2>Mini Sudoku</h2><span id="puzzle-clock" class="small muted">'+clock(record.ms)+'</span></div>'+
+      '<p class="puzzle-help" id="puzzle-help">1–4, once in each row, column and 2×2 box.</p>'+
+      '<div class="puzzle-grid" role="group" aria-label="4 by 4 Sudoku" aria-describedby="puzzle-help">'+
+      Array.from({length:16},(_,i)=>'<button class="cell" data-cell="'+i+'"></button>').join('')+'</div>'+
+      '<div class="keypad" aria-label="Enter a number">'+[1,2,3,4,0].map(n=>'<button data-number="'+n+'" aria-label="'+(n?'Enter '+n:'Clear selected cell')+'">'+(n||'⌫')+'</button>').join('')+'</div>'+
+      '<p class="puzzle-message" id="puzzle-message" role="status"></p><div id="puzzle-complete" hidden><span aria-hidden="true">✧</span> A neat little finish.</div>'+
+      '<button class="text-button" id="reset-puzzle">Clear my entries…</button>'+
+      '<details class="puzzle-notes"><summary>How it works</summary><p class="small muted">Arrow keys move between squares. Use 1–4 to enter; Backspace or Delete clears. Time counts while you’re here. The shared day changes at 3:30 AM America/Chicago, including daylight saving time. No rush.</p></details>'+
+      '</section>'+discoveryMarkup()+'</div>'+otherGamesMarkup();
+    bindOtherGames();
+    $$('[data-cell]').forEach(button => {
+      const index = Number(button.dataset.cell);
+      button.onclick = () => {
+        selected = index;
+        if (!G.puzzle(pk).givens[index]) startPuzzle();
+        paintPuzzle();
+        button.focus();
+      };
+      button.onkeydown = event => {
+        const moves = {ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]};
+        if (moves[event.key]) {
+          event.preventDefault();
+          const [dy,dx] = moves[event.key];
+          const row = Math.max(0,Math.min(3,(index>>2)+dy));
+          const col = Math.max(0,Math.min(3,index%4+dx));
+          selected = row*4+col;
+          paintPuzzle();
+          $('[data-cell="'+selected+'"]').focus();
+        } else if (/^[1-4]$/.test(event.key) || ['Backspace','Delete','0'].includes(event.key)) {
+          event.preventDefault();
+          selected = index;
+          enterNumber(Number(event.key)||0);
+        }
+      };
+    });
+    $$('[data-number]').forEach(b => b.onclick = () => enterNumber(Number(b.dataset.number)));
+    $('#reset-puzzle').onclick = async () => {
+      if (puzzleRecord().complete) return;
+      if (await confirmAction('A fresh look?','Clear only your entries. Your elapsed time stays.','Clear entries')) {
+        flushPuzzle();
+        if(mutate(data => data.puzzles[pk] = {board:G.puzzle(pk).givens.slice(),ms:data.puzzles[pk]?.ms||0,complete:false})) {
+          selected = -1; paintPuzzle();
+        }
+      }
+    };
+    paintPuzzle();
+  }
+  function paintPuzzle() {
+    const record = puzzleRecord(), p = G.puzzle(pk);
+    const firstEditable = p.givens.findIndex(n=>!n);
+    let anyConflict = false;
+    $$('[data-cell]').forEach(button => {
+      const i = Number(button.dataset.cell), n = record.board[i], board = record.board.slice();
+      board[i] = 0;
+      const conflict = !!n && !G.candidates(board,i).includes(n);
+      anyConflict ||= conflict;
+      button.textContent = n || '';
+      button.className = 'cell'+(p.givens[i]?' given':'')+(selected===i?' selected':'')+(conflict?' conflict':'');
+      button.setAttribute('tabindex',i===(selected<0?firstEditable:selected)?'0':'-1');
+      button.setAttribute('aria-label','Row '+((i>>2)+1)+', column '+(i%4+1)+': '+(n||'empty')+(p.givens[i]?', fixed clue':'')+(conflict?', conflict':''));
+      button.setAttribute('aria-disabled',String(!!p.givens[i]||record.complete));
+    });
+    $$('[data-number]').forEach(button=>button.disabled=record.complete);
+    $('#puzzle-message').textContent = record.complete ? 'Complete. You can leave it here.' : anyConflict ? 'A marked square repeats a number in its row, column or box.' : 'A small puzzle. Take your time.';
+    $('#puzzle-complete').hidden = !record.complete;
+    $('#reset-puzzle').hidden = record.complete;
+  }
+
+  function enterNumber(n){
+    const p=G.puzzle(pk);
+    if(selected<0){
+      toast('Choose an empty square first.');
+      return;
+    }
+    if(p.givens[selected]||puzzleRecord().complete)return;
+    startPuzzle();
+    const delta=puzzleStarted===null?0:Math.max(0,Date.now()-puzzleStarted);
+    puzzleStarted=null;
+    const ok=mutate(d=>{
+      const r=d.puzzles[pk]||(d.puzzles[pk]=puzzleRecord());
+      r.board[selected]=n;
+      r.ms+=delta;
+      r.complete=G.validComplete(r.board);
+    }
+    );
+    if(ok){
+      if(!puzzleRecord().complete)puzzleStarted=Date.now();
+      else{
+        toast('A little puzzle, complete.');
+        const heading=$('.daily-intro .heading');
+        if(heading&&!heading.innerHTML.includes('puzzle-badge'))heading.innerHTML='Today’s puzzle <span class="puzzle-badge">✓ Solved</span>';
+      }
+      paintPuzzle();
+      $('[data-cell="'+
+      selected+
+      '"]').focus();
+    }
+  }
+  function renderHistory(){
+    const year=month.getFullYear(),mon=month.getMonth(),first=new Date(year,mon,1),count=new Date(year,mon+
+    1,0).getDate();
+    let tiles=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(s=>'<span class="weekday">'+
+    s+
+    '</span>').join('');
+    for(let i=0;
+    i<first.getDay();
+    i++)tiles+='<span></span>';
+    for(let n=1;
+    n<=count;
+    n++){
+      const k=G.dayKey(new Date(year,mon,n)),d=db.days[k],c=G.composition(d||G.blankDay(),k,d?.hour??13),game=db.puzzles[k]||db.legacyPuzzles[k]||db.gameResults[k];
+      tiles+='<button class="day-tile '+
+      (d?'recorded ':'')+
+      (k===today?'today':'')+
+      '" style="'+
+      atmStyle(c)+
+      '" data-history="'+
+      k+
+      '" aria-label="'+
+      esc(formatDate(k))+
+      '. '+
+      (d?esc(c.words):'No personal entries.')+(game?' · Puzzle recorded.':'')+
+      '" aria-pressed="'+
+      (historySelected===k)+
+      '">'+
+      (d?'<span class="art-layer" aria-hidden="true">'+artworkMarkup(c,{ribbons:false})+'</span>':'')+
+      '<span class="day-number">'+n+'</span>'+
+      (d?'<span class="record-marker" aria-hidden="true">•</span>':'')+(game?'<span class="game-marker" aria-hidden="true">▦</span>':'')+
+      '</button>';
+    }
+    const d=readDay(historySelected),has=!!db.days[historySelected],p=db.puzzles[historySelected],legacy=db.legacyPuzzles[historySelected];
+    const detailComposition=G.composition(d,historySelected,d.hour??13,[],!!p?.complete);
+    $('#main').innerHTML='<section class="intro"><p class="eyebrow">YOUR DAYS, AS THEY WERE</p><h1 class="heading">History</h1><p class="muted">Your entries, by day.</p></section><div class="history-head panel__title"><button id="prev-month" class="icon-button" aria-label="Previous month">‹</button><h2>'+
+    esc(first.toLocaleDateString(undefined,{
+      month:'long',year:'numeric'
+    }
+    ))+
+    '</h2><button id="next-month" class="icon-button" aria-label="Next month">›</button></div><div class="calendar month-grid panel" aria-label="Personal history calendar">'+
+    tiles+
+    '</div><p class="small muted">A small mark means you left an entry. Colors describe your day, never a score. Shared puzzles use the Chicago day.</p><section class="history-detail panel"><p class="eyebrow">'+
+    esc(formatDate(historySelected).toUpperCase())+
+    '</p>'+
+    (has?'<div class="day-artwork" aria-hidden="true" style="'+atmStyle(detailComposition)+';'+lightStyle(detailComposition)+'"><div class="art-layer">'+artworkMarkup(detailComposition)+'</div></div>':'')+
+    '<h3>'+
+    (has?esc(detailComposition.words):'No personal entries.')+
+    '</h3>'+
+    (!has?'<p class="muted small">No personal entries. Nothing missing.</p>':'')+
+    '<ul>'+
+    d.intentions.map(i=>'<li>'+
+    esc(i.text)+
+    ' <span class="muted small">· '+
+    (i.done?'Completed':'Left open')+
+    '</span></li>').join('')+
+    '</ul><div class="history-metrics">'+
+    Object.entries(d.metrics).map(([k,v])=>'<span>'+
+    esc({
+      sleep:'Sleep',water:'Water',caffeine:'Caffeine',energy:'Energy',mood:'Mood'
+    }
+    [k])+
+    ': '+
+    esc(v)+
+    ({
+      sleep:' h',water:' mL',caffeine:' mg',energy:'',mood:''
+    }
+    [k])+
+    '</span>').join('')+
+    '</div>'+
+    (d.note?'<p class="history-note">'+
+    esc(d.note)+
+    '</p>':'')+
+    (d.sessions.length?'<p class="small muted">'+
+    d.sessions.map(s=>esc(s.label||'Focus')+
+    ' · '+
+    duration(s.ms)).join('<br>')+
+    '</p>':'')+
+    (p?'<p class="small muted">Chicago-day puzzle: '+
+    (p.complete?'Completed · '+
+    clock(p.ms):'Visited, left open')+
+    '</p>':'')+
+    (has?'<button id="delete-day" class="text-button">Delete this day’s personal entries…</button>':'')+
+    '</section>';
+    const external=db.gameResults[historySelected];
+    if(external){
+      const box=document.createElement('div');box.className='history-games';
+      box.innerHTML='<h3>Other daily games · local date</h3>'+Object.entries(external).map(([g,r])=>'<p class="small">'+gameName(g)+' · '+esc(resultText(g,r))+' <button class="text-button" data-history-game="'+g+'">Edit or remove</button></p>').join('');
+      $('.history-detail').append(box);
+      $$('[data-history-game]').forEach(b=>b.onclick=()=>editGame(b.dataset.historyGame,historySelected));
+    }
+    if (legacy) {
+      const archive = document.createElement('p');
+      archive.className = 'small muted legacy-result';
+      archive.textContent = 'RC1 archive · UTC '+historySelected+' · '+(legacy.complete?'Completed · '+clock(legacy.ms):'Left open · '+clock(legacy.ms))+'. Preserved separately from the Chicago shared day.';
+      $('.history-detail').append(archive);
+      const preserved = document.createElement('details');
+      preserved.className = 'legacy-board';
+      preserved.innerHTML = '<summary>View preserved puzzle</summary><div class="archive-grid" aria-label="RC1 puzzle snapshot">'+
+        legacy.board.map((value,index)=>'<span aria-label="Row '+((index>>2)+1)+', column '+(index%4+1)+': '+(value||'empty')+'">'+(value||'·')+'</span>').join('')+
+        '</div><p class="small muted">A read-only snapshot of the original board. It does not count toward this shared day.</p>';
+      $('.history-detail').append(preserved);
+    }
+    for(const archive of db.sourceArchives || []){
+      let original;
+      try{original=JSON.parse(archive.raw).days?.[historySelected];}catch{continue;}
+      if(!original)continue;
+      const section=document.createElement('details');section.className='source-day';
+      const summary=document.createElement('summary');summary.textContent=archive.label+' · original entries';
+      const body=document.createElement('pre');body.textContent=JSON.stringify(original,null,2);
+      section.append(summary,body);$('.history-detail').append(section);
+    }
+    $$('[data-history]').forEach(b=>b.onclick=()=>{
+      historySelected=b.dataset.history;
+      renderHistory();
+    }
+    );
+    $('#prev-month').onclick=()=>{
+      month=new Date(year,mon-1,1);
+      renderHistory();
+    }
+    ;
+    $('#next-month').onclick=()=>{
+      month=new Date(year,mon+
+      1,1);
+      renderHistory();
+    }
+    ;
+    $('#delete-day')?.addEventListener('click',async()=>{
+      if(db.active?.day===historySelected){
+        toast('Finish or discard the timer for this day first.');
+        return;
+      }
+      if(await confirmAction('Remove this day?','This deletes the selected day’s intentions, trackers, notes and sessions. Puzzle results stay. Original import backups remain until removed in Settings. Export a backup first to keep a copy.','Delete day')){
+        if(mutate(d=>delete d.days[historySelected]))renderHistory();
+      }
+    }
+    );
+  }
+  function download(text,name,type='application/json'){
+    const blob=new Blob([text],{
+      type
+    }
+    ),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;
+    a.download=name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function exportData(){
+    flushPuzzle();
+    download(blocked&&baseline?baseline:JSON.stringify(db,null,2),'glint-backup-'+
+    G.dayKey()+
+    '.json');
+    toast('Backup downloaded. Keep it somewhere safe.');
+  }
+  function openSettings(){
+    flushPuzzle();
+    $('#game-settings').innerHTML=['wordle','krillion'].map(g=>'<label><input type="checkbox" value="'+g+'" '+(db.settings.games.includes(g)?'checked':'')+'>'+gameName(g)+'</label>').join('');
+    $('#title-name').checked=db.settings.titleName!==false;
+    $('#theme').value=db.settings.theme;
+    $('#retention').value=String(db.settings.retention);
+    $('#tracker-settings').innerHTML=['energy','mood','sleep','water','caffeine'].map(k=>'<label><input type="checkbox" value="'+
+    k+
+    '" '+
+    (db.settings.trackers.includes(k)?'checked':'')+
+    '>'+
+    k[0].toUpperCase()+
+    k.slice(1)+
+    '</label>').join('');
+    $('#edition-note').textContent=true?'Standalone edition: no service worker or installation. File storage varies by browser and file path; export backups frequently. Moving this HTML may appear to reset your data.':'Hosted edition: data belongs to this browser and site address. It is not automatically synchronized across devices.';
+    $('#settings').showModal();
+    $('#migration-backup-info').hidden = !migrationBackup();
+    showSourceArchives();
+    reviewRetention();
+  }
+  function showSourceArchives(){
+    const host=$('#source-archives');host.replaceChildren();
+    for(const archive of db.sourceArchives || []){
+      const row=document.createElement('div');row.className='settings-section';
+      const label=document.createElement('p');label.className='small muted';label.textContent=archive.label+'. Individual-day deletion does not edit this original.';
+      const save=document.createElement('button');save.className='text-button';save.textContent='Export original import';
+      save.onclick=()=>download(archive.raw,'glint-original-'+archive.format+'.json');
+      const remove=document.createElement('button');remove.className='text-button';remove.textContent='Remove original import…';
+      remove.onclick=async()=>{if(await confirmAction('Remove this original import?','Converted entries stay. Original-only tracker values and source puzzle records will be removed with this backup. Export first if needed.','Remove original')){
+        if(mutate(data=>data.sourceArchives=data.sourceArchives.filter(a=>a.id!==archive.id))){showSourceArchives();render();}
+      }};
+      row.append(label,save,document.createTextNode(' · '),remove);host.append(row);
+    }
+  }
+  function migrationBackup() {
+    try { return localStorage.getItem(KEY+'.pre-release')||localStorage.getItem(KEY+'.pre-unified')||localStorage.getItem(KEY+'.pre-rc2'); } catch { return null; }
+  }
+  $('#export-rc1').onclick = () => {
+    const raw = migrationBackup();
+    if (raw) download(raw,'glint-original-schema-'+JSON.parse(raw).version+'.json');
+  };
+  $('#delete-rc1').onclick = async () => {
+    if (await confirmAction('Remove the local migration backup?',
+      'This deletes the original copy currently offered for export. Any other retained original stays available. Your current days stay. Export the original first if you want to keep it.',
+      'Remove backup')) {
+      try { const key=localStorage.getItem(KEY+'.pre-release')!==null?KEY+'.pre-release':localStorage.getItem(KEY+'.pre-unified')!==null?KEY+'.pre-unified':KEY+'.pre-rc2'; localStorage.removeItem(key); $('#migration-backup-info').hidden=!migrationBackup(); toast('Local migration backup removed.'); }
+      catch { toast('The browser could not remove this backup.'); }
+    }
+  };
+  $('#open-settings').onclick=openSettings;
+  $('#theme').onchange=e=>{
+    if(mutate(d=>d.settings.theme=e.target.value)){
+      theme();
+      render();
+    }
+  }
+  ;
+  $('#game-settings').onchange=()=>{if(mutate(d=>d.settings.games=$$('#game-settings input:checked').map(i=>i.value)))render();};
+  $('#title-name').onchange=e=>{if(mutate(d=>d.settings.titleName=e.target.checked))updateTitle();};
+  $('#tracker-settings').onchange=()=>{
+    if(mutate(d=>d.settings.trackers=$$('#tracker-settings input:checked').map(i=>i.value)))render();
+  }
+  ;
+  $('#retention').onchange=e=>{
+    if(mutate(d=>d.settings.retention=+
+    e.target.value))reviewRetention();
+  }
+  ;
+  function reviewRetention(){
+    const keys=G.expired(db,today),box=$('#retention-review');
+    box.innerHTML=keys.length?'<div class="retention-box">'+
+    keys.length+
+    ' older date'+
+    (keys.length===1?'':'s')+
+    ' ready for review. Nothing has been deleted.<div class="button-row"><button class="text-button" id="remove-old">Review removal…</button></div></div>':'';
+    $('#remove-old')?.addEventListener('click',async()=>{
+      if(await confirmAction('Remove older days?','Remove '+
+      keys.length+
+      ' dates from '+
+      keys[0]+
+      ' through '+
+      keys[keys.length-1]+
+      ', including personal entries and shared/archived puzzle results. Export first if you want to keep them. Your active timer’s day is excluded.','Remove older days')){
+        if(mutate(d=>{
+          for(const k of keys){
+            delete d.days[k];
+            delete d.puzzles[k];
+            delete d.gameResults[k];
+            delete d.legacyPuzzles[k];
+          }
+        }
+        )){
+          render();
+          reviewRetention();
+        }
+      }
+    }
+    );
+  }
+  $('#export').onclick=exportData;
+  $('#persistent').onclick=async()=>{
+    try{
+      const granted=await navigator.storage?.persist?.();
+      toast(granted?'Browser storage protection granted. Keep backups too.':'The browser did not grant storage protection. Backups are still available.');
+    }
+    catch{
+      toast('Storage protection is not available here. Export a backup instead.');
+    }
+  }
+  ;
+  $('#import').onchange=async e=>{
+    const f=e.target.files[0];
+    if(!f)return;
+    try{
+      if(f.size>5*1024*1024)throw Error('Backup is larger than 5 MB.');
+      const plan=GlintImport.preview(await f.text()),imported=plan.data;
+      if(await confirmAction('Restore this backup?','Source: '+plan.source+'. This replaces current days; it does not merge them. Your current data will download first. '+plan.warnings.join(' '),'Back up & restore')){
+        exportData();
+        if(mutate(d=>{
+          for(const k of Object.keys(d))delete d[k];
+          Object.assign(d,imported);
+        }
+        ,{
+          allowRecovery:true
+        }
+        )){
+          puzzleStarted=null;
+          render();
+          $('#settings').close();
+          toast('Backup restored. Welcome back.');
+        }
+      }
+    }
+    catch(err){
+      $('#import-result').textContent='Backup not restored: '+
+      err.message;
+    }
+    e.target.value='';
+  }
+  ;
+  $('#delete-all').onclick=async()=>{
+    if(await confirmAction('Delete your Glint data?','This permanently removes all local entries, puzzle results, settings and any running timer from this browser. Other downloads and backups are not deleted.','Delete all local data')){
+      if(mutate(d=>{
+        Object.assign(d,G.empty());
+      }
+      ,{
+        allowRecovery:true
+      }
+      )){
+        puzzleStarted=null;
+        try { if(storageWorks){localStorage.removeItem(KEY+'.pre-rc2');localStorage.removeItem(KEY+'.pre-unified');localStorage.removeItem(KEY+'.pre-release');} }
+        catch { storageAlert('Current entries were cleared, but the browser could not remove the original pre-upgrade migration backup.'); }
+        render();
+        $('#settings').close();
+        toast('Local data cleared. A fresh page.');
+      }
+    }
+  }
+  ;
+  // A live elapsed-time title lets you glance at the browser tab strip to see
+  // a running focus session without reopening Glint. It reads the same
+  // authoritative session timestamps as the on-screen timer (G.elapsed), so
+  // it stays correct across background throttling or the tab being
+  // suspended — it just may not repaint every single second while hidden.
+  function updateTitle(){
+    if(db.active){
+      const name=db.settings.titleName===false?'Focus':(db.active.label||'Focus');
+      document.title=clock(G.elapsed(db.active))+' · '+name+' — Glint';
+    }else if(document.title!==BASE_TITLE){
+      document.title=BASE_TITLE;
+    }
+  }
+  function tick(){
+    if ($('#banner-focus-clock') && db.active) $('#banner-focus-clock').textContent = clock(G.elapsed(db.active));
+
+    if($('#focus-clock')&&db.active)$('#focus-clock').textContent=clock(G.elapsed(db.active));
+    if($('#puzzle-clock'))$('#puzzle-clock').textContent=clock(puzzleRecord().ms+
+    (puzzleStarted===null?0:Math.max(0,Date.now()-puzzleStarted)));
+    updateTitle();
+  }
+  // Unthrottled-as-possible title updates: unlike the on-screen clocks, the
+  // tab title is exactly what you'd glance at while this tab is in the
+  // background, so this interval is not gated on document.hidden. Browsers
+  // may still slow a hidden tab's timers; the title catches up immediately
+  // on the next tick and on visibilitychange.
+  setInterval(updateTitle,1000);
+  setInterval(()=>{
+    if(!document.hidden)tick();
+  }
+  ,1000);
+  setInterval(()=>{
+    if(!document.hidden)applyAtmosphere();
+    if(puzzleStarted!==null){
+      flushPuzzle();
+      if(page==='daily'&&!puzzleRecord().complete&&!document.hidden)startPuzzle();
+    }
+    const next=G.dayKey(),nextPuzzle=G.puzzleKey();
+    if(today!==next||pk!==nextPuzzle){
+      if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)||$$('dialog[open]').length)return;
+      if(!saveNote())return;
+      flushPuzzle();
+      today=next;
+      pk=nextPuzzle;
+      selected=-1;
+      render();
+      toast('A new day, at your own pace.');
+    }
+  }
+  ,20000);
+  document.addEventListener('visibilitychange',()=>{
+    document.body.classList.toggle('inactive',document.hidden);
+    if(document.hidden)flushPuzzle();
+    else{
+      applyAtmosphere();
+      const next=G.dayKey(),nextPuzzle=G.puzzleKey();
+      if(next!==today||nextPuzzle!==pk){
+        if ($$('dialog[open]').length) return;
+        if(!saveNote())return;
+        flushPuzzle();
+        today=next;
+        pk=nextPuzzle;
+        render();
+      }
+      tick();
+    }
+  }
+  );
+  window.addEventListener('pagehide',()=>{
+    saveNote();
+    flushPuzzle();
+  }
+  );
+  window.addEventListener('pageshow',e=>{
+    if(e.persisted)location.reload();
+  }
+  );
+  window.addEventListener('storage',e=>{
+    if(e.key===KEY&&e.newValue!==baseline)storageAlert('Another Glint window changed your days. Reload here before making changes.');
+  }
+  );
+  matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+  window.addEventListener('beforeinstallprompt',e=>{
+    e.preventDefault();
+    installPrompt=e;
+    $('#install-app').hidden=false;
+  }
+  );
+  $('#install-app').onclick=async()=>{
+    if(installPrompt){
+      await installPrompt.prompt();
+      installPrompt=null;
+      $('#install-app').hidden=true;
+    }
+  }
+  ;
+  async function setupWorker(){
+    const wasControlled=!!navigator.serviceWorker?.controller;
+    return; /* Standalone edition: no external worker */
+    try{
+      const reg=await navigator.serviceWorker.register('./sw.js');
+      function offer(){
+        if(!reg.waiting||!navigator.serviceWorker.controller)return;
+        $('#update').hidden=false;
+        $('#apply-update').onclick=()=>{
+          if(!storageWorks){
+            toast('Export a backup before updating this in-memory visit.');
+            return;
+          }
+          if($('#intention')?.value.trim()||$$('dialog[open]').length){
+            toast('Finish or close your current entry before updating.');
+            return;
+          }
+          const note=$('#note');
+          if(note&&note.value!==readDay().note&&!setDay(d=>d.note=note.value))return;
+          flushPuzzle();
+          reg.waiting?.postMessage({
+            type:'ACTIVATE'
+          }
+          );
+        }
+        ;
+        $('#later-update').onclick=()=>$('#update').hidden=true;
+      }
+      offer();
+      reg.addEventListener('updatefound',()=>{
+        const worker=reg.installing;
+        worker?.addEventListener('statechange',()=>{
+          if(worker.state==='installed')offer();
+        }
+        );
+      }
+      );
+      let refreshing=false;
+      navigator.serviceWorker.addEventListener('controllerchange',()=>{
+        if(wasControlled&&!refreshing&&navigator.serviceWorker.controller){
+          refreshing=true;
+          location.reload();
+        }
+      }
+      );
+    }
+    catch{
+      toast('Offline installation could not finish. Personal features still work.');
+    }
+  }
+  // One writer per origin when Web Locks is supported. Read-only windows remain usable.
+  if(navigator.locks?.request){
+    editingAvailable=false;
+    navigator.locks.request('glint-personal-v1',{
+      mode:'exclusive',ifAvailable:true
+    }
+    ,async lock=>{
+      if(!lock){
+        storageAlert('Another Glint window is editing. This window is view-only; close the other window and reload here to edit.');
+        return;
+      }
+      editingAvailable=true;
+      await new Promise(resolve=>window.addEventListener('pagehide',resolve,{
+        once:true
+      }
+      ));
+    }
+    ).catch(()=>{
+      editingAvailable=true;
+      storageAlert('Exclusive editing is unavailable. Use one window at a time; backups are recommended.');
+    }
+    );
+  }
+  if(['today','daily','history'].includes(location.hash.slice(1)))page=location.hash.slice(1);
+  render();
+  setupWorker();
+}
+)();
+</script>
+</body></html>

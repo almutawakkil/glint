@@ -1,0 +1,29 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),G=require('../src/core.js'),content=require('../src/content.js');
+test('3,653 daily puzzles: unique, valid, deterministic; exact clue preservation',()=>{for(let i=0;i<3653;i++){const key=new Date(Date.UTC(2025,0,1+i)).toISOString().slice(0,10),p=G.puzzle(key),s=G.solutions(p.givens);assert.equal(s.count,1,key);assert(G.validComplete(p.solution),key);assert.deepEqual(s.first,p.solution);assert.deepEqual(p,G.puzzle(key));assert(p.givens.filter(Boolean).length>=4);p.givens.forEach((n,j)=>{if(n)assert.equal(n,p.solution[j]);});}});
+test('solver rejects filled invalid boards and finds multiple solutions',()=>{assert.equal(G.solutions(Array(16).fill(1)).count,0);assert.equal(G.solutions(Array(16).fill(0)).count,2);assert(!G.validComplete(Array(16).fill(0)));});
+test('shared identity follows Chicago 03:30, not device date or offset',()=>{
+assert.equal(G.puzzleKey(new Date('2026-12-30T09:29:59Z')),'2026-12-29');
+assert.equal(G.puzzleKey(new Date('2026-12-30T09:30:00Z')),'2026-12-30');
+assert.equal(G.puzzleKey(new Date('2026-12-30T04:30:00-05:00')),'2026-12-30');
+});
+test('local date works across leap year and calendar rollover',()=>{assert.equal(G.dayKey(new Date(2028,1,29,23,59)),'2028-02-29');assert.equal(G.dayKey(new Date(2027,11,32)),'2028-01-01');});
+test('missing metrics neutral; sleep, water and caffeine never infer a state',()=>{
+ const a=G.atmosphere(G.blankDay());assert.equal(a.primary,'neutral');assert.equal(a.secondary,'neutral');assert.equal(a.progress,0);
+ const d=G.blankDay();d.metrics={sleep:3,water:250,caffeine:400};assert.deepEqual(G.atmosphere(d),a);
+});
+test('mixed day: low energy is independent of ambition, mood and persistent accomplishment',()=>{
+ const d=G.blankDay();d.metrics={energy:'low',mood:'content',sleep:3};d.direction='ambitious';
+ d.intentions=[{id:'a',text:'Application',done:true}];
+ const a=G.atmosphere(d);assert.equal(a.primary,'amber');assert.equal(a.secondary,'sage');assert.equal(a.energy,.5);assert(a.progress>0);
+ d.intentions.push({id:'b',text:'Later',done:false});assert.equal(G.atmosphere(d).progress,a.progress);
+ assert(!/tired|but|struggling|unproductive/i.test(G.message(d,'2026-12-30')));
+ d.direction='';d.state='resting';assert.equal(G.atmosphere(d).primary,'blue');
+});
+test('focus elapsed survives suspension, reopening, pause, resume and backward clock',()=>{let a={accumulated:1000,started:10000};assert.equal(G.elapsed(a,3610000),3601000);a={accumulated:G.elapsed(a,20000),started:null};assert.equal(G.elapsed(a,99999999),11000);a.started=30000;assert.equal(G.elapsed(a,32000),13000);assert.equal(G.elapsed(a,29000),11000);});
+test('versioned export/import round trip preserves Unicode, intentions, metrics, notes, timer and puzzle',()=>{const d=G.empty(),key='2026-12-30';d.days[key]=G.blankDay();d.days[key].intentions=[{id:'x',text:'اقرأ عشر صفحات',done:true}];d.days[key].note='<script>not markup</script>';d.days[key].metrics={sleep:7.25,water:500,caffeine:92,energy:'steady'};d.days[key].sessions=[{label:'Reading',ms:120000,intentionId:null}];d.active={day:key,label:'Writing',accumulated:1000,started:100000,intentionId:null};const p=G.puzzle(key);d.puzzles[key]={board:p.solution,ms:60000,complete:true};assert.deepEqual(G.migrate(JSON.parse(JSON.stringify(d))),d);});
+test('malformed imports, prototype keys and future schemas do not change source',()=>{const d=G.empty(),before=JSON.stringify(d);for(const raw of [null,[],{}, {version:2}, {...d,days:{'__proto__':null,'oops':{}}}, {...d,days:{'2027-02-30':G.blankDay()}}, {...d,active:{started:'bad'}}, {...d,puzzles:{'2026-12-30':{board:Array(16).fill(1),ms:0,complete:true}}}])assert.throws(()=>G.migrate(raw));assert.equal(JSON.stringify(d),before);});
+test('invalid units, negative, nonfinite values and excessive note lengths rejected',()=>{for(const metrics of [{water:-1},{sleep:25},{caffeine:Infinity},{energy:'bad'},{calories:40},{caffeine:'80'}]){const d=G.empty();d.days['2026-12-30']={...G.blankDay(),metrics};assert.throws(()=>G.validate(d));}const d=G.empty();d.days['2026-12-30']={...G.blankDay(),note:'x'.repeat(4001)};assert.throws(()=>G.validate(d));});
+test('retention is opt-in, cutoff inclusive, excludes active focus day',()=>{const d=G.empty();for(const k of ['2026-12-01','2026-12-23','2026-12-24','2026-12-30','2026-12-31'])d.days[k]=G.blankDay();assert.deepEqual(G.expired(d,'2026-12-30'),[]);d.settings.retention=7;assert.deepEqual(G.expired(d,'2026-12-30'),['2026-12-01','2026-12-23']);d.active={day:'2026-12-01'};assert.deepEqual(G.expired(d,'2026-12-30'),['2026-12-23']);d.settings.retention=30;assert.deepEqual(G.expired(d,'2026-12-30'),[]);});
+test('intention IDs must be unique; completion must be explicit boolean',()=>{for(const intentions of [[{id:'a',text:'x',done:'true'}],[{id:'a',text:'x',done:true},{id:'a',text:'y',done:false}]]){const d=G.empty();d.days['2026-12-30']={...G.blankDay(),intentions};assert.throws(()=>G.validate(d));}});
+test('91 distinct entries with required content, explicit kind, and factual references if facts added',()=>{assert.equal(content.length,91);assert.equal(new Set(content.map(c=>c.id)).size,91);assert.equal(new Set(content.map(c=>c.title.toLowerCase())).size,91);assert.equal(new Set(content.map(c=>c.body.toLowerCase().replace(/[^a-z0-9]/g,''))).size,91);for(const c of content){assert(c.id&&c.title&&c.body.length>60&&c.body.length<600&&c.kind);if(c.kind==='Fact')assert(Array.isArray(c.sources)&&c.sources.length&&c.sources.every(s=>/^https:\/\//.test(s)));else assert(c.kind.startsWith('Original '));}});
+test('daily discovery deterministic, 91-day cycle includes every entry',()=>{let ids=new Set();for(let i=0;i<91;i++){const key=new Date(Date.UTC(2027,0,i+1)).toISOString().slice(0,10);const c=G.discovery(key,content);ids.add(c.id);assert.deepEqual(c,G.discovery(key,content));}assert.equal(ids.size,91);});

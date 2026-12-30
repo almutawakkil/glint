@@ -1,0 +1,1535 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Glint · Local social demonstration</title><style>/* Glint — styles
+   Type: system font stacks only (see DESIGN.md — ensures true offline/local-file
+   parity between the hosted PWA and the standalone HTML edition, with no
+   network font requests and no bundled font-licensing weight).
+   Color: see DESIGN.md token table. */
+
+:root{
+  --ink:#15171c;
+  --ink-soft:#2a2d35;
+  --ivory:#f7f5ef;
+  --ivory-soft:#eceae2;
+  --paper:#ffffff;
+  --line:rgba(21,23,28,0.10);
+  --line-strong:rgba(21,23,28,0.18);
+  --text:#1c1e24;
+  --text-soft:#5b5e68;
+  --text-faint:#8a8d96;
+
+  --sage:#8fa998;
+  --amber:#d9a85c;
+  --blue:#6e8ca0;
+  --lavender:#a796c4;
+  --emerald:#4f9c82;
+  --neutral-glow:#cfcabd;
+
+  --radius-s:10px;
+  --radius-m:16px;
+  --radius-l:26px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px;
+
+  --dur-fast:140ms;
+  --dur-med:320ms;
+  --dur-slow:900ms;
+  --ease:cubic-bezier(.25,.8,.35,1);
+
+  --shadow-soft:0 1px 2px rgba(21,23,28,0.05), 0 8px 24px -12px rgba(21,23,28,0.16);
+  --font-display: ui-serif, Georgia, "Iowan Old Style", "Palatino Linotype", "URW Palladio L", serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  color-scheme: light;
+  --bg: var(--ivory);
+  --surface: var(--paper);
+  --fg: var(--text);
+  --fg-soft: var(--text-soft);
+  --fg-faint: var(--text-faint);
+  --hairline: var(--line);
+  --hairline-strong: var(--line-strong);
+}
+
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0f1013;
+  --surface:#1a1c21;
+  --fg:#eeece6;
+  --fg-soft:#b4b2ac;
+  --fg-faint:#7d7c79;
+  --hairline:rgba(238,236,230,0.10);
+  --hairline-strong:rgba(238,236,230,0.18);
+  --shadow-soft:0 1px 2px rgba(0,0,0,0.3), 0 10px 30px -14px rgba(0,0,0,0.6);
+}
+
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#0f1013;
+    --surface:#1a1c21;
+    --fg:#eeece6;
+    --fg-soft:#b4b2ac;
+    --fg-faint:#7d7c79;
+    --hairline:rgba(238,236,230,0.10);
+    --hairline-strong:rgba(238,236,230,0.18);
+    --shadow-soft:0 1px 2px rgba(0,0,0,0.3), 0 10px 30px -14px rgba(0,0,0,0.6);
+  }
+}
+
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--fg);
+  font-family:var(--font-ui);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+
+body::before{
+  content:"";
+  position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px);
+  background:var(--bg); z-index:40;
+}
+
+button, input, textarea, select{ font-family:inherit; color:inherit; }
+button{ cursor:pointer; }
+a{ color:inherit; }
+
+.visually-hidden{
+  position:absolute; width:1px; height:1px; overflow:hidden;
+  clip:rect(0,0,0,0); white-space:nowrap; border:0; padding:0; margin:-1px;
+}
+
+:focus-visible{
+  outline:2px solid var(--emerald);
+  outline-offset:2px;
+  border-radius:6px;
+}
+
+#app{
+  max-width:520px;
+  margin:0 auto;
+  min-height:100%;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+
+/* ---------- Atmosphere canopy ---------- */
+.atmosphere{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  transition: background var(--dur-slow) var(--ease);
+}
+.atmosphere__glow{
+  position:absolute; inset:0;
+  opacity:var(--glow-opacity, 0.55);
+  background:
+    radial-gradient(70% 55% at 20% 0%, var(--hue1, var(--neutral-glow)) 0%, transparent 60%),
+    radial-gradient(60% 50% at 100% 20%, var(--hue2, var(--neutral-glow)) 0%, transparent 65%);
+  filter: saturate(var(--sat,0.8)) brightness(var(--bright,1));
+  transition: opacity var(--dur-slow) var(--ease), filter var(--dur-slow) var(--ease);
+}
+@media (prefers-reduced-motion: no-preference){
+  .atmosphere__glow.animate{
+    animation: drift 26s ease-in-out infinite alternate;
+  }
+}
+@keyframes drift{
+  from{ transform: translate3d(0,0,0) scale(1); }
+  to{ transform: translate3d(-1.5%, 1.5%, 0) scale(1.04); }
+}
+
+/* ---------- Header / nav ---------- */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:var(--sp-5) var(--sp-5) var(--sp-3);
+}
+.wordmark{
+  display:flex; align-items:center; gap:var(--sp-2);
+  font-family:var(--font-display);
+  font-size:21px;
+  letter-spacing:0.01em;
+}
+.wordmark__mark{ display:block; width:22px; height:22px; }
+.iconbtn{
+  background:transparent; border:none; border-radius:50%;
+  width:40px; height:40px; display:flex; align-items:center; justify-content:center;
+  color:var(--fg-soft);
+  transition:background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.iconbtn:hover{ background:var(--hairline); color:var(--fg); }
+
+main{ flex:1; padding:0 var(--sp-5) calc(96px + var(--sp-5)); }
+
+.tabbar{
+  position:sticky; bottom:0;
+  margin-top:auto;
+  display:flex;
+  padding: var(--sp-2) var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom,0px));
+  gap:var(--sp-1);
+  background:var(--bg); /* opaque fallback, overridden below where color-mix()/backdrop-filter are supported */
+  background:color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(16px) saturate(1.1);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  border-top:1px solid var(--hairline);
+}
+.tabbar__btn{
+  flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+  background:none; border:none; padding:var(--sp-2) 0; border-radius:var(--radius-s);
+  color:var(--fg-faint); font-size:11.5px; letter-spacing:0.01em;
+  transition:color var(--dur-fast) var(--ease);
+}
+.tabbar__btn svg{ width:22px; height:22px; }
+.tabbar__btn[aria-current="page"]{ color:var(--fg); }
+.tabbar__btn[aria-current="page"] svg{ color:var(--emerald); }
+
+/* ---------- Generic blocks ---------- */
+.screen{ animation:rise var(--dur-med) var(--ease) both; }
+@media (prefers-reduced-motion: reduce){ .screen{ animation:none; } }
+@keyframes rise{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+
+.dateline{ color:var(--fg-faint); font-size:13px; margin:0 0 2px; }
+h1.heading{
+  font-family:var(--font-display);
+  font-weight:500;
+  font-size:26px;
+  line-height:1.25;
+  margin:0 0 var(--sp-5);
+  max-width:21ch;
+}
+
+.panel{
+  background:var(--surface); /* opaque fallback; refined below where color-mix() is supported */
+  background:color-mix(in srgb, var(--surface) 88%, transparent);
+  border:1px solid var(--hairline);
+  border-radius:var(--radius-l);
+  padding:var(--sp-5);
+  margin-bottom:var(--sp-4);
+  box-shadow:var(--shadow-soft);
+}
+.panel--tight{ padding:var(--sp-4); }
+.panel__title{
+  display:flex; align-items:center; justify-content:space-between;
+  font-size:13px; color:var(--fg-soft); margin:0 0 var(--sp-3);
+}
+.panel__title .hint{ font-size:12px; color:var(--fg-faint); font-weight:400; }
+
+.explain{ font-size:14.5px; color:var(--fg-soft); line-height:1.5; margin:var(--sp-2) 0 0; }
+
+/* Intentions */
+.intention-row{
+  display:flex; align-items:flex-start; gap:var(--sp-3);
+  padding:var(--sp-3) 0;
+  border-bottom:1px solid var(--hairline);
+}
+.intention-row:last-child{ border-bottom:none; }
+.check{
+  flex:none; width:24px; height:24px; border-radius:50%;
+  border:1.5px solid var(--hairline-strong);
+  display:flex; align-items:center; justify-content:center;
+  background:transparent;
+  transition:all var(--dur-fast) var(--ease);
+  margin-top:1px;
+}
+.check svg{ width:13px; height:13px; opacity:0; transform:scale(0.6); transition:all var(--dur-fast) var(--ease); color:#fff;}
+.check[aria-checked="true"]{ background:var(--emerald); border-color:var(--emerald); }
+.check[aria-checked="true"] svg{ opacity:1; transform:scale(1); }
+.intention-text{
+  flex:1; font-size:15.5px; line-height:1.4; padding-top:1px;
+  background:transparent; border:none; width:100%; resize:none;
+}
+.intention-text[data-done="true"]{ color:var(--fg-faint); text-decoration:line-through; text-decoration-color:var(--hairline-strong); }
+.intention-remove{
+  flex:none; background:none; border:none; color:var(--fg-faint); width:28px; height:28px;
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+}
+.intention-remove:hover{ background:var(--hairline); color:var(--fg); }
+.add-intention{
+  display:flex; align-items:center; gap:var(--sp-3); margin-top:var(--sp-2);
+}
+.add-intention input{
+  flex:1; border:none; background:transparent; font-size:15.5px; padding:var(--sp-2) 0;
+}
+.add-intention input::placeholder{ color:var(--fg-faint); }
+.add-intention button{
+  flex:none; width:32px; height:32px; border-radius:50%; border:1px solid var(--hairline-strong);
+  background:transparent; display:flex; align-items:center; justify-content:center; color:var(--fg-soft);
+}
+
+/* Trackers */
+.tracker-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:var(--sp-3); }
+.tracker{
+  border:1px solid var(--hairline); border-radius:var(--radius-m); padding:var(--sp-3) var(--sp-4);
+  display:flex; flex-direction:column; gap:2px;
+}
+.tracker__label{ font-size:12.5px; color:var(--fg-faint); }
+.tracker__value{ font-size:19px; font-variant-numeric:tabular-nums; }
+.tracker__row{ display:flex; align-items:center; justify-content:space-between; margin-top:var(--sp-1); }
+.stepper{ display:flex; align-items:center; gap:var(--sp-2); }
+.stepper button{
+  width:26px; height:26px; border-radius:50%; border:1px solid var(--hairline-strong);
+  background:transparent; font-size:15px; line-height:1; display:flex; align-items:center; justify-content:center;
+}
+.chip-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:var(--sp-2); }
+.chip{
+  padding:6px 12px; border-radius:999px; border:1px solid var(--hairline-strong);
+  font-size:13px; background:transparent; color:var(--fg-soft);
+}
+.chip[aria-pressed="true"]{ background:var(--fg); color:var(--bg); border-color:var(--fg); }
+
+/* Focus timer */
+.timer-face{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-4); }
+.timer-clock{ font-family:var(--font-display); font-size:34px; font-variant-numeric:tabular-nums; }
+.timer-label{ color:var(--fg-faint); font-size:13px; }
+.timer-controls{ display:flex; gap:var(--sp-2); }
+.btn{
+  border:none; border-radius:999px; padding:10px 18px; font-size:14px; font-weight:500;
+  background:var(--fg); color:var(--bg);
+  transition:transform var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+.btn:active{ transform:scale(0.96); }
+.btn--ghost{ background:transparent; color:var(--fg); border:1px solid var(--hairline-strong); }
+.btn--quiet{ background:var(--hairline); color:var(--fg); }
+.btn[disabled]{ opacity:0.4; pointer-events:none; }
+
+/* Puzzle */
+.sudoku{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:4px;
+  width:100%; max-width:260px; margin:var(--sp-4) auto 0;
+  background:var(--hairline-strong); padding:4px; border-radius:var(--radius-m);
+}
+.sudoku__cell{
+  aspect-ratio:1; background:var(--surface); border:none; border-radius:6px;
+  font-size:22px; font-family:var(--font-display); display:flex; align-items:center; justify-content:center;
+  color:var(--fg);
+}
+.sudoku__cell[data-given="true"]{ color:var(--fg-faint); background:var(--ivory-soft); }
+:root[data-theme="dark"] .sudoku__cell[data-given="true"]{ background:#23262c; }
+.sudoku__cell[data-conflict="true"]{ box-shadow: inset 0 0 0 2px var(--amber); }
+.sudoku__cell.box-right{ margin-right:3px; }
+.sudoku__cell.box-bottom{ margin-bottom:3px; }
+.numpad{ display:flex; gap:var(--sp-2); justify-content:center; margin-top:var(--sp-4); }
+.numpad button{
+  width:44px; height:44px; border-radius:50%; border:1px solid var(--hairline-strong);
+  background:transparent; font-size:18px; font-family:var(--font-display);
+}
+.numpad button:last-child{ color:var(--fg-faint); }
+
+.puzzle-done{
+  text-align:center; padding:var(--sp-4) 0;
+}
+.puzzle-done__time{ font-family:var(--font-display); font-size:30px; }
+
+/* Discovery */
+.discovery-kind{
+  display:inline-block; font-size:11.5px; letter-spacing:0.02em; color:var(--fg-faint);
+  padding:3px 9px; border:1px solid var(--hairline-strong); border-radius:999px; margin-bottom:var(--sp-3);
+}
+.discovery-text{ font-family:var(--font-display); font-size:19px; line-height:1.5; margin:0; }
+.discovery-source{ margin-top:var(--sp-3); font-size:12.5px; color:var(--fg-faint); }
+
+/* History */
+.month-nav{ display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--sp-4); }
+.month-nav button{ background:none; border:none; color:var(--fg-soft); width:32px; height:32px; }
+.month-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+.month-grid .dow{ font-size:10.5px; text-align:center; color:var(--fg-faint); padding-bottom:4px; }
+.day-swatch{
+  aspect-ratio:1; border-radius:8px; border:1px solid var(--hairline);
+  position:relative; background:var(--ivory-soft);
+  display:flex; align-items:flex-end; justify-content:flex-start; padding:4px;
+  font-size:10px; color:var(--fg-faint);
+}
+:root[data-theme="dark"] .day-swatch{ background:#23262c; }
+.day-swatch[data-has="true"]{ color:rgba(0,0,0,0.55); }
+.day-swatch[data-today="true"]{ box-shadow:inset 0 0 0 2px var(--fg); }
+.day-swatch .dot{ position:absolute; top:5px; right:5px; width:5px; height:5px; border-radius:50%; background:var(--emerald); }
+.day-detail{ margin-top:var(--sp-4); }
+
+/* Settings sheet */
+.sheet-backdrop{
+  position:fixed; inset:0; background:rgba(10,10,12,0.4); z-index:50;
+  display:flex; align-items:flex-end; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity var(--dur-med) var(--ease);
+}
+.sheet-backdrop.open{ opacity:1; pointer-events:auto; }
+.sheet{
+  background:var(--bg); width:100%; max-width:520px; max-height:88vh; overflow-y:auto;
+  border-radius:24px 24px 0 0; padding:var(--sp-5) var(--sp-5) calc(var(--sp-6) + env(safe-area-inset-bottom,0px));
+  transform:translateY(16px); transition:transform var(--dur-med) var(--ease);
+  box-shadow:0 -10px 40px rgba(0,0,0,0.2);
+}
+.sheet-backdrop.open .sheet{ transform:translateY(0); }
+.sheet__handle{ width:36px; height:4px; border-radius:4px; background:var(--hairline-strong); margin:0 auto var(--sp-4); }
+.sheet h2{ font-family:var(--font-display); font-weight:500; font-size:20px; margin:0 0 var(--sp-4); }
+.setting-row{
+  display:flex; align-items:center; justify-content:space-between; padding:var(--sp-3) 0;
+  border-bottom:1px solid var(--hairline); gap:var(--sp-4);
+}
+.setting-row:last-child{ border-bottom:none; }
+.setting-row__label{ font-size:14.5px; }
+.setting-row__sub{ font-size:12.5px; color:var(--fg-faint); margin-top:2px; }
+.segmented{ display:flex; border:1px solid var(--hairline-strong); border-radius:999px; padding:2px; }
+.segmented button{
+  border:none; background:none; padding:6px 12px; border-radius:999px; font-size:13px; color:var(--fg-soft);
+}
+.segmented button[aria-pressed="true"]{ background:var(--fg); color:var(--bg); }
+.switch{
+  width:42px; height:25px; border-radius:999px; border:none; background:var(--hairline-strong); position:relative; flex:none;
+  transition:background var(--dur-fast) var(--ease);
+}
+.switch::after{
+  content:""; position:absolute; top:2.5px; left:2.5px; width:20px; height:20px; border-radius:50%;
+  background:#fff; box-shadow:0 1px 3px rgba(0,0,0,0.3); transition:transform var(--dur-fast) var(--ease);
+}
+.switch[aria-pressed="true"]{ background:var(--emerald); }
+.switch[aria-pressed="true"]::after{ transform:translateX(17px); }
+
+.future-card{
+  display:flex; align-items:center; gap:var(--sp-4); padding:var(--sp-4); border-radius:var(--radius-m);
+  border:1px dashed var(--hairline-strong); color:var(--fg-faint); font-size:13.5px;
+}
+
+.empty-note{ color:var(--fg-faint); font-size:13.5px; text-align:center; padding:var(--sp-6) 0; }
+
+.toast{
+  position:fixed; left:50%; bottom:calc(96px + env(safe-area-inset-bottom,0px)); transform:translate(-50%, 8px);
+  background:var(--fg); color:var(--bg); padding:10px 18px; border-radius:999px; font-size:13.5px;
+  opacity:0; pointer-events:none; transition:all var(--dur-med) var(--ease); z-index:60; white-space:nowrap;
+}
+.toast.show{ opacity:1; transform:translate(-50%,0); }
+
+::selection{ background:color-mix(in srgb, var(--emerald) 30%, transparent); }
+
+@media (min-width:640px){
+  .topbar{ padding-top:var(--sp-6); }
+}
+
+/* Canonical integration layer. claude-v1.css is copied byte-for-byte.
+   This file connects RC2 semantics/controls to that visual foundation. */
+:root{--peach:#d8b39b;--neutral:var(--neutral-glow);--muted:var(--fg-soft);--accent:var(--fg);--accent-ink:var(--bg)}
+#app.shell{padding:0;isolation:isolate}
+header.topbar{height:auto;min-height:80px}
+.brand{color:var(--fg);text-decoration:none}
+.brand-icon{width:22px;height:22px}
+.icon-button{border:0;background:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--fg-soft);font-size:25px;flex-shrink:0}
+.icon-button svg{width:22px;height:22px}
+.icon-button:hover{background:var(--hairline)}
+main{min-height:65vh;outline:none}
+nav.tabbar{position:fixed;left:50%;transform:translateX(-50%);width:min(100%,520px);z-index:40;
+  border-top:none;border-radius:var(--radius-l) var(--radius-l) 0 0;
+  background:color-mix(in srgb, var(--bg) 70%, transparent);
+  box-shadow:0 -1px 0 var(--hairline),0 -12px 24px -16px rgba(0,0,0,.12)}
+.tabbar__btn{color:var(--fg-soft)}
+.tabbar__btn[aria-current=page] span{font-weight:650}
+footer{padding:0 24px 100px;display:flex;justify-content:space-between;gap:10px;font-size:10px;color:var(--fg-soft)}
+.local-mark{white-space:nowrap}.local-mark>span{font-size:18px;vertical-align:middle}
+h2,h3,p{margin-top:0}h2{font-family:var(--font-display);font-weight:500;font-size:21px}
+.hero{position:relative;padding:9px 0 20px}
+.hero .dateline{font-size:13px;letter-spacing:0;text-transform:none;color:var(--fg-soft);margin-bottom:7px}
+.hero h1.heading{max-width:none;font-size:26px;letter-spacing:0;line-height:1.25;margin-bottom:9px}
+.hero-actions{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.tone-button{border:0;background:none;padding:5px 0;font-size:12px;color:var(--fg-soft);cursor:pointer}
+.tone-button span{margin-left:7px}
+.progress-caption{font-size:11px;color:var(--fg-soft);display:flex;align-items:center;gap:5px}
+.progress-stars{font-size:12px;letter-spacing:1px;color:var(--emerald);text-shadow:0 0 6px color-mix(in srgb,var(--emerald) 70%,transparent)}
+.atmosphere-key{margin-top:5px;max-width:350px}
+.atmosphere-key summary{font-size:11px;color:var(--fg-soft);padding:5px 0;cursor:pointer}
+.atmosphere-key p{font-size:12px;line-height:1.5;color:var(--fg-soft);margin:7px 0}
+/* The day as an evolving artwork: the hero caption flashes once on completion,
+   and the composition gains a persistent ribbon. See ATMOSPHERE.md. */
+.completion-bloom .heading{animation:glint-complete 900ms ease-out}
+@keyframes glint-complete{0%{opacity:.4;transform:translateY(3px)}45%{opacity:1;transform:translateY(-1px)}100%{opacity:1;transform:none}}
+.puzzle-badge{display:inline-flex;align-items:center;color:var(--emerald);font-weight:600}
+.intentions .panel__title{font-family:var(--font-ui);font-size:13px;font-weight:400;letter-spacing:0;margin-bottom:12px}
+.intention-list{list-style:none;padding:0;margin:7px 0 0}
+.intention-list li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--hairline)}
+.intention-list li:last-child{border-bottom:0}
+.intention-list .check{color:var(--bg);font-size:13px;padding:0;cursor:pointer}
+.check[aria-pressed=true]{background:var(--fg);border-color:var(--fg)}
+.intention-text{overflow-wrap:anywhere;font-size:15.5px}
+.done .intention-text{color:var(--fg-soft);text-decoration:line-through;text-decoration-color:var(--hairline-strong)}
+.more-button{width:28px;height:28px;flex:0 0 28px;border:0;background:none;color:var(--fg-soft);border-radius:50%;font-size:18px;padding:0}
+.more-button:hover{background:var(--hairline)}
+.add-intention input{min-width:0;color:var(--fg)}
+.add-intention input::placeholder{color:var(--fg-soft)}
+.add-intention button{font-size:22px}
+.empty{font-size:13px;color:var(--fg-soft);line-height:1.5;margin:14px 0 0}
+.discovery-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;color:var(--fg-soft)}
+.eyebrow{font-family:var(--font-ui);font-weight:400;font-size:11px;letter-spacing:.04em;color:var(--fg-soft)}
+.discovery-header>span:last-child{font-family:var(--font-display);font-size:21px;color:var(--emerald)}
+.discovery h2,.discovery-teaser h2,.discovery-full h2{font-family:var(--font-display);font-size:21px;font-weight:500;line-height:1.35;letter-spacing:0;margin:0 0 9px}
+.discovery-body{font-family:var(--font-display);font-size:19px;line-height:1.5;margin:0}
+.discovery-credit{display:flex;align-items:baseline;justify-content:space-between;gap:9px;font-size:11px;color:var(--fg-soft);margin-top:14px}
+.discovery-credit a{text-underline-offset:3px}
+.daily-link{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-top:1px solid var(--hairline);background:none;padding:15px 0 0;margin-top:19px;font-size:13px;color:var(--fg);cursor:pointer}
+.check-in>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;font-size:13px;min-height:26px}
+.check-in>summary::-webkit-details-marker{display:none}
+.summary-hint{font-size:11px;color:var(--fg-soft)}.summary-hint b{font-size:16px;font-weight:400;margin-left:10px}
+.check-in[open] .summary-hint b{display:inline-block;transform:rotate(45deg)}
+.check-in-body{padding-top:12px}
+.tracker-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--hairline)}
+.tracker-line>span{font-size:12px;flex-shrink:0;color:var(--fg-soft)}
+.tracker-controls{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:5px}
+.tracker-line .chip{font-size:11px;padding:7px 10px;min-height:32px}
+.text-button{border:0;background:none;color:var(--fg-soft);font-size:11px;line-height:1.5;padding:8px 0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.focus-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.focus-strip h3{font-family:var(--font-ui);font-size:13px;font-weight:400;margin:0}
+.focus-strip p{font-size:11px;color:var(--fg-soft);margin:3px 0 0;max-width:220px}
+.focus-strip:not(:has(#focus-clock)) p{display:none}
+.timer{font-family:var(--font-display);font-size:30px;font-variant-numeric:tabular-nums}
+.button{border:1px solid var(--hairline-strong);border-radius:999px;padding:10px 17px;font-size:13px;line-height:1.35;min-height:40px;background:transparent;color:var(--fg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none}
+.button.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.button:active{transform:scale(.97)}
+.button:disabled{opacity:.45;cursor:default}
+.button-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.focus-long{font-size:12px;color:var(--fg-soft);margin:8px 0 16px}
+.sessions-list{font-size:11px;color:var(--fg-soft);padding:0 4px 16px}
+.sessions-list button{border:0;background:none;font-size:11px;text-decoration:underline;padding:4px;margin-left:8px}
+.note-area{padding:4px 4px 14px}
+.note-area summary{font-size:12px;color:var(--fg-soft);cursor:pointer}
+.note-area textarea{width:100%;min-height:100px;margin-top:12px;padding:13px;background:var(--surface);border:1px solid var(--hairline-strong);border-radius:16px;color:var(--fg);resize:vertical}
+.note-hint{font-size:10px;color:var(--fg-soft);margin:5px 0 0}
+.intro{padding:12px 0 5px}.intro .eyebrow{font-size:12px;margin-bottom:8px}
+.intro h1.heading{font-size:26px;margin-bottom:16px}
+.intro>p:last-child{font-size:13px;line-height:1.5;color:var(--fg-soft);margin-top:-6px;margin-bottom:19px}
+.puzzle-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.puzzle-top h2{font-family:var(--font-ui);font-size:13px;font-weight:400;margin:0}
+.puzzle-help{font-size:12px;color:var(--fg-soft);margin:8px 0 0}
+.puzzle-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;max-width:260px;margin:16px auto 0;background:var(--hairline-strong);padding:4px;border-radius:16px}
+.cell{position:relative;aspect-ratio:1;background:var(--surface);border:0;border-radius:6px;font-family:var(--font-display);font-size:22px;display:flex;align-items:center;justify-content:center;color:var(--fg);cursor:pointer;min-width:0}
+.cell.given{color:var(--fg-soft);background:var(--ivory-soft)}
+:root[data-theme=dark] .cell.given{background:#23262c}
+.cell:nth-child(4n+2){margin-right:3px}.cell:nth-child(n+5):nth-child(-n+8){margin-bottom:3px}
+.cell.selected{box-shadow:inset 0 0 0 2px var(--fg)}
+.cell.conflict:after{content:"!";position:absolute;top:2px;right:4px;font:11px var(--font-ui);text-decoration:underline}
+.cell:focus-visible{outline-offset:-4px}
+.keypad{display:flex;gap:8px;justify-content:center;margin-top:16px}
+.keypad button{width:44px;height:44px;border-radius:50%;border:1px solid var(--hairline-strong);background:transparent;font-family:var(--font-display);font-size:18px;color:var(--fg)}
+.keypad button:disabled{opacity:.4}
+.puzzle-message{font-size:12px;color:var(--fg-soft);margin:13px 0 2px;min-height:19px}
+#puzzle-complete{font-family:var(--font-display);font-size:21px;padding:12px 0}
+.puzzle-notes summary{font-size:11px;color:var(--fg-soft);cursor:pointer}
+.small{font-size:12px;line-height:1.6}.muted{color:var(--fg-soft)}
+.calendar.panel{padding:16px}
+.weekday{text-align:center;color:var(--fg-soft);font-size:10px}
+.history-head{display:flex;align-items:center;justify-content:space-between}
+.history-head h2{font-family:var(--font-ui);font-size:14px;margin:0}
+.day-tile{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1;min-width:0;border-radius:50%;border:1px solid var(--hairline);background:var(--ivory-soft);padding:5px;color:var(--fg);font-size:10px;display:flex;align-items:center;justify-content:center}
+:root[data-theme=dark] .day-tile{background:#23262c}
+.day-tile.recorded:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 25% 20%,var(--hue),transparent 70%),radial-gradient(circle at 80% 80%,var(--hue2),transparent 70%),radial-gradient(circle at 55% 55%,var(--hue),transparent 85%);filter:saturate(var(--energy,.78)) brightness(calc(.85 + var(--energy,.78) * .2));opacity:.5}
+/* A miniature of the day's own generative composition, not a flat wash. */
+.day-tile .art-layer{position:absolute;inset:0;z-index:-1;border-radius:50%;overflow:hidden}
+.day-tile .art-blob{filter:blur(5px) saturate(var(--art-sat,1)) brightness(calc(var(--day-light,1) * var(--luminosity,1)));opacity:.64;animation:none!important}
+.day-artwork{position:relative;width:100%;aspect-ratio:16/10;border-radius:20px;overflow:hidden;margin:4px 0 16px;background:var(--ivory-soft)}
+:root[data-theme=dark] .day-artwork{background:#1b1d22}
+.day-artwork .art-layer{position:absolute;inset:0}
+.day-artwork .art-blob{filter:blur(22px) saturate(var(--art-sat,1)) brightness(calc(var(--day-light,1) * var(--luminosity,1)));opacity:.75;mix-blend-mode:multiply}
+:root[data-theme=dark] .day-artwork .art-blob{mix-blend-mode:screen;opacity:.55}
+.day-tile[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--fg)}
+.day-tile.today{text-decoration:underline;text-underline-offset:3px}
+.record-marker{position:absolute;bottom:0;right:6px;font-size:10px}
+.history-detail h3{font-family:var(--font-display);font-weight:400;font-size:19px;line-height:1.4}
+.history-detail li{font-size:14px;margin:7px 0}.history-detail ul{padding-left:18px}
+.history-note{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.history-metrics{display:flex;flex-wrap:wrap;gap:12px;color:var(--fg-soft);font-size:12px;margin:16px 0}
+.legacy-board summary{font-size:11px;cursor:pointer}
+.archive-grid{display:grid;grid-template-columns:repeat(4,1fr);max-width:220px;margin:12px 0;border:1px solid var(--hairline-strong)}
+.archive-grid span{padding:10px;text-align:center;border:1px solid var(--hairline);font-family:var(--font-display)}
+dialog{position:fixed;inset:auto 0 0;margin:0 auto;background:var(--bg);color:var(--fg);width:100%;max-width:520px;max-height:88dvh;overflow:auto;border:0;border-radius:24px 24px 0 0;padding:24px 24px calc(32px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px #0003}
+dialog::backdrop{background:#0a0a0c66}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.dialog-head .eyebrow{font-size:10px;margin:0}
+dialog h2{font-family:var(--font-display);font-size:22px;font-weight:500;margin-bottom:16px}
+dialog>p.muted{font-size:13px;line-height:1.5}
+select{background:var(--surface);color:var(--fg);border:1px solid var(--hairline-strong);border-radius:9px;padding:8px;max-width:65%;font-size:13px}
+.setting-row{font-size:13px}
+fieldset{border:0;padding:0;margin:18px 0}legend{font-size:13px;margin-bottom:10px}
+.checks{display:flex;gap:12px;flex-wrap:wrap}.checks label{font-size:12px;display:flex;gap:5px;align-items:center;min-height:30px}
+input[type=checkbox]{accent-color:var(--fg);width:17px;height:17px}
+.settings-section{border-top:1px solid var(--hairline);padding-top:17px;margin-top:20px}
+.settings-section h3{font-size:14px;font-weight:500}
+#editor-fields label{display:block;font-size:13px;margin-bottom:16px}
+#editor-fields input:not([type=checkbox]),#editor-fields select{display:block;width:100%;max-width:100%;font-size:16px;background:var(--surface);border:1px solid var(--hairline-strong);border-radius:10px;padding:10px;margin-top:7px}
+#editor-fields input[type=checkbox]{vertical-align:middle}
+.file-button{position:relative;overflow:hidden;cursor:pointer}
+.file-button input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.file-button:focus-within{outline:2px solid var(--fg);outline-offset:3px}
+.field-error{font-size:12px;border-left:2px solid var(--fg-soft);padding-left:12px}
+.retention-box{padding:12px;border:1px solid var(--hairline);border-radius:12px;font-size:12px}
+dialog details>summary{font-size:12px;cursor:pointer;padding:10px 0}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;background:var(--fg);color:var(--bg);padding:10px 17px;border-radius:18px;font-size:12px;max-width:calc(100% - 30px);width:max-content}
+#toast button{border:0;background:none;color:inherit;text-decoration:underline;padding:5px 0;margin-left:12px}
+#storage-alert,#update{position:relative;z-index:45;background:var(--ivory-soft);color:var(--fg);padding:12px 20px;font-size:12px;text-align:center}
+:root[data-theme=dark] #storage-alert,:root[data-theme=dark] #update{background:#23262c}
+#update button{background:none;border:0;color:inherit;padding:5px;text-decoration:underline}
+#active-focus-banner{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;font-size:12px;color:var(--fg-soft)}
+#active-focus-banner[hidden]{display:none}
+#return-focus{background:none;border:0;font-size:12px;color:var(--fg);text-decoration:underline}
+#banner-focus-clock{font-variant-numeric:tabular-nums;margin-left:8px}
+.skip{position:fixed;top:-100px;z-index:100;background:var(--fg);color:var(--bg);padding:10px}
+.skip:focus{top:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;padding:0;margin:-1px;border:0}
+body.inactive *{animation-play-state:paused!important}
+@media(max-width:560px){input,textarea,select,.add-intention input{font-size:16px}.hero h1.heading{font-size:26px}main{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}}
+@media(max-width:350px){main{padding-left:18px;padding-right:18px}.panel{padding:20px}.panel--tight{padding:16px}.tracker-line{flex-wrap:wrap}.tracker-controls{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){.atmosphere{display:none}.panel,.day-tile{border:1px solid CanvasText}.cell.selected{outline:2px solid Highlight}.check[aria-pressed=true]{outline:2px solid Highlight}}
+.source-day{margin-top:15px;font-size:12px}
+.source-day summary{cursor:pointer;color:var(--fg-soft)}
+.source-day pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.6;background:var(--hairline);padding:12px;border-radius:12px}
+#source-archives .text-button{margin-right:8px}
+.discovery-proof{margin-top:12px}
+.discovery-proof summary{font-size:11px;color:var(--fg-soft);cursor:pointer}
+.discovery-proof p{margin:8px 0 0}
+.friend-glint{display:inline-block;position:relative;width:40px;height:34px;vertical-align:middle;margin-right:10px;pointer-events:none}
+.friend-glint:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,var(--blue),transparent 70%);filter:blur(4px)}
+.day-tile.recorded:after{content:"";position:absolute;top:4px;right:5px;width:4px;height:4px;border-radius:50%;background:var(--fg);box-shadow:0 0 7px var(--emerald);opacity:var(--progress,0)}
+.game-marker{position:absolute;bottom:1px;left:5px;font-size:9px}
+/* The living atmosphere: the entire canvas is the Glint. Every layer below
+   reads the same independent inputs (direction/rhythm hue, mood hue, energy,
+   local time of day, water/caffeine, puzzle completion) that used to be
+   crammed into one small corner object. See ATMOSPHERE.md for the mapping. */
+.atmosphere__glow{filter:saturate(var(--art-sat,.9)) brightness(calc(var(--day-light,1) * var(--luminosity,1)));transition:filter 3s ease,opacity 3s ease;opacity:calc(var(--glow-opacity,.55) * var(--luminosity,1))}
+.atmosphere:before,.atmosphere:after{content:"";position:absolute;inset:0;pointer-events:none}
+.atmosphere:before{background:radial-gradient(ellipse at 70% 12%,#f3c88b,transparent 60%);opacity:calc(var(--warmth,.2) * .32);transition:opacity 4s ease}
+.atmosphere:after{background:radial-gradient(ellipse at 22% 70%,#6679a9,transparent 66%);opacity:calc(var(--depth,.2) * .3);transition:opacity 4s ease}
+.atmosphere__glow:before{content:"";position:absolute;inset:5%;border-radius:45%;background:radial-gradient(ellipse at 62% 34%,#fff,transparent 53%);opacity:var(--water,0);transition:opacity 1.2s ease}
+.atmosphere__glow:after{content:"";position:absolute;inset:8%;background:repeating-linear-gradient(117deg,transparent 0 48px,#ffffff70 49px,transparent 52px 84px);mask-image:radial-gradient(ellipse,#000,transparent 65%);opacity:var(--caffeine,0);transition:opacity 1.2s ease}
+/* Horizon: a quiet warm-to-cool band tracking local time of day, the one
+   layer that changes continuously through the day rather than on an event. */
+.atmosphere__horizon{position:absolute;inset:0;background:
+    linear-gradient(170deg,color-mix(in srgb,#f7c982 calc(var(--warmth,.2) * 85%),transparent) 0%,transparent 48%),
+    linear-gradient(0deg,color-mix(in srgb,#5f7aa6 calc(var(--depth,.2) * 80%),transparent) 0%,transparent 54%);
+  mix-blend-mode:multiply;opacity:.55;transition:background 4s ease}
+:root[data-theme=dark] .atmosphere__horizon{mix-blend-mode:soft-light;opacity:.85}
+/* Generative wallpaper: a deterministic, seeded composition of soft
+   overlapping organic forms (see core.js composition()) in the spirit of an
+   abstract iPhone-generation wallpaper — translucent surfaces, layered
+   color and optical depth, rather than a flat gradient with faint patches.
+   Each <i.art-blob> is one form, positioned/sized/rotated by its own
+   custom properties, computed per calendar day so it's reconstructible
+   from stored data alone. */
+.art-layer{position:absolute;inset:0;overflow:hidden;mix-blend-mode:normal}
+.art-blob{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);
+  transform:translate(-50%,-50%) rotate(var(--rot));border-radius:38% 62% 61% 39%/42% 38% 62% 58%;
+  background:radial-gradient(ellipse at 38% 32%,var(--hue),transparent 72%);
+  filter:blur(calc(14px + var(--softness,1.8) * 6px)) saturate(var(--art-sat,.9)) brightness(calc(var(--day-light,1) * var(--luminosity,1)));
+  opacity:calc(.5 * var(--luminosity,1));mix-blend-mode:soft-light;transition:filter 3s ease,opacity 3s ease}
+.art-blob:nth-child(odd){mix-blend-mode:multiply}
+:root[data-theme=dark] .art-blob{mix-blend-mode:screen}
+:root[data-theme=dark] .art-blob:nth-child(odd){mix-blend-mode:lighten}
+/* Ribbons: one persistent curved streak per completed intention, up to five —
+   the artistic response to accomplishment, bounded and never a score. */
+.art-ribbon{position:absolute;left:var(--x);top:var(--y);width:var(--len);height:14%;
+  transform:translate(-50%,-50%) rotate(var(--rot));border-radius:999px;
+  background:linear-gradient(90deg,transparent,var(--hue) 35%,var(--hue) 65%,transparent);
+  filter:blur(7px) saturate(1.2) brightness(calc(var(--day-light,1) * var(--luminosity,1)));
+  opacity:.6;mix-blend-mode:soft-light;animation:glint-ribbon-in 900ms ease-out backwards}
+:root[data-theme=dark] .art-ribbon{mix-blend-mode:screen;opacity:.42}
+@keyframes glint-ribbon-in{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--rot)) scale(.7)}100%{opacity:.6;transform:translate(-50%,-50%) rotate(var(--rot)) scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ .atmosphere__glow.animate ~ .art-layer .art-blob{animation:glint-drift var(--drift,40s) ease-in-out infinite alternate}
+ .atmosphere__glow.animate ~ .art-layer .art-blob:nth-child(2n){animation-direction:alternate-reverse}
+ @keyframes glint-drift{from{transform:translate(-50%,-50%) rotate(var(--rot)) scale(1)}to{transform:translate(calc(-50% + 3%),calc(-50% - 2%)) rotate(calc(var(--rot) + 6deg)) scale(1.06)}}
+}
+@media(prefers-reduced-motion:reduce){.art-blob,.art-ribbon,.atmosphere__glow{transition:none!important;animation:none!important}}
+.other-games h2{font-family:var(--font-ui);font-size:13px;margin:0 0 8px}
+.external-game{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:12px;overflow-wrap:anywhere}
+.external-game+.external-game{border-top:1px solid var(--hairline)}
+@media(max-width:350px){.keypad{gap:5px}}
+
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:30px 0}.demo-challenge{padding:24px 0;border-top:1px solid var(--line)}.demo-challenge fieldset{display:grid;gap:15px}.demo-challenge label{display:block;font-size:12px}.demo-challenge input:not([type=checkbox]),.demo-challenge select{display:block;width:100%;max-width:100%;padding:10px;margin:6px 0;background:var(--surface);border:1px solid var(--line);border-radius:6px}.demo-challenge ul{font-size:13px}@media(max-width:560px){.columns{grid-template-columns:1fr}}</style><body><div id="app" class="shell"><header class="topbar"><span class="brand"><span>glint</span></span><span class="small muted">ISOLATED LOCAL DEMO</span></header><main><section class="intro"><p class="eyebrow">SCENARIO G · FICTIONAL PEOPLE</p><h1>A little presence.</h1><p class="muted">An in-memory demonstration. No accounts, server, messages or uploads. Refresh to reset.</p></section><div class="button-row"><button class="button primary" id="run">Connect Amina & Sam</button><button class="button" id="share" disabled>Share “Studying”</button><button class="button" id="age" disabled>View five hours later</button><button class="button" id="revoke" disabled>Revoke sharing</button><button class="button" id="block" disabled>Block connection</button></div><div class="columns"><section class="panel"><h2><span class="friend-glint" aria-hidden="true"></span>Amina</h2><div id="amina"></div></section><section class="panel"><h2>Sam’s view</h2><div id="sam"></div></section></div><p id="demo-status" role="status" class="muted"></p><p class="small muted">Circle membership permits seeing member names. It does not grant access to a person’s status. Only an accepted friendship grants access to explicitly shared fields in this design. Invitations are one-use and expire; codes here are demonstration data.</p><section class="demo-challenge panel"><h2>A circle challenge</h2><p class="small muted">Recreation only, entered by hand. No external game account or integration. Results are shared with participating members of the Study group.</p>
+<fieldset id="challenge-form" disabled>
+<label>Challenge name<input id="challenge-name" value="Word puzzle" maxlength="60"></label>
+<label>Result type<select id="challenge-type"><option value="attempts">Attempts (count)</option><option value="score">Score (points)</option><option value="time">Time (seconds)</option><option value="completion">Completion only</option></select></label>
+<label>Preference<select id="challenge-better"><option value="lower">Lower first</option><option value="higher">Higher first</option><option value="none">No ranking</option></select></label>
+<div class="button-row"><button id="create-challenge" class="button">Sam creates challenge</button><button id="join-challenge" class="button" disabled>Amina joins</button></div>
+<label>Amina’s result<input id="challenge-value" type="number" min="0" max="1000000000" value="3"></label>
+<label><input type="checkbox" id="challenge-done" checked> Completed</label>
+<div class="button-row"><button id="report-challenge" class="button" disabled>Save result</button><button id="withdraw-challenge" class="button" disabled>Withdraw & remove results</button></div>
+</fieldset><p id="challenge-status" role="status" class="small muted"></p><ul id="challenge-results"></ul></section></main><footer>Encourage friends over life. Compete over puzzles.</footer></div><script>(function(root,factory){
+  const api=factory();
+  if(typeof module==='object')module.exports=api;
+  else root.GlintV1=api;
+}
+)(typeof globalThis!=='undefined'?globalThis:this,()=>{
+  'use strict';
+  const VERSION=1;
+  const dayKey=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+
+  1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  const puzzleKey=(d=new Date())=>d.toISOString().slice(0,10);
+  const dateIndex=k=>Math.floor(Date.parse(k+
+  'T00:00:00Z')/86400000);
+  function rng(seed){
+    let s=seed>>>0;
+    return()=>{
+      s+=0x6D2B79F5;
+      let t=s;
+      t=Math.imul(t^t>>>15,t|1);
+      t^=t+
+      Math.imul(t^t>>>7,t|61);
+      return((t^t>>>14)>>>0)/4294967296;
+    }
+    ;
+  }
+  function shuffle(a,r){
+    a=[...a];
+    for(let i=a.length-1;
+    i>0;
+    i--){
+      let j=Math.floor(r()*(i+
+      1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+  function candidates(b,i){
+    const row=i>>2,col=i%4;
+    return [1,2,3,4].filter(n=>!b.some((v,j)=>v===n&&((j>>2)===row||j%4===col||Math.floor((j>>2)/2)===Math.floor(row/2)&&Math.floor(j%4/2)===Math.floor(col/2))));
+  }
+  function validComplete(b){
+    return Array.isArray(b)&&b.length===16&&b.every(n=>Number.isInteger(n)&&n>=1&&n<=4)&&b.every((v,i)=>{
+      let a=b.slice();
+      a[i]=0;
+      return candidates(a,i).includes(v);
+    }
+    );
+  }
+  function solutions(board,limit=2){
+    let count=0,first=null;
+    function solve(b){
+      if(count>=limit)return;
+      let idx=-1,opts=null;
+      for(let i=0;
+      i<16;
+      i++)if(!b[i]){
+        const c=candidates(b,i);
+        if(!c.length)return;
+        if(!opts||c.length<opts.length){
+          idx=i;
+          opts=c;
+        }
+      }
+      if(idx===-1){
+        if(!validComplete(b))return;
+        count++;
+        first=first||b.slice();
+        return;
+      }
+      for(const n of opts){
+        b[idx]=n;
+        solve(b);
+        b[idx]=0;
+      }
+    }
+    solve(board.slice());
+    return {
+      count,first
+    }
+    ;
+  }
+  function puzzle(key){
+    const r=rng(dateIndex(key)^0x474C494E),digits=shuffle([1,2,3,4],r),bands=shuffle([0,1],r),stacks=shuffle([0,1],r);
+    const rows=bands.flatMap(b=>shuffle([b*2,b*2+
+    1],r)),cols=stacks.flatMap(b=>shuffle([b*2,b*2+
+    1],r));
+    const solution=rows.flatMap(y=>cols.map(x=>digits[(y*2+
+    Math.floor(y/2)+
+    x)%4]));
+    const givens=solution.slice();
+    for(const i of shuffle([...Array(16).keys()],r)){
+      let v=givens[i];
+      givens[i]=0;
+      if(solutions(givens).count!==1)givens[i]=v;
+      if(givens.filter(Boolean).length<=7)break;
+    }
+    return {
+      key,givens,solution
+    }
+    ;
+  }
+  function blankDay(){
+    return {
+      intentions:[],metrics:{
+      }
+      ,state:'',note:'',sessions:[]
+    }
+    ;
+  }
+  function empty(){
+    return {
+      version:VERSION,days:{
+      }
+      ,puzzles:{
+      }
+      ,active:null,settings:{
+        theme:'auto',retention:0,trackers:['energy','sleep','water','caffeine']
+      }
+    }
+    ;
+  }
+  function elapsed(a,now=Date.now()){
+    return Math.max(0,a.accumulated+
+    (a.started===null?0:Math.max(0,now-a.started)));
+  }
+  function atmosphere(d){
+    const m=d.metrics||{
+    }
+    ,s=d.state||'';
+    let primary='neutral',secondary='neutral',words=[];
+    if(s==='resting'){
+      primary='blue';
+      words.push('Space for rest');
+    }
+    else if(s==='winding'){
+      primary='lavender';
+      words.push('Winding down');
+    }
+    else if(s==='busy'){
+      primary='amber';
+      words.push('A demanding rhythm');
+    }
+    else if(s==='settled'){
+      primary='sage';
+      words.push('Feeling settled');
+    }
+    else if(m.energy==='low'){
+      primary='amber';
+      words.push('Low energy, as you reported');
+    }
+    else if(m.energy==='steady'){
+      primary='sage';
+      words.push('Steady energy');
+    }
+    else if(m.energy==='bright'){
+      primary='peach';
+      words.push('Bright energy');
+    }
+    const done=(d.intentions||[]).filter(i=>i.done).length;
+    if(done){
+      secondary='emerald';
+      words.push(done+
+      ' meaningful '+
+      (done===1?'intention':'intentions')+
+      ' completed');
+    }
+    if(!words.length)words.push('An open day. Nothing to measure.');
+    return {
+      primary,secondary,words:words.join(' · ')
+    }
+    ;
+  }
+  function assert(ok,msg){
+    if(!ok)throw Error(msg);
+  }
+  const text=(v,max)=>typeof v==='string'&&v.length<=max;
+  const validDate=k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&Number.isFinite(dateIndex(k))&&new Date(k+
+  'T00:00:00Z').toISOString().slice(0,10)===k;
+  function validate(raw){
+    assert(raw&&typeof raw==='object'&&!Array.isArray(raw),'Expected a Glint backup object.');
+    assert(raw.version===1,'Unsupported backup version. Your existing data has not changed.');
+    const out=empty();
+    assert(raw.days&&typeof raw.days==='object'&&!Array.isArray(raw.days),'Missing days.');
+    assert(Object.keys(raw.days).length<=20000,'Too many days.');
+    for(const [key,d]of Object.entries(raw.days)){
+      assert(validDate(key),'Invalid day date.');
+      assert(d&&Array.isArray(d.intentions)&&d.intentions.length<=100,'Invalid intentions.');
+      const clean=blankDay();
+      let ids=new Set();
+      for(const i of d.intentions){
+        assert(i&&text(i.id,100)&&!ids.has(i.id)&&text(i.text,240)&&typeof i.done==='boolean','Invalid intention.');
+        ids.add(i.id);
+        clean.intentions.push({
+          id:i.id,text:i.text,done:i.done
+        }
+        );
+      }
+      assert(['','resting','winding','busy','settled'].includes(d.state||''),'Invalid rhythm.');
+      clean.state=d.state||'';
+      assert(text(d.note||'',4000),'Note is too long.');
+      clean.note=d.note||'';
+      const m=d.metrics||{
+      }
+      ;
+      for(const [k,v]of Object.entries(m)){
+        if(k==='energy'){
+          assert(['low','steady','bright'].includes(v),'Invalid energy.');
+          clean.metrics[k]=v;
+        }
+        else{
+          const bounds={
+            sleep:24,water:20000,caffeine:3000
+          }
+          ;
+          assert(k in bounds&&typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=bounds[k],'Invalid tracker value.');
+          clean.metrics[k]=v;
+        }
+      }
+      assert(Array.isArray(d.sessions||[])&&(d.sessions||[]).length<=1000,'Invalid sessions.');
+      for(const s of d.sessions||[]){
+        assert(s&&text(s.label,80)&&Number.isFinite(s.ms)&&s.ms>=0&&s.ms<=604800000,'Invalid focus session.');
+        clean.sessions.push({
+          label:s.label,ms:s.ms
+        }
+        );
+      }
+      out.days[key]=clean;
+    }
+    const p=raw.puzzles||{
+    }
+    ;
+    assert(typeof p==='object'&&!Array.isArray(p)&&Object.keys(p).length<=20000,'Invalid puzzles.');
+    for(const [key,v]of Object.entries(p)){
+      assert(validDate(key)&&v&&Array.isArray(v.board)&&v.board.length===16&&v.board.every(n=>Number.isInteger(n)&&n>=0&&n<=4),'Invalid puzzle board.');
+      const gen=puzzle(key);
+      assert(gen.givens.every((n,i)=>!n||v.board[i]===n),'Puzzle clues were altered.');
+      assert(Number.isFinite(v.ms)&&v.ms>=0&&v.ms<=31536000000&&typeof v.complete==='boolean','Invalid puzzle result.');
+      assert(!v.complete||validComplete(v.board),'Invalid puzzle completion.');
+      out.puzzles[key]={
+        board:v.board.slice(),ms:v.ms,complete:v.complete
+      }
+      ;
+    }
+    const s=raw.settings||{
+    }
+    ;
+    assert(['auto','light','dark'].includes(s.theme||'auto'),'Invalid theme.');
+    assert([0,7,30].includes(s.retention||0),'Invalid retention.');
+    assert(Array.isArray(s.trackers||[])&&(s.trackers||[]).every(k=>['energy','sleep','water','caffeine'].includes(k)),'Invalid visible trackers.');
+    out.settings={
+      theme:s.theme||'auto',retention:s.retention||0,trackers:[...new Set(s.trackers||[])]
+    }
+    ;
+    if(raw.active){
+      const a=raw.active;
+      assert(text(a.label,80)&&validDate(a.day)&&Number.isFinite(a.accumulated)&&a.accumulated>=0&&a.accumulated<=604800000&&(a.started===null||Number.isFinite(a.started)&&a.started>0),'Invalid active session.');
+      out.active={
+        label:a.label,day:a.day,accumulated:a.accumulated,started:a.started
+      }
+      ;
+    }
+    return out;
+  }
+  function migrate(raw){
+    if(raw.version===1)return validate(raw);
+    throw Error('This data version needs a compatible Glint. Nothing was overwritten.');
+  }
+  function expired(db,today){
+    if(!db.settings.retention)return[];
+    const cutoff=dateIndex(today)-db.settings.retention+
+    1;
+    return [...new Set([...Object.keys(db.days),...Object.keys(db.puzzles)])].filter(k=>dateIndex(k)<cutoff&&db.active?.day!==k).sort();
+  }
+  function discovery(key,entries){
+    return entries[((dateIndex(key)%entries.length)+
+    entries.length)%entries.length];
+  }
+  return {
+    VERSION,dayKey,puzzleKey,dateIndex,rng,puzzle,candidates,solutions,validComplete,blankDay,empty,elapsed,atmosphere,validate,migrate,expired,discovery
+  }
+  ;
+}
+);
+
+/* Glint: pure rules. The v1 puzzle algorithm remains frozen in legacy-v1.js. */
+(function (root, factory) {
+  const api = factory(typeof module === 'object' ? require('./legacy-v1.js') : root.GlintV1);
+  if (typeof module === 'object') module.exports = api;
+  else root.Glint = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (V1) {
+  'use strict';
+  const VERSION = 4;
+  const {dayKey, dateIndex, rng, puzzle, candidates, solutions, validComplete, elapsed} = V1;
+  const clamp01 = n => Math.max(0, Math.min(1, n));
+  const RESET = Object.freeze({zone: 'America/Chicago', hour: 3, minute: 30, policy: 'chicago-0330-v1'});
+  const chicago = new Intl.DateTimeFormat('en-US', {
+    timeZone: RESET.zone, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  });
+  function puzzleKey(date = new Date()) {
+    const parts = Object.fromEntries(chicago.formatToParts(date).filter(p => p.type !== 'literal').map(p => [p.type, p.value]));
+    const key = parts.year + '-' + parts.month + '-' + parts.day;
+    if (Number(parts.hour) * 60 + Number(parts.minute) >= 210) return key;
+    return new Date(Date.parse(key + 'T00:00:00Z') - 86400000).toISOString().slice(0, 10);
+  }
+  const DIRECTIONS = Object.freeze([
+    ['', 'An open day'], ['fresh', 'A fresh start'], ['ambitious', 'Ambitious'], ['curious', 'Curious']
+  ]);
+  const RHYTHMS = Object.freeze([
+    ['', 'Nothing in particular'], ['focused', 'Focused'], ['slow', 'Taking things slowly'],
+    ['moment', 'Taking a moment'], ['recovering', 'Recovering'], ['resting', 'Resting'],
+    ['winding', 'Winding down'], ['busy', 'Busy'], ['settled', 'Settled']
+  ]);
+  const MOODS = Object.freeze([
+    ['content', 'Content'], ['hopeful', 'Hopeful'], ['excited', 'Excited'], ['calm', 'Calm'], ['quiet', 'Quiet'], ['sad', 'Sad'], ['unsure', 'Unsure'], ['heavy', 'Heavy']
+  ]);
+  function blankDay() {
+    return {intentions: [], metrics: {}, state: '', direction: '', manualHue: '', note: '', sessions: [], hour: null};
+  }
+  function empty() {
+    return {
+      version: VERSION, contentPolicy: RESET.policy, days: {}, puzzles: {}, legacyPuzzles: {}, sourceArchives: [], gameResults: {},
+      active: null,
+      settings: {theme: 'auto', retention: 0, trackers: ['energy', 'mood', 'sleep', 'water', 'caffeine'], checkInOpen: false, games: [], titleName: true}
+    };
+  }
+  function atmosphere(day) {
+    const metrics = day.metrics || {};
+    const direction = day.direction || '';
+    const state = day.state || '';
+    const primary = day.manualHue || ({fresh: 'peach', ambitious: 'amber', curious: 'lavender'})[direction] ||
+      ({focused: 'blue', slow: 'sage', moment: 'neutral', recovering: 'blue', resting: 'blue',
+        winding: 'lavender', busy: 'amber', settled: 'sage'})[state] || 'neutral';
+    const secondary = ({content: 'sage', hopeful: 'peach', excited: 'amber', calm: 'blue', quiet: 'blue', sad: 'lavender', unsure: 'neutral', heavy: 'lavender'})[metrics.mood] || 'neutral';
+    const energy = ({low: 0.5, steady: 0.85, bright: 1.22})[metrics.energy] ?? 0.78;
+    const brightness = ({low: 0.92, steady: 1, bright: 1.1})[metrics.energy] ?? 1;
+    const completed = (day.intentions || []).filter(i => i.done).length;
+    // Absolute completions, never a ratio: adding unfinished work cannot dim this light.
+    const progress = completed ? Math.min(0.7, 0.56 + 0.14 * (1 - Math.exp(-(completed - 1) / 2))) : 0;
+    const descriptions = [];
+    if (day.manualHue) descriptions.push('Color: '+day.manualHue+', chosen by you');
+    if (direction) descriptions.push(DIRECTIONS.find(d => d[0] === direction)?.[1] || '');
+    if (state) descriptions.push(RHYTHMS.find(d => d[0] === state)?.[1] || '');
+    if (metrics.mood) descriptions.push('Mood: ' + MOODS.find(m => m[0] === metrics.mood)?.[1].toLowerCase());
+    if (metrics.energy) descriptions.push('Energy: ' + metrics.energy);
+    if (completed) descriptions.push(completed + (completed === 1 ? ' intention completed' : ' intentions completed'));
+    return {
+      primary, secondary, energy, brightness, completed, progress,
+      moving: ['focused', 'busy'].includes(state),
+      words: descriptions.length ? descriptions.join(' · ') : 'Nothing to enter. An open day.',
+      explanation: 'Direction colors the light; mood adds a second shade. Energy softens or brightens it. Completed intentions leave their own glimmer. Local time adds warmth and depth. Visible water and caffeine entries add fixed artistic textures, not health judgments; more does not mean better. A finished Glint puzzle adds a separate small sparkle.'
+    };
+  }
+  const VOICE = Object.freeze({
+    open: ['Hello, today.', 'What catches your interest today?', 'A little possibility in today.', 'Good to see you here.', 'A puzzle, a thought, a little Glint.', 'Something interesting might fit here.'],
+    progress: ['One intention, complete.', 'Nice—one thing finished.', 'One less thing on your mind.', 'You did the thing.', 'Something you meant to do, done.'],
+    ambitious: ['What shall we make happen?', 'Let’s make a start.', 'An idea with a little momentum.', 'Something worth getting into.'],
+    curious: ['What shall we find out?', 'Something worth looking at twice.', 'Follow a small question.', 'A good question is a fine beginning.'],
+    fresh: ['Hello, fresh page.', 'Begin wherever you like.', 'Ready for something new?'],
+    quiet: ['A moment for whatever you choose.', 'You’re welcome here.', 'No plans required.'],
+    winding: ['An evening moment.', 'A little Glint before you go.', 'Something small for the evening.']
+  });
+  function message(day, key) {
+    const a = atmosphere(day);
+    const context = a.completed ? 'progress' : day.state === 'winding' ? 'winding' :
+      (['heavy', 'quiet', 'sad'].includes(day.metrics?.mood) || ['resting', 'recovering', 'slow', 'moment'].includes(day.state)) ? 'quiet' :
+      ['fresh', 'ambitious', 'curious'].includes(day.direction) ? day.direction : 'open';
+    const options = VOICE[context];
+    return options[((dateIndex(key) % options.length) + options.length) % options.length];
+  }
+  function assert(ok, message) { if (!ok) throw Error(message); }
+  const validDate = k => /^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isFinite(dateIndex(k)) &&
+    new Date(k + 'T00:00:00Z').toISOString().slice(0, 10) === k;
+  const shortText = (value, max) => typeof value === 'string' && value.length <= max;
+  // Local-clock art, independent of the shared Chicago content window.
+  function daylightHour(hour) {
+    const anchors = [
+      [0,.66,.06,.66],[5,.70,.10,.60],[8,1.02,.40,.16],
+      [12,1.26,.10,.02],[16,1.12,.74,.12],[19,.90,.92,.36],
+      [22,.68,.16,.70],[24,.66,.06,.66]
+    ];
+    let i=0; while(i<anchors.length-2 && hour>=anchors[i+1][0])i++;
+    const a=anchors[i],b=anchors[i+1],t=(hour-a[0])/(b[0]-a[0]),blend=t*t*(3-2*t);
+    const mix=n=>a[n]+(b[n]-a[n])*blend;
+    return {light:mix(1),warmth:mix(2),depth:mix(3)};
+  }
+  function daylight(date = new Date()) {
+    return daylightHour(date.getHours() + date.getMinutes()/60 + date.getSeconds()/3600);
+  }
+  function lighting(day, date = new Date(), trackers = [], complete = false) {
+    const time=typeof date==='number'?daylightHour(date):daylight(date),m=day.metrics||{},level=m.energy;
+    return {...time,
+      luminosity:({low:.55,steady:1,bright:1.55})[level]||1,
+      saturation:({low:.5,steady:.95,bright:1.5})[level]||.9,
+      softness:({low:5,steady:1.8,bright:.5})[level]||1.8,
+      drift:({low:60,steady:36,bright:18})[level]||40,
+      water:trackers.includes('water') && m.water>0 ? .26 : 0,
+      caffeine:trackers.includes('caffeine') && m.caffeine>0 ? .18 : 0,
+      puzzle:complete ? .7 : 0
+    };
+  }
+  // The day as an evolving generative composition: a deterministic set of
+  // soft overlapping forms (seeded by the calendar date, so it reconstructs
+  // identically from stored data, never from an invented history) plus a
+  // bounded set of persistent "ribbons" for completed intentions. Energy,
+  // mood/direction hue and local time of day (an explicit hour, so a
+  // revisited History day keeps its own light rather than today's) all read
+  // the same independent inputs as atmosphere()/lighting(); nothing here is a
+  // score. A day with few or no intentions is just as valid a composition as
+  // a busy one — only the ribbon count differs, never the base beauty.
+  function composition(day, key, hour, trackers = [], complete = false) {
+    const a = atmosphere(day), light = lighting(day, typeof hour === 'number' ? hour : 13, trackers, complete);
+    const seed = (key ? dateIndex(key) : 0) >>> 0 || 1;
+    const r = rng(seed);
+    const blobs = Array.from({length: 5}, (_, i) => ({
+      x: +((r()*84+8).toFixed(1)), y: +((r()*84+8).toFixed(1)),
+      size: +((44+r()*46).toFixed(1)), rot: Math.round(r()*360),
+      hue: i % 2 ? 'secondary' : 'primary'
+    }));
+    const ribbonCount = Math.min(5, a.completed);
+    const ribbons = Array.from({length: ribbonCount}, (_, i) => {
+      const rr = rng(((seed + (i+1)*7919) >>> 0) || 1);
+      return {
+        x: +((rr()*62+19).toFixed(1)), y: +((rr()*62+19).toFixed(1)),
+        rot: Math.round(rr()*150-75), length: +((56+rr()*38).toFixed(1)),
+        hue: i % 2 ? 'primary' : 'secondary'
+      };
+    });
+    return {blobs, ribbons, light, primary: a.primary, secondary: a.secondary,
+      energy: a.energy, brightness: a.brightness, progress: a.progress,
+      completed: a.completed, moving: a.moving, words: a.words, explanation: a.explanation};
+  }
+  // Same complete/value/elapsedMs vocabulary as the recreational social mock.
+  function gameResult(game, raw) {
+    assert(['wordle','krillion'].includes(game),'Unknown game.');
+    assert(raw && raw.policy==='local-date-v1' && typeof raw.complete==='boolean','Invalid game record.');
+    const elapsedMs=raw.elapsedMs ?? null;
+    assert(elapsedMs===null || Number.isFinite(elapsedMs)&&elapsedMs>=0&&elapsedMs<=604800000,'Invalid completion time.');
+    let value=raw.value ?? null, text=raw.text || '';
+    if(game==='wordle'){
+      assert(raw.complete ? Number.isInteger(value)&&value>=1&&value<=6 : value===null,'Wordle attempts must be 1–6, or unsuccessful.');
+      assert(text==='','Unexpected Wordle text.');
+    }else{
+      assert(value===null,'Use the manual Krillion result field.');
+      assert(shortText(text,160)&&text.trim().length>0,'Enter a result (up to 160 characters).');
+    }
+    return {policy:'local-date-v1',complete:raw.complete,value,elapsedMs,text};
+  }
+  function validatedPuzzles(records) {
+    return V1.validate({...V1.empty(), puzzles: records || {}}).puzzles;
+  }
+  function validate(raw) {
+    assert(raw && typeof raw === 'object' && !Array.isArray(raw), 'Expected a Glint backup object.');
+    assert(raw.version === VERSION, 'Unsupported backup version. Your existing data has not changed.');
+    assert(raw.contentPolicy === RESET.policy, 'Unknown shared-content policy. Nothing was overwritten.');
+    const out = empty();
+    assert(raw.days && typeof raw.days === 'object' && !Array.isArray(raw.days), 'Missing days.');
+    assert(Object.keys(raw.days).length <= 20000, 'Too many days.');
+    for (const [key, day] of Object.entries(raw.days)) {
+      assert(validDate(key), 'Invalid personal date.');
+      assert(day && Array.isArray(day.intentions) && day.intentions.length <= 100, 'Invalid intentions.');
+      const clean = blankDay(), ids = new Set();
+      for (const i of day.intentions) {
+        assert(i && shortText(i.id, 100) && !ids.has(i.id) && shortText(i.text, 240) && typeof i.done === 'boolean', 'Invalid intention.');
+        ids.add(i.id);
+        clean.intentions.push({id: i.id, text: i.text, done: i.done});
+      }
+      assert(RHYTHMS.some(s => s[0] === (day.state || '')), 'Invalid rhythm.');
+      assert(DIRECTIONS.some(s => s[0] === (day.direction || '')), 'Invalid direction.');
+      assert(['','neutral','sage','amber','blue','lavender','peach','emerald'].includes(day.manualHue || ''),'Invalid chosen color.');
+      clean.manualHue = day.manualHue || '';
+      clean.state = day.state || '';
+      clean.direction = day.direction || '';
+      assert(shortText(day.note || '', 4000), 'Note is too long.');
+      clean.note = day.note || '';
+      assert(day.hour === null || day.hour === undefined || (Number.isInteger(day.hour) && day.hour >= 0 && day.hour <= 23), 'Invalid stored hour.');
+      clean.hour = (day.hour === undefined ? null : day.hour);
+      const metrics = day.metrics || {};
+      assert(metrics && typeof metrics === 'object' && !Array.isArray(metrics), 'Invalid metrics.');
+      for (const [name, value] of Object.entries(metrics)) {
+        if (name === 'energy') assert(['low', 'steady', 'bright'].includes(value), 'Invalid energy.');
+        else if (name === 'mood') assert(MOODS.some(m => m[0] === value), 'Invalid mood.');
+        else {
+          const bounds = {sleep: 24, water: 20000, caffeine: 3000};
+          assert(name in bounds && Number.isFinite(value) && value >= 0 && value <= bounds[name], 'Invalid tracker value.');
+        }
+        clean.metrics[name] = value;
+      }
+      assert(Array.isArray(day.sessions || []) && (day.sessions || []).length <= 1000, 'Invalid sessions.');
+      for (const s of day.sessions || []) {
+        assert(s && shortText(s.label, 80) && Number.isFinite(s.ms) && s.ms >= 0 && s.ms <= 604800000, 'Invalid focus session.');
+        assert(s.intentionId === undefined || s.intentionId === null || shortText(s.intentionId, 100), 'Invalid session subject.');
+        clean.sessions.push({label: s.label, ms: s.ms, intentionId: s.intentionId ?? null});
+      }
+      out.days[key] = clean;
+    }
+    assert(Array.isArray(raw.sourceArchives || []) && (raw.sourceArchives || []).length <= 10,'Invalid original imports.');
+    let archiveBytes = 0;
+    for(const archive of raw.sourceArchives || []){
+      assert(archive && shortText(archive.id,100) && shortText(archive.label,100) &&
+        ['claude-v1','claude-v2'].includes(archive.format) && shortText(archive.raw,5*1024*1024),'Invalid import archive.');
+      archiveBytes += archive.raw.length;
+      assert(archiveBytes <= 5*1024*1024,'Original imports exceed the storage limit.');
+      out.sourceArchives.push({id:archive.id,label:archive.label,format:archive.format,raw:archive.raw});
+    }
+    const games=raw.gameResults || {};
+    assert(games && typeof games==='object' && !Array.isArray(games) && Object.keys(games).length<=20000,'Invalid game dates.');
+    for(const [key,records] of Object.entries(games)){
+      assert(validDate(key) && records && typeof records==='object'&&!Array.isArray(records),'Invalid game date.');
+      out.gameResults[key]={};
+      for(const [game,result] of Object.entries(records))out.gameResults[key][game]=gameResult(game,result);
+    }
+    out.puzzles = validatedPuzzles(raw.puzzles);
+    out.legacyPuzzles = validatedPuzzles(raw.legacyPuzzles);
+    const s = raw.settings || {};
+    assert(['auto', 'light', 'dark'].includes(s.theme || 'auto'), 'Invalid theme.');
+    assert([0, 7, 30].includes(s.retention || 0), 'Invalid retention.');
+    assert(Array.isArray(s.trackers) && s.trackers.every(t => ['energy', 'mood', 'sleep', 'water', 'caffeine'].includes(t)), 'Invalid visible trackers.');
+    assert(typeof s.checkInOpen === 'boolean', 'Invalid check-in preference.');
+    assert(Array.isArray(s.games || []) && (s.games || []).every(g=>['wordle','krillion'].includes(g)),'Invalid games.');
+    assert(s.titleName === undefined || typeof s.titleName === 'boolean', 'Invalid title preference.');
+    out.settings = {games:[...new Set(s.games || [])],theme: s.theme || 'auto', retention: s.retention || 0, trackers: [...new Set(s.trackers)], checkInOpen: s.checkInOpen, titleName: s.titleName === undefined ? true : s.titleName};
+    if (raw.active) {
+      const a = raw.active;
+      assert(shortText(a.label, 80) && validDate(a.day) && Number.isFinite(a.accumulated) && a.accumulated >= 0 &&
+        a.accumulated <= 604800000 && (a.started === null || Number.isFinite(a.started) && a.started > 0), 'Invalid active session.');
+      assert(a.intentionId === undefined || a.intentionId === null || shortText(a.intentionId, 100), 'Invalid session subject.');
+      out.active = {label: a.label, day: a.day, accumulated: a.accumulated, started: a.started, intentionId: a.intentionId ?? null};
+    }
+    return out;
+  }
+  function migrate(raw) {
+    assert(raw && typeof raw === 'object', 'Unreadable backup. Nothing was overwritten.');
+    if (raw.version === VERSION) return validate(raw);
+    if (raw.version === 3) return validate({...raw,version:VERSION});
+    if (raw.version === 2) {
+      if(raw.settings?.hiddenTrackers || Object.values(raw.days || {}).some(d=>d?.trackers || d?.focus))
+        throw Error('This is a Claude export. Use the reviewed import path.');
+      return validate({...raw,version:VERSION,sourceArchives:[]});
+    }
+    if (raw.version === 1) {
+      if(raw.settings?.hiddenTrackers || Object.values(raw.days || {}).some(d=>d?.trackers || d?.focus))
+        throw Error('This is a Claude export. Use the reviewed import path.');
+      const legacy = V1.validate(raw), next = empty();
+      for (const [key, value] of Object.entries(legacy.days)) next.days[key] = {...value, direction: '', manualHue: ''};
+      next.legacyPuzzles = legacy.puzzles;
+      next.active = legacy.active;
+      next.settings = {...legacy.settings, checkInOpen: false, games: []};
+      return validate(next);
+    }
+    throw Error('This data version needs a compatible Glint. Nothing was overwritten.');
+  }
+  function expired(db, today) {
+    if (!db.settings.retention) return [];
+    const cutoff = dateIndex(today) - db.settings.retention + 1;
+    return [...new Set([...Object.keys(db.days), ...Object.keys(db.puzzles), ...Object.keys(db.legacyPuzzles || {}), ...Object.keys(db.gameResults || {})])]
+      .filter(key => dateIndex(key) < cutoff && db.active?.day !== key).sort();
+  }
+  function discovery(key, entries) {
+    // Freeze the old slot schedule; extend only at an explicit future shared date.
+    if(key<'2027-01-01')return V1.discovery(key,entries.slice(0,68));
+    const index=dateIndex(key)-dateIndex('2027-01-01');
+    return entries[((index%entries.length)+entries.length)%entries.length];
+  }
+  return {
+    VERSION, RESET, DIRECTIONS, RHYTHMS, MOODS, VOICE, dayKey, puzzleKey, dateIndex, rng, puzzle, candidates,
+    solutions, validComplete, blankDay, empty, elapsed, atmosphere, daylight, daylightHour, lighting, composition,
+    gameResult, message, validate, migrate, expired, discovery
+  };
+});
+
+/* Isolated, in-memory specification model. Never loaded by the personal app. */
+(function(root,factory){
+  const api=factory(typeof module==='object'?require('./core.js'):root.Glint);
+  if(typeof module==='object')module.exports=api;
+  else root.GlintSocialMock=api;
+}
+)(typeof globalThis!=='undefined'?globalThis:this,(Core)=>{
+  const id=()=>crypto.randomUUID();
+  function assert(value,message){
+    if(!value)throw Error(message);
+  }
+  class MockNetwork{
+    constructor(){
+      this.users=new Map();
+      this.requests=new Map();
+      this.friends=new Set();
+      this.blocks=new Set();
+      this.circles=new Map();
+      this.invites=new Map();
+      this.snapshots=new Map();
+      this.challenges=new Map();
+      this.challengeResults=new Map();
+    }
+    pair(a,b){
+      return[a,b].sort().join(':');
+    }
+    user(name){
+      assert(typeof name==='string'&&name.trim().length>0&&name.length<=40,'Display name must be 1–40 characters.');
+      const u={
+        id:id(),name:name.trim(),code:id()
+      }
+      ;
+      this.users.set(u.id,u);
+      return {
+        ...u
+      }
+      ;
+    }
+    valid(a,b){
+      assert(this.users.has(a)&&this.users.has(b),'Unknown identity.');
+      assert(a!==b,'Choose another person.');
+      assert(!this.blocks.has(a+
+      ':'+
+      b)&&!this.blocks.has(b+
+      ':'+
+      a),'This connection is unavailable.');
+    }
+    request(a,code){
+      const b=[...this.users.values()].find(u=>u.code===code)?.id;
+      this.valid(a,b);
+      assert(!this.friends.has(this.pair(a,b)),'Already friends.');
+      const key=this.pair(a,b);
+      assert(![...this.requests.values()].some(r=>this.pair(r.from,r.to)===key),'A request already exists.');
+      const r={
+        id:id(),from:a,to:b
+      }
+      ;
+      this.requests.set(r.id,r);
+      return r.id;
+    }
+    accept(actor,request){
+      const r=this.requests.get(request);
+      assert(r&&r.to===actor,'Only the recipient may accept.');
+      this.valid(r.from,r.to);
+      this.friends.add(this.pair(r.from,r.to));
+      this.requests.delete(request);
+    }
+    decline(actor,request){
+      const r=this.requests.get(request);
+      assert(r&&r.to===actor,'Only the recipient may decline.');
+      this.requests.delete(request);
+    }
+    remove(a,b){
+      this.valid(a,b);
+      this.friends.delete(this.pair(a,b));
+    }
+    block(a,b){
+      assert(this.users.has(a)&&this.users.has(b)&&a!==b,'Unknown identity.');
+      this.blocks.add(a+
+      ':'+
+      b);
+      this.friends.delete(this.pair(a,b));
+      for(const [k,r]of this.requests)if(this.pair(r.from,r.to)===this.pair(a,b))this.requests.delete(k);
+    }
+    circle(owner,name){
+      assert(this.users.has(owner)&&typeof name==='string'&&name.length>0&&name.length<=60,'Invalid circle.');
+      const c={
+        id:id(),owner,name,members:new Set([owner])
+      }
+      ;
+      this.circles.set(c.id,c);
+      return c.id;
+    }
+    invite(actor,circle){
+      const c=this.circles.get(circle);
+      assert(c?.owner===actor,'Only the owner may invite.');
+      const code=id();
+      this.invites.set(code,{
+        circle,expires:Date.now()+
+        86400000
+      }
+      );
+      return code;
+    }
+    revoke(actor,code){
+      const i=this.invites.get(code);
+      assert(i&&this.circles.get(i.circle)?.owner===actor,'Only the owner may revoke.');
+      this.invites.delete(code);
+    }
+    join(actor,code){
+      assert(this.users.has(actor),'Unknown identity.');
+      const i=this.invites.get(code);
+      assert(i&&i.expires>Date.now(),'Invitation unavailable.');
+      const c=this.circles.get(i.circle);
+      assert(c,'Circle unavailable.');
+      for(const member of c.members)if(member!==actor)this.valid(member,actor);
+      c.members.add(actor);
+      this.invites.delete(code);
+    }
+    leave(actor,circle){
+      const c=this.circles.get(circle);
+      assert(c?.members.has(actor),'Not a member.');
+      this.clearCircleChallenges(actor,circle,c.owner===actor);
+      if(c.owner===actor){
+        this.circles.delete(circle);
+        for(const[k,v]of this.invites)if(v.circle===circle)this.invites.delete(k);
+      }
+      else c.members.delete(actor);
+    }
+    challenge(actor, circle, name, resultType, better) {
+      const c = this.circles.get(circle);
+      assert(c?.owner === actor, 'Only the circle owner may create a challenge.');
+      assert(typeof name === 'string' && name.trim().length > 0 && name.length <= 60, 'Invalid challenge name.');
+      assert(['attempts','score','time','completion'].includes(resultType), 'Invalid recreational result type.');
+      assert(['lower','higher','none'].includes(better), 'Invalid result ordering.');
+      assert(resultType !== 'completion' || better === 'none', 'Completion challenges are not ranked.');
+      const challenge = {id:id(), owner:actor, circle, name:name.trim(), resultType, better, participants:new Set([actor])};
+      this.challenges.set(challenge.id, challenge);
+      return challenge.id;
+    }
+    challengeAccess(actor, challengeId, requireParticipation = true) {
+      const challenge = this.challenges.get(challengeId);
+      assert(challenge && this.circles.get(challenge.circle)?.members.has(actor), 'Private circle challenge.');
+      if (actor !== challenge.owner) this.valid(actor, challenge.owner);
+      assert(!requireParticipation || challenge.participants.has(actor), 'Join this challenge before viewing or reporting results.');
+      return challenge;
+    }
+    participate(actor, challengeId) {
+      this.challengeAccess(actor, challengeId, false).participants.add(actor);
+    }
+    report(actor, challengeId, result, sharedDate = Core.puzzleKey()) {
+      const challenge = this.challengeAccess(actor, challengeId);
+      assert(/^\d{4}-\d{2}-\d{2}$/.test(sharedDate) &&
+        new Date(sharedDate+'T00:00:00Z').toISOString().slice(0,10) === sharedDate, 'Invalid shared day.');
+      assert(result && Object.keys(result).every(k=>['value','complete','elapsedMs'].includes(k)), 'Only recreational result fields are allowed.');
+      assert(typeof result.complete === 'boolean', 'Choose a completion state.');
+      const value = result.value ?? null;
+      if (challenge.resultType === 'completion') assert(value === null, 'No score for completion-only challenges.');
+      else {
+        assert(Number.isFinite(value) && value >= 0 && value <= 1e9, 'Invalid result value.');
+        if (challenge.resultType === 'attempts') assert(Number.isInteger(value) && value >= 1 && value <= 999, 'Attempts must be a positive count.');
+      }
+      const elapsedMs = result.elapsedMs ?? null;
+      assert(elapsedMs === null || Number.isFinite(elapsedMs) && elapsedMs >= 0 && elapsedMs <= 31536000000, 'Invalid elapsed time.');
+      const record = {actor, challenge:challengeId, date:sharedDate, policy:Core.RESET.policy, value, complete:result.complete, elapsedMs};
+      this.challengeResults.set(challengeId+':'+sharedDate+':'+actor, record);
+      return structuredClone(record);
+    }
+    results(actor, challengeId, sharedDate = Core.puzzleKey()) {
+      const challenge = this.challengeAccess(actor, challengeId);
+      const rows = [...this.challengeResults.values()].filter(r =>
+        r.challenge === challengeId && r.date === sharedDate && challenge.participants.has(r.actor) &&
+        this.circles.get(challenge.circle)?.members.has(r.actor) &&
+        !this.blocks.has(actor+':'+r.actor) && !this.blocks.has(r.actor+':'+actor)
+      ).map(r=>({...structuredClone(r), name:this.users.get(r.actor)?.name}));
+      if (challenge.better !== 'none') rows.sort((a,b) =>
+        Number(b.complete)-Number(a.complete) || (challenge.better==='lower'?a.value-b.value:b.value-a.value));
+      return rows;
+    }
+    withdrawChallenge(actor, challengeId) {
+      const challenge = this.challengeAccess(actor, challengeId, false);
+      challenge.participants.delete(actor);
+      for (const [key,row] of this.challengeResults) if (row.challenge===challengeId && row.actor===actor) this.challengeResults.delete(key);
+    }
+    clearCircleChallenges(actor, circle, dissolve = false) {
+      for (const [key,challenge] of this.challenges) if (challenge.circle === circle) {
+        challenge.participants.delete(actor);
+        for (const [resultId,row] of this.challengeResults)
+          if (row.challenge === key && (dissolve || row.actor===actor)) this.challengeResults.delete(resultId);
+        if (dissolve) this.challenges.delete(key);
+      }
+    }
+    members(actor,circle){
+      const c=this.circles.get(circle);
+      assert(c?.members.has(actor),'Private circle.');
+      return[...c.members].filter(u=>!this.blocks.has(actor+
+      ':'+
+      u)&&!this.blocks.has(u+
+      ':'+
+      actor)).map(u=>({
+        id:u,name:this.users.get(u).name
+      }
+      ));
+    }
+    share(actor,fields,now=Date.now()){
+      assert(this.users.has(actor),'Unknown identity.');
+      const allowed=['status','atmosphere','intention','puzzle'];
+      assert(Object.keys(fields).every(k=>allowed.includes(k)),'Private fields may not be uploaded.');
+      const snapshot={
+        at:now
+      }
+      ;
+      if(fields.status!==undefined){
+        assert(['Studying','Working','Reading','Focusing','Resting','Winding down','Finished for today'].includes(fields.status),'Invalid status.');
+        snapshot.status=fields.status;
+      }
+      if(fields.atmosphere!==undefined){
+        assert(['neutral','sage','amber','blue','lavender','peach'].includes(fields.atmosphere),'Invalid atmosphere.');
+        snapshot.atmosphere=fields.atmosphere;
+      }
+      if(fields.intention!==undefined){
+        assert(typeof fields.intention==='string'&&fields.intention.length<=240,'Invalid shared intention.');
+        snapshot.intention=fields.intention;
+      }
+      if(fields.puzzle!==undefined){
+        const p=fields.puzzle;
+        assert(p&&/^\d{4}-\d{2}-\d{2}$/.test(p.date)&&typeof p.complete==='boolean'&&Number.isFinite(p.ms)&&p.ms>=0,'Invalid puzzle result.');
+        snapshot.puzzle={
+          date:p.date,complete:p.complete,ms:p.ms
+        }
+        ;
+      }
+      this.snapshots.set(actor,snapshot);
+      return {
+        ...snapshot
+      }
+      ;
+    }
+    view(actor,subject,now=Date.now()){
+      this.valid(actor,subject);
+      assert(this.friends.has(this.pair(actor,subject)),'An accepted friendship is required.');
+      const s=this.snapshots.get(subject);
+      if(!s)return null;
+      const age=Math.max(0,now-s.at);
+      if(age>=86400000)return null;
+      return {
+        ...structuredClone(s),ageMs:age,stale:age>=4*3600000,live:false
+      }
+      ;
+    }
+    unshare(actor){
+      assert(this.users.has(actor),'Unknown identity.');
+      this.snapshots.delete(actor);
+    }
+    deleteIdentity(actor){
+      assert(this.users.has(actor),'Unknown identity.');
+      for (const [circle,c] of this.circles) this.clearCircleChallenges(actor,circle,c.owner===actor);
+      this.users.delete(actor);
+      this.snapshots.delete(actor);
+      for(const[k,r]of this.requests)if(r.from===actor||r.to===actor)this.requests.delete(k);
+      for(const key of this.friends)if(key.split(':').includes(actor))this.friends.delete(key);
+      for(const key of this.blocks)if(key.split(':').includes(actor))this.blocks.delete(key);
+      for(const[k,c]of this.circles)if(c.owner===actor){
+        this.circles.delete(k);
+        for(const[code,i]of this.invites)if(i.circle===k)this.invites.delete(code);
+      }
+      else c.members.delete(actor);
+    }
+  }
+  return {
+    MockNetwork
+  }
+  ;
+}
+);
+</script><script>
+const network=new GlintSocialMock.MockNetwork(),a=network.user('Amina'),b=network.user('Sam');let connected=false,now=Date.now(),family,study,challenge;
+const el=id=>document.getElementById(id);
+function draw(){el('amina').textContent=connected?'Friends with Sam. Shared circles: Family, Study group. Personal notes, trackers and focus history stay private.':'No online identity is created by personal Glint. These two identities exist only in this demonstration.';
+try{const s=network.view(b.id,a.id,now);el('sam').textContent=s?(s.status||'No activity shared')+' · Last shared '+Math.floor(s.ageMs/3600000)+' hours ago. '+(s.stale?'May no longer apply.':'A snapshot, not live presence.'):'Nothing shared. A quiet day is welcome.';}catch{el('sam').textContent='No authorized connection. No status is visible.';}}
+el('run').onclick=()=>{const r=network.request(a.id,b.code);network.accept(b.id,r);family=network.circle(a.id,'Family');study=network.circle(b.id,'Study group');network.join(b.id,network.invite(a.id,family));network.join(a.id,network.invite(b.id,study));connected=true;el('challenge-form').disabled=false;el('run').disabled=true;for(const id of ['share','age','revoke','block'])el(id).disabled=false;el('demo-status').textContent='Friend request explicitly accepted. Both people joined two private circles with separate invitations.';draw();};
+el('share').onclick=()=>{network.share(a.id,{status:'Studying'},now);el('demo-status').textContent='Preview of the entire shared payload: status “Studying” and an update timestamp. No personal database.';draw();};
+el('age').onclick=()=>{now+=5*3600000;draw();};el('revoke').onclick=()=>{network.unshare(a.id);el('demo-status').textContent='Shared status removed immediately from subsequent reads.';draw();};
+el('block').onclick=()=>{network.block(a.id,b.id);el('challenge-form').disabled=true;el('challenge-results').replaceChildren();for(const id of ['share','age','revoke','block'])el(id).disabled=true;el('demo-status').textContent='Connection blocked. Reads are denied even though the circle records still exist.';draw();};draw();
+function challengeAction(fn){try{fn();}catch(e){el('challenge-status').textContent=e.message;}}
+function drawResults(){
+const key=Glint.puzzleKey(new Date(now)),rows=network.results(a.id,challenge,key),list=el('challenge-results');
+list.replaceChildren();
+el('challenge-status').textContent='Shared day '+key+' · 3:30 AM America/Chicago · honor system';
+for(const row of rows){const li=document.createElement('li');li.textContent=row.name+' · '+(row.complete?'Completed':'Left open')+(row.value===null?'':' · '+row.value+' '+({attempts:'attempts',score:'points',time:'seconds'}[network.challenges.get(challenge).resultType]));list.append(li);}
+}
+el('challenge-type').onchange=()=>{
+const completion=el('challenge-type').value==='completion';
+el('challenge-better').disabled=completion;if(completion)el('challenge-better').value='none';
+el('challenge-value').disabled=completion;
+};
+el('create-challenge').onclick=()=>challengeAction(()=>{
+const type=el('challenge-type').value,better=type==='completion'?'none':el('challenge-better').value;
+challenge=network.challenge(b.id,study,el('challenge-name').value,type,better);
+for(const key of ['challenge-name','challenge-type','challenge-better'])el(key).disabled=true;el('create-challenge').disabled=true;el('join-challenge').disabled=false;
+el('challenge-status').textContent='Sam created a private circle challenge. Amina has not joined or shared a result.';
+});
+el('join-challenge').onclick=()=>challengeAction(()=>{network.participate(a.id,challenge);el('join-challenge').disabled=true;el('report-challenge').disabled=false;el('withdraw-challenge').disabled=false;drawResults();});
+el('report-challenge').onclick=()=>challengeAction(()=>{
+const type=network.challenges.get(challenge).resultType;
+network.report(a.id,challenge,{value:type==='completion'?null:Number(el('challenge-value').value),complete:el('challenge-done').checked},Glint.puzzleKey(new Date(now)));
+drawResults();
+});
+el('withdraw-challenge').onclick=()=>challengeAction(()=>{network.withdrawChallenge(a.id,challenge);el('challenge-results').replaceChildren();el('challenge-status').textContent='Participation withdrawn; Amina’s reported results removed.';el('report-challenge').disabled=true;el('withdraw-challenge').disabled=true;el('join-challenge').disabled=false;});
+</script></body></html>
