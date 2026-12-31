@@ -4,7 +4,10 @@ from pathlib import Path
 import hashlib, http.server, json, re, shutil, subprocess, tempfile, threading, urllib.request, zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT.parent / 'release-verified'
+OUT = ROOT.parent / 'glint-revision-release'
+EXCLUDED = {'.git','node_modules','test-results','browser-report','playwright-report'}
+def project_files(root):
+    return [f for f in sorted(root.rglob('*')) if f.is_file() and not EXCLUDED.intersection(f.relative_to(root).parts)]
 
 def run(args, cwd=ROOT):
     result = subprocess.run(args, cwd=cwd, text=True, capture_output=True)
@@ -58,7 +61,7 @@ expected = generated(ROOT)
 with tempfile.TemporaryDirectory(prefix='glint-release-check-') as directory:
     verification_zip = Path(directory)/'candidate.zip'
     with zipfile.ZipFile(verification_zip, 'w', zipfile.ZIP_DEFLATED) as archive:
-        for f in sorted(ROOT.rglob('*')):
+        for f in project_files(ROOT):
             if f.is_file():
                 archive.write(f, 'Glint/'+f.relative_to(ROOT).as_posix())
     with zipfile.ZipFile(verification_zip) as archive:
@@ -75,7 +78,7 @@ sources = {f.relative_to(ROOT).as_posix(): digest(f.read_bytes()) for folder in 
 implementation = digest(json.dumps(sources, sort_keys=True, separators=(',', ':')).encode())
 report = {
     'version': json.loads((ROOT/'package.json').read_text())['version'],
-    'dataSchema': 4,
+    'dataSchema': 5,
     'implementationSha256': implementation,
     'sourceHashes': sources,
     'generatedHashes': {name: digest(data) for name, data in expected.items()},
@@ -86,25 +89,26 @@ report = {
     'allArchiveFilesComparedToCanonical': True,
     'deliveredStandaloneComparedToArchive': True,
     'httpRootAndSubpathChecks': len(http_checks),
-    'browserVerification': 'Not passed: Chromium unavailable; previous official install attempt returned HTTP 403',
+    'browserVerification': json.loads((ROOT/'previews/browser-verification.json').read_text()),
+    'visualVerification': json.loads((ROOT/'previews/visual-audit.json').read_text()),
     'published': False
 }
 (ROOT/'docs/RELEASE-CONSISTENCY.json').write_text(json.dumps(report, indent=2)+'\n')
 audit = json.loads((ROOT/'docs/RELEASE-AUDIT.json').read_text())
 audit['packaging'] = {'extractedRebuild':'byte-identical', 'extractedTestsPassed':passed, 'implementationSha256':implementation, 'details':'RELEASE-CONSISTENCY.json'}
 (ROOT/'docs/RELEASE-AUDIT.json').write_text(json.dumps(audit, indent=2)+'\n')
-inventory = [{'path':f.relative_to(ROOT).as_posix(), 'bytes':f.stat().st_size, 'sha256':digest(f.read_bytes())} for f in sorted(ROOT.rglob('*')) if f.is_file() and f.name!='BUILD-INVENTORY.json']
-(ROOT/'docs/BUILD-INVENTORY.json').write_text(json.dumps({'release':report['version'], 'schema':4, 'files':inventory}, indent=2)+'\n')
+inventory = [{'path':f.relative_to(ROOT).as_posix(), 'bytes':f.stat().st_size, 'sha256':digest(f.read_bytes())} for f in project_files(ROOT) if f.name!='BUILD-INVENTORY.json']
+(ROOT/'docs/BUILD-INVENTORY.json').write_text(json.dumps({'release':report['version'], 'schema':5, 'files':inventory}, indent=2)+'\n')
 
 OUT.mkdir(exist_ok=True)
 shutil.copyfile(ROOT/'Glint.html', OUT/'Glint.html')
 with zipfile.ZipFile(OUT/'Glint-project.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
-    for f in sorted(ROOT.rglob('*')):
+    for f in project_files(ROOT):
         if f.is_file():
             archive.write(f, 'Glint/'+f.relative_to(ROOT).as_posix())
 with zipfile.ZipFile(OUT/'Glint-project.zip') as archive:
     assert archive.testzip() is None
-    for f in sorted(ROOT.rglob('*')):
+    for f in project_files(ROOT):
         if f.is_file():
             assert archive.read('Glint/'+f.relative_to(ROOT).as_posix()) == f.read_bytes()
     assert archive.read('Glint/Glint.html') == (OUT/'Glint.html').read_bytes()

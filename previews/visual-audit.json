@@ -1,0 +1,120 @@
+{
+  "referenceAvailable": true,
+  "rendered": true,
+  "views": [
+    {
+      "width": 390,
+      "scheme": "light",
+      "hour": 8,
+      "file": "journal-light-8-390.png",
+      "background": "rgb(247, 244, 237)"
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "hour": 12,
+      "file": "journal-light-12-390.png",
+      "background": "rgb(247, 245, 239)"
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "hour": 19,
+      "file": "journal-light-19-390.png",
+      "background": "rgb(235, 232, 236)"
+    },
+    {
+      "width": 390,
+      "scheme": "light",
+      "hour": 23,
+      "file": "journal-light-23-390.png",
+      "background": "rgb(222, 227, 237)"
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "hour": 8,
+      "file": "journal-dark-8-390.png",
+      "background": "rgb(25, 33, 38)"
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "hour": 12,
+      "file": "journal-dark-12-390.png",
+      "background": "rgb(26, 36, 41)"
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "hour": 19,
+      "file": "journal-dark-19-390.png",
+      "background": "rgb(26, 28, 42)"
+    },
+    {
+      "width": 390,
+      "scheme": "dark",
+      "hour": 23,
+      "file": "journal-dark-23-390.png",
+      "background": "rgb(13, 19, 34)"
+    },
+    {
+      "width": 1440,
+      "scheme": "light",
+      "hour": 8,
+      "file": "journal-light-8-1440.png",
+      "background": "rgb(247, 244, 237)"
+    },
+    {
+      "width": 1440,
+      "scheme": "light",
+      "hour": 12,
+      "file": "journal-light-12-1440.png",
+      "background": "rgb(247, 245, 239)"
+    },
+    {
+      "width": 1440,
+      "scheme": "light",
+      "hour": 19,
+      "file": "journal-light-19-1440.png",
+      "background": "rgb(235, 232, 236)"
+    },
+    {
+      "width": 1440,
+      "scheme": "light",
+      "hour": 23,
+      "file": "journal-light-23-1440.png",
+      "background": "rgb(222, 227, 237)"
+    },
+    {
+      "width": 1440,
+      "scheme": "dark",
+      "hour": 8,
+      "file": "journal-dark-8-1440.png",
+      "background": "rgb(25, 33, 38)"
+    },
+    {
+      "width": 1440,
+      "scheme": "dark",
+      "hour": 12,
+      "file": "journal-dark-12-1440.png",
+      "background": "rgb(26, 36, 41)"
+    },
+    {
+      "width": 1440,
+      "scheme": "dark",
+      "hour": 19,
+      "file": "journal-dark-19-1440.png",
+      "background": "rgb(26, 28, 42)"
+    },
+    {
+      "width": 1440,
+      "scheme": "dark",
+      "hour": 23,
+      "file": "journal-dark-23-1440.png",
+      "background": "rgb(13, 19, 34)"
+    }
+  ],
+  "errors": [],
+  "sourceSha256": "3f459ee335ede1bc3b03643be36d3cb486daa89376b6aad0de5dd23899d893fa"
+}

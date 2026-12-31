@@ -30,8 +30,8 @@ db.puzzles[key]={board:V1.puzzle(key).solution,ms:31000,complete:true};db.active
 }
 test('v1→canonical migration preserves all personal records and archives UTC results without collision',()=>{
 const source=legacyFixture(),before=JSON.stringify(source),next=G.migrate(source);
-assert.equal(JSON.stringify(source),before);assert.equal(next.version,4);assert.deepEqual(next.legacyPuzzles,source.puzzles);assert.deepEqual(next.puzzles,{});
-assert.deepEqual(next.active,{...source.active,intentionId:null});assert.deepEqual(next.days['2026-12-30'],{...source.days['2026-12-30'],direction:'',manualHue:'',hour:null,sessions:[{label:'Reading',ms:60000,intentionId:null}]});assert.equal(next.settings.checkInOpen,false);
+assert.equal(JSON.stringify(source),before);assert.equal(next.version,5);assert.deepEqual(next.legacyPuzzles,source.puzzles);assert.deepEqual(next.puzzles,{});
+assert.deepEqual(next.active,{...source.active,intentionId:null});assert.deepEqual(next.days['2026-12-30'],{...source.days['2026-12-30'],direction:'',manualHue:'',artVersion:'legacy',hour:null,sessions:[{label:'Reading',ms:60000,intentionId:null}]});assert.equal(next.settings.checkInOpen,false);
 next.puzzles['2026-12-30']={board:G.puzzle('2026-12-30').givens,ms:0,complete:false};
 assert.equal(G.validate(next).legacyPuzzles['2026-12-30'].complete,true);
 assert.deepEqual(G.migrate(JSON.parse(JSON.stringify(next))),next);
@@ -40,7 +40,7 @@ test('first migrated write retains exact original bytes in a separate local reco
 const raw=JSON.stringify(legacyFixture(),null,2),h=harness({raw,now:Date.parse('2026-12-30T10:00:00Z')});
 assert.equal(h.values.get('glint.personal.v1'),raw);
 h.find('#intention').value='New intention';h.submit('#intention-form');
-assert.equal(h.values.get('glint.personal.v1.pre-rc2'),raw);assert.equal(h.db().version,4);assert.equal(h.db().legacyPuzzles['2026-12-30'].ms,31000);
+assert.equal(h.values.get('glint.personal.v1.pre-rc2'),raw);assert.equal(h.db().version,5);assert.equal(h.db().legacyPuzzles['2026-12-30'].ms,31000);
 });
 test('v1 historical puzzle remains visible as an explicitly labeled archive',()=>{
 const h=harness({raw:JSON.stringify(legacyFixture())});h.click('[data-page="history"]');
@@ -67,12 +67,8 @@ const d=G.blankDay();let last=0;
 for(let n=0;n<100;n++){d.intentions.push({id:String(n),text:'Rest',done:true});const a=G.atmosphere(d);assert(a.progress>=last);assert(a.progress<=.7);last=a.progress;}
 const p=G.atmosphere(d).progress;d.intentions.push({id:'later',text:'Later',done:false});assert.equal(G.atmosphere(d).progress,p);
 });
-test('check-in default, remembered preference, independent mood and energy',()=>{
-const h=harness();assert.equal(h.find('#check-in').open,false);
-h.find('#check-in').open=true;h.find('#check-in').ontoggle();h.click('[data-energy="low"]');h.click('[data-mood="content"]');
-assert.equal(h.db().settings.checkInOpen,true);assert.equal(h.find('#check-in').open,true);
-assert.equal(h.db().days['2026-12-30'].metrics.mood,'content');
-const r=harness({raw:JSON.stringify(h.db())});assert.equal(r.find('#check-in').open,true);
+test('optional tracker disclosure preference is remembered without mood/energy controls',()=>{
+const h=harness();assert.equal(h.find('#check-in').open,false);h.find('#check-in').open=true;h.find('#check-in').ontoggle();assert.equal(h.find('[data-energy]'),null);assert.equal(h.find('[data-mood]'),null);assert.equal(h.db().settings.checkInOpen,true);const r=harness({raw:JSON.stringify(h.db())});assert.equal(r.find('#check-in').open,true);
 });
 test('queued toggle from a removed check-in cannot crash another screen',()=>{
 const h=harness(),old=h.find('#check-in'),callback=old.ontoggle;old.open=true;
@@ -109,6 +105,6 @@ const other=G.empty();other.settings.checkInOpen='yes';assert.throws(()=>G.valid
 test('equal printed dates expose distinct Chicago and original UTC result labels',()=>{
 const data=G.migrate(legacyFixture()),key='2026-12-30';data.puzzles[key]={board:G.puzzle(key).givens,ms:1000,complete:false};
 const h=harness({raw:JSON.stringify(data)});h.click('[data-page="history"]');
-assert(h.find('.history-detail').textContent.includes('Chicago-day puzzle:'));
+assert(h.find('.history-detail').textContent.includes('Chicago-day 4×4 puzzle:'));
 assert(h.find('.legacy-result').textContent.includes('RC1 archive · UTC'));
 });

@@ -1,11 +1,5 @@
-# Convergence decisions
+# Reference and convergence
 
-| Source | Retained or adopted | Intentionally changed |
-| --- | --- | --- |
-| Claude V1 | Exact CSS, palette, atmospheric gradients, PNG icons, sparkle, rounded panels, compact hierarchy, bottom navigation and narrow shell | Integration selectors for validated controls; fixed navigation; small diffuse Glint; readable faint text |
-| Claude V2 | Today organization, optional collapsed check-in, circular history and quiet presence concept | Its flatter/cardless visual treatment is not adopted |
-| Codex RC2 | Deterministic puzzle/reset, local persistence, timer, imports, recovery, independent atmosphere dimensions, tests and social model | Presentation adapted to V1; schema 3 added explicit color/source archives; schema 4 adds optional manual recreational records; broader labeled mood options and revised voice |
+The current GitHub main was inspected directly; the original Claude V1 was recovered from its supplied archive and rendered at the same 390/1440 widths in both appearances. Original V1 screenshots are in previews/v1-reference-*.png. Current journal views are previews/journal-*.png. V1's compact typography, rounded surfaces, restrained atmosphere and navigation remain recognizable; its old mood-oriented copy/controls are not restored.
 
-The original source directories, uploaded archives and previous deliverables remain outside the active canonical tree. No original prototype is the ongoing application. The delivered archive contains only the canonical project and its generated editions, tests and documents.
-
-Exact CSS and icons were transferred directly. There is no claim of pixel-level rendered equivalence: Chromium was unavailable and the official download failed with HTTP 403. The comparison tool and missing-render report are included for the next acceptance pass.
+The prior main used oversized overlapping generative forms. These no longer appear in the active canvas. Existing art is reconstructed only in History; new records use clock-v1. Light/dark palettes now evolve with local time alone. No Apple wallpaper, prominent orb or mood-ring activity is introduced. The project retains named focus and optional game record improvements already present in the repository.
