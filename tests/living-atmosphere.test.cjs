@@ -17,18 +17,8 @@ test('no small decorative corner object exists; the canvas carries the compositi
  assert.equal(h.all('#ambient .atmosphere__grain').length,0);
 });
 
-test('the composition renders five blobs on every visit, even an empty day',()=>{
- const h=harness();
- assert.equal(h.all('#ambient .art-layer .art-blob').length,5);
-});
-
-test('completing an intention adds a persistent ribbon to the composition',()=>{
- const h=harness();
- assert.equal(h.all('#ambient .art-layer .art-ribbon').length,0);
- add(h,'Read twenty pages');
- h.click('[data-toggle]');
- assert.equal(h.all('#ambient .art-layer .art-ribbon').length,1);
-});
+test('current canvas uses quiet clock lighting without geometric blobs',()=>{const h=harness();assert.equal(h.all('#ambient .art-blob').length,0);assert(h.document.body.getAttribute('style').includes('--clock-bg:'));});
+test('completed intentions keep persistent green stars without background reward shapes',()=>{const h=harness();add(h,'One meaningful thing');h.click('[data-toggle]');assert.equal(h.all('#ambient .art-ribbon').length,0);assert(h.find('.progress-stars').textContent.includes('★'));});
 
 test('puzzle completion shows a text badge on the Daily screen, not a color-only cue',()=>{
  const h=harness(),p=G.puzzle(key);
@@ -64,12 +54,4 @@ test('local time-of-day anchors still rank correctly after widening amplitude',(
  assert(G.daylight(date(0)).depth>G.daylight(date(12)).depth);
 });
 
-test('history day tiles carry a miniature of their own composition, not a flat score color',()=>{
- const h=harness();
- add(h,'Something meaningful');
- h.click('[data-page="history"]');
- const tile=h.find('.day-tile.recorded');
- assert(tile);
- assert(h.all('.day-tile.recorded .art-layer .art-blob').length>=5);
- assert(!tile.textContent.match(/\d+(st|nd|rd|th)\b/));
-});
+test('new journal day tiles use clock artwork, not mood-dependent geometry',()=>{const h=harness();add(h,'Something meaningful');h.click('[data-page="history"]');assert(h.find('.day-tile.recorded'));assert(h.find('.day-tile.recorded .clock-art'));assert.equal(h.all('.day-tile.recorded .art-blob').length,0);});

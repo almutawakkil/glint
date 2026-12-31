@@ -1,0 +1,13 @@
+{
+  "rendered": true,
+  "functionalTests": 15,
+  "passed": 15,
+  "failed": 0,
+  "skipped": 0,
+  "engine": "Chromium headless via external development-only @sparticuz/chromium package",
+  "sourceSha256": "3f459ee335ede1bc3b03643be36d3cb486daa89376b6aad0de5dd23899d893fa",
+  "offlineReopen": "passed in real browser",
+  "waitingWorkerUpdatePreservesReflection": "passed in real browser",
+  "nativeInstall": "not tested",
+  "SafariFirefox": "not tested"
+}

@@ -231,3 +231,30 @@ body.inactive *{animation-play-state:paused!important}
 .external-game{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:12px;overflow-wrap:anywhere}
 .external-game+.external-game{border-top:1px solid var(--hairline)}
 @media(max-width:350px){.keypad{gap:5px}}
+/* Quiet journal revision: the original V1 surfaces remain; only clock lighting
+   paints the current canvas. Historic generative artwork stays in History. */
+body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear}
+.atmosphere__glow{opacity:.55;background:radial-gradient(70% 55% at 20% 0%,var(--clock-first,var(--neutral-glow)),transparent 65%),radial-gradient(65% 55% at 100% 24%,var(--clock-second,var(--neutral-glow)),transparent 68%);filter:none;animation:none!important;transition:background 20s linear}
+.atmosphere:before,.atmosphere:after,.atmosphere__glow:before,.atmosphere__glow:after,.atmosphere__horizon{display:none}
+#ambient .art-layer{display:none}
+.note-area.panel{padding:20px 24px}
+.note-area textarea{margin-top:0;min-height:95px;background:transparent;border:0;border-radius:0;padding:3px 0;font-size:15px;line-height:1.6}
+.note-area textarea:focus-visible{outline:2px solid var(--fg-soft);outline-offset:5px}
+.note-area .note-hint{margin-top:6px}
+.note-area .panel__title{margin-bottom:10px}
+.historical-art summary{font-size:12px;color:var(--fg-soft);cursor:pointer;margin:0 0 14px}
+.reflection-index{padding:0 4px 20px}
+.reflection-index h2{font-size:13px;font-family:var(--font-ui)}
+.reflection-link{display:block;background:none;border:0;border-bottom:1px solid var(--hairline);padding:10px 0;width:100%;text-align:left;color:var(--fg);font-size:13px;line-height:1.6;cursor:pointer}
+.reflection-link small{display:block;color:var(--fg-soft);font-size:11px}
+.clock-art{position:absolute;inset:0;background:radial-gradient(ellipse at 25% 10%,var(--art-first),transparent 70%),radial-gradient(ellipse at 90% 80%,var(--art-second),transparent 70%);opacity:.8}
+.puzzle-grid.size-9{grid-template-columns:repeat(9,minmax(0,1fr));max-width:396px;gap:1px;padding:2px;border-radius:6px;background:var(--hairline-strong)}
+.size-9 .cell{border-radius:0;font-size:clamp(16px,4.5vw,23px);margin:0;line-height:1;padding:0}
+.size-9 .cell:nth-child(3n):not(:nth-child(9n)){border-right:2px solid var(--hairline-strong)}
+.size-9 .cell:nth-child(n+19):nth-child(-n+27),.size-9 .cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--hairline-strong)}
+.size-9~.keypad{display:grid;grid-template-columns:repeat(5,44px);gap:7px;justify-content:center}
+@media(prefers-reduced-motion:reduce){body,.atmosphere__glow{transition:none!important}}
+.note-area textarea::placeholder{color:var(--fg-soft);opacity:1}
+.archive-grid.size-9{grid-template-columns:repeat(9,1fr);max-width:340px}
+.archive-grid.size-9 span{padding:5px 0;font-size:13px}
+.saved-puzzle{margin:12px 0;font-size:12px;color:var(--fg-soft)}

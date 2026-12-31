@@ -650,6 +650,33 @@ body.inactive *{animation-play-state:paused!important}
 .external-game{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:12px;overflow-wrap:anywhere}
 .external-game+.external-game{border-top:1px solid var(--hairline)}
 @media(max-width:350px){.keypad{gap:5px}}
+/* Quiet journal revision: the original V1 surfaces remain; only clock lighting
+   paints the current canvas. Historic generative artwork stays in History. */
+body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear}
+.atmosphere__glow{opacity:.55;background:radial-gradient(70% 55% at 20% 0%,var(--clock-first,var(--neutral-glow)),transparent 65%),radial-gradient(65% 55% at 100% 24%,var(--clock-second,var(--neutral-glow)),transparent 68%);filter:none;animation:none!important;transition:background 20s linear}
+.atmosphere:before,.atmosphere:after,.atmosphere__glow:before,.atmosphere__glow:after,.atmosphere__horizon{display:none}
+#ambient .art-layer{display:none}
+.note-area.panel{padding:20px 24px}
+.note-area textarea{margin-top:0;min-height:95px;background:transparent;border:0;border-radius:0;padding:3px 0;font-size:15px;line-height:1.6}
+.note-area textarea:focus-visible{outline:2px solid var(--fg-soft);outline-offset:5px}
+.note-area .note-hint{margin-top:6px}
+.note-area .panel__title{margin-bottom:10px}
+.historical-art summary{font-size:12px;color:var(--fg-soft);cursor:pointer;margin:0 0 14px}
+.reflection-index{padding:0 4px 20px}
+.reflection-index h2{font-size:13px;font-family:var(--font-ui)}
+.reflection-link{display:block;background:none;border:0;border-bottom:1px solid var(--hairline);padding:10px 0;width:100%;text-align:left;color:var(--fg);font-size:13px;line-height:1.6;cursor:pointer}
+.reflection-link small{display:block;color:var(--fg-soft);font-size:11px}
+.clock-art{position:absolute;inset:0;background:radial-gradient(ellipse at 25% 10%,var(--art-first),transparent 70%),radial-gradient(ellipse at 90% 80%,var(--art-second),transparent 70%);opacity:.8}
+.puzzle-grid.size-9{grid-template-columns:repeat(9,minmax(0,1fr));max-width:396px;gap:1px;padding:2px;border-radius:6px;background:var(--hairline-strong)}
+.size-9 .cell{border-radius:0;font-size:clamp(16px,4.5vw,23px);margin:0;line-height:1;padding:0}
+.size-9 .cell:nth-child(3n):not(:nth-child(9n)){border-right:2px solid var(--hairline-strong)}
+.size-9 .cell:nth-child(n+19):nth-child(-n+27),.size-9 .cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--hairline-strong)}
+.size-9~.keypad{display:grid;grid-template-columns:repeat(5,44px);gap:7px;justify-content:center}
+@media(prefers-reduced-motion:reduce){body,.atmosphere__glow{transition:none!important}}
+.note-area textarea::placeholder{color:var(--fg-soft);opacity:1}
+.archive-grid.size-9{grid-template-columns:repeat(9,1fr);max-width:340px}
+.archive-grid.size-9 span{padding:5px 0;font-size:13px}
+.saved-puzzle{margin:12px 0;font-size:12px;color:var(--fg-soft)}
 </style>
 </head>
 <body>
@@ -963,16 +990,40 @@ body.inactive *{animation-play-state:paused!important}
   ;
 }
 );
+</script><script>/* Deterministic beginner Sudoku. Original generator; no external puzzle library. */
+(function(root,factory){const api=factory(typeof module==='object'?require('./legacy-v1.js'):root.GlintV1);if(typeof module==='object')module.exports=api;else root.Glint9=api;})(typeof globalThis!=='undefined'?globalThis:this,function(V1){
+ 'use strict';
+ const peers=Array.from({length:81},(_,i)=>Array.from({length:81},(_,j)=>j).filter(j=>j!==i&&(Math.floor(i/9)===Math.floor(j/9)||i%9===j%9||Math.floor(i/27)===Math.floor(j/27)&&Math.floor(i%9/3)===Math.floor(j%9/3))));
+ function candidates(board,i){let used=0;for(const j of peers[i])if(board[j])used|=1<<board[j];return [1,2,3,4,5,6,7,8,9].filter(n=>!(used&(1<<n)));}
+ function validComplete(b){return Array.isArray(b)&&b.length===81&&b.every((n,i)=>Number.isInteger(n)&&n>=1&&n<=9&&peers[i].every(j=>b[j]!==n));}
+ function consistent(b){return Array.isArray(b)&&b.length===81&&b.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=9&&(!n||peers[i].every(j=>b[j]!==n)));}
+ function logical(board){const b=board.slice();let steps=0;if(!consistent(b))return {solved:false,board:b,steps};let changed=true;while(changed){changed=false;for(let i=0;i<81;i++)if(!b[i]){const options=candidates(b,i);if(!options.length)return {solved:false,board:b,steps};if(options.length===1){b[i]=options[0];changed=true;steps++;}}}return {solved:validComplete(b),board:b,steps};}
+ function solutions(board,limit=2){let count=0,first=null;if(!consistent(board))return {count,first};const b=board.slice();function solve(){if(count>=limit)return;let target=-1,opts;for(let i=0;i<81;i++)if(!b[i]){const c=candidates(b,i);if(!c.length)return;if(!opts||c.length<opts.length){target=i;opts=c;if(c.length===1)break;}}if(target<0){count++;if(!first)first=b.slice();return;}for(const n of opts){b[target]=n;solve();b[target]=0;}}solve();return {count,first};}
+ function shuffle(values,r){const a=values.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+ const cache=new Map();
+ function puzzle(key){if(cache.has(key))return JSON.parse(JSON.stringify(cache.get(key)));const r=V1.rng(V1.dateIndex(key)^0x39474c54),digits=shuffle([1,2,3,4,5,6,7,8,9],r),groups=[0,1,2];
+ const rows=shuffle(groups,r).flatMap(g=>shuffle([g*3,g*3+1,g*3+2],r)),cols=shuffle(groups,r).flatMap(g=>shuffle([g*3,g*3+1,g*3+2],r));
+ const solution=rows.flatMap(y=>cols.map(x=>digits[(y*3+Math.floor(y/3)+x)%9]));const givens=solution.slice();let clues=81;
+ for(const i of shuffle(Array.from({length:81},(_,i)=>i),r)){const old=givens[i];givens[i]=0;if(!logical(givens).solved)givens[i]=old;else clues--;if(clues<=44)break;}
+ const check=logical(givens);if(!check.solved||!validComplete(solution)||check.board.some((n,i)=>n!==solution[i]))throw Error('Puzzle verification failed.');
+ const out={key,format:'classic-9-v1',size:9,box:3,givens,solution};if(cache.size>=64)cache.delete(cache.keys().next().value);cache.set(key,out);return JSON.parse(JSON.stringify(out));}
+ return {puzzle,candidates,validComplete,solutions,logical};
+});
 </script><script>/* Glint: pure rules. The v1 puzzle algorithm remains frozen in legacy-v1.js. */
 (function (root, factory) {
-  const api = factory(typeof module === 'object' ? require('./legacy-v1.js') : root.GlintV1);
+  const api = factory(typeof module === 'object' ? require('./legacy-v1.js') : root.GlintV1, typeof module === 'object' ? require('./sudoku9.js') : root.Glint9);
   if (typeof module === 'object') module.exports = api;
   else root.Glint = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (V1) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (V1, Nine) {
   'use strict';
-  const VERSION = 4;
-  const {dayKey, dateIndex, rng, puzzle, candidates, solutions, validComplete, elapsed} = V1;
+  const VERSION = 5;
+  const {dayKey, dateIndex, rng, elapsed} = V1;
   const clamp01 = n => Math.max(0, Math.min(1, n));
+  const SUDOKU_TRANSITION='2027-01-02';
+  const puzzle=key=>key>=SUDOKU_TRANSITION?Nine.puzzle(key):{...V1.puzzle(key),size:4,box:2,format:'mini-4-v1'};
+  const candidates=(b,i)=>b.length===81?Nine.candidates(b,i):V1.candidates(b,i);
+  const solutions=(b,limit=2)=>b.length===81?Nine.solutions(b,limit):V1.solutions(b,limit);
+  const validComplete=b=>b.length===81?Nine.validComplete(b):V1.validComplete(b);
   const RESET = Object.freeze({zone: 'America/Chicago', hour: 3, minute: 30, policy: 'chicago-0330-v1'});
   const chicago = new Intl.DateTimeFormat('en-US', {
     timeZone: RESET.zone, year: 'numeric', month: '2-digit', day: '2-digit',
@@ -996,13 +1047,13 @@ body.inactive *{animation-play-state:paused!important}
     ['content', 'Content'], ['hopeful', 'Hopeful'], ['excited', 'Excited'], ['calm', 'Calm'], ['quiet', 'Quiet'], ['sad', 'Sad'], ['unsure', 'Unsure'], ['heavy', 'Heavy']
   ]);
   function blankDay() {
-    return {intentions: [], metrics: {}, state: '', direction: '', manualHue: '', note: '', sessions: [], hour: null};
+    return {intentions: [], metrics: {}, state: '', direction: '', manualHue: '', note: '', sessions: [], hour: null, artVersion: 'clock-v1'};
   }
   function empty() {
     return {
       version: VERSION, contentPolicy: RESET.policy, days: {}, puzzles: {}, legacyPuzzles: {}, sourceArchives: [], gameResults: {},
       active: null,
-      settings: {theme: 'auto', retention: 0, trackers: ['energy', 'mood', 'sleep', 'water', 'caffeine'], checkInOpen: false, games: [], titleName: true}
+      settings: {theme: 'auto', retention: 0, trackers: ['sleep', 'water', 'caffeine'], checkInOpen: false, games: [], titleName: true}
     };
   }
   function atmosphere(day) {
@@ -1111,6 +1162,27 @@ body.inactive *{animation-play-state:paused!important}
       energy: a.energy, brightness: a.brightness, progress: a.progress,
       completed: a.completed, moving: a.moving, words: a.words, explanation: a.explanation};
   }
+  // New artwork is only a local-clock palette; legacy composition remains for history.
+  function clockPalette(hour, dark=false){
+    const stops=[
+      [0,['#dce2ed','#b5c7de','#d1c8e2'],['#0b1220','#253f5d','#343054']],
+      [5,['#ececf0','#cbdcd6','#e4d5c4'],['#131b27','#385649','#554736']],
+      [8,['#f7f4ed','#cee4dc','#ebdcc7'],['#192126','#3d6155','#5c4e38']],
+      [12,['#f7f5ef','#cce5e3','#eee2c5'],['#1a2429','#365c5d','#56563d']],
+      [17,['#f4eee8','#e7c9ad','#d6c9df'],['#231f29','#75503b','#484265']],
+      [20,['#e8e6ed','#d6c5cb','#bbcce1'],['#171b2b','#504157','#2f496c']],
+      [24,['#dce2ed','#b5c7de','#d1c8e2'],['#0b1220','#253f5d','#343054']]
+    ];
+    const h=Math.max(0,Math.min(24,hour));let i=0;while(i<stops.length-2&&h>=stops[i+1][0])i++;
+    const a=stops[i],b=stops[i+1],x=(h-a[0])/(b[0]-a[0]),t=x*x*(3-2*x),mode=dark?2:1;
+    const blend=(left,right)=>'#'+[1,3,5].map(j=>Math.round(parseInt(left.slice(j,j+2),16)*(1-t)+parseInt(right.slice(j,j+2),16)*t).toString(16).padStart(2,'0')).join('');
+    return {bg:blend(a[mode][0],b[mode][0]),first:blend(a[mode][1],b[mode][1]),second:blend(a[mode][2],b[mode][2])};
+  }
+  function clockComposition(day,key,hour){
+    const completed=day.intentions.filter(i=>i.done).length;
+    return {artVersion:'clock-v1',hour:hour??13,blobs:[],ribbons:[],light:{...daylightHour(hour??13),luminosity:1,saturation:1,softness:1.8,drift:40,water:0,caffeine:0,puzzle:0},primary:'neutral',secondary:'neutral',energy:.78,brightness:1,completed,progress:completed?Math.min(.7,.56+.14*(1-Math.exp(-(completed-1)/2))):0,moving:false,words:completed+' intentions completed',explanation:''};
+  }
+  const historyComposition=(day,key,hour)=>day.artVersion==='clock-v1'?clockComposition(day,key,hour):composition(day,key,hour);
   // Same complete/value/elapsedMs vocabulary as the recreational social mock.
   function gameResult(game, raw) {
     assert(['wordle','krillion'].includes(game),'Unknown game.');
@@ -1128,7 +1200,19 @@ body.inactive *{animation-play-state:paused!important}
     return {policy:'local-date-v1',complete:raw.complete,value,elapsedMs,text};
   }
   function validatedPuzzles(records) {
-    return V1.validate({...V1.empty(), puzzles: records || {}}).puzzles;
+    assert(records && typeof records==='object'&&!Array.isArray(records)&&Object.keys(records).length<=20000,'Invalid puzzles.');
+    const out={};
+    for(const [key,r] of Object.entries(records)){
+      assert(validDate(key)&&r&&Array.isArray(r.board),'Invalid puzzle record.');
+      if(r.board.length===16){Object.assign(out,V1.validate({...V1.empty(),puzzles:{[key]:r}}).puzzles);continue;}
+      const p=puzzle(key);
+      assert(p.size===9&&r.board.length===81&&r.board.every(n=>Number.isInteger(n)&&n>=0&&n<=9),'Invalid classic board.');
+      assert(p.givens.every((n,i)=>!n||r.board[i]===n),'Changed fixed clue.');
+      assert(Number.isFinite(r.ms)&&r.ms>=0&&r.ms<=604800000&&typeof r.complete==='boolean'&&(!r.complete||Nine.validComplete(r.board)),'Invalid classic result.');
+      assert(r.format===undefined||r.format==='classic-9-v1','Unknown puzzle format.');
+      out[key]={board:r.board.slice(),ms:r.ms,complete:r.complete,format:'classic-9-v1'};
+    }
+    return out;
   }
   function validate(raw) {
     assert(raw && typeof raw === 'object' && !Array.isArray(raw), 'Expected a Glint backup object.');
@@ -1150,6 +1234,8 @@ body.inactive *{animation-play-state:paused!important}
       assert(DIRECTIONS.some(s => s[0] === (day.direction || '')), 'Invalid direction.');
       assert(['','neutral','sage','amber','blue','lavender','peach','emerald'].includes(day.manualHue || ''),'Invalid chosen color.');
       clean.manualHue = day.manualHue || '';
+      assert(['legacy','clock-v1'].includes(day.artVersion||'legacy'),'Unknown artwork version.');
+      clean.artVersion=day.artVersion||'legacy';
       clean.state = day.state || '';
       clean.direction = day.direction || '';
       assert(shortText(day.note || '', 4000), 'Note is too long.');
@@ -1191,8 +1277,8 @@ body.inactive *{animation-play-state:paused!important}
       out.gameResults[key]={};
       for(const [game,result] of Object.entries(records))out.gameResults[key][game]=gameResult(game,result);
     }
-    out.puzzles = validatedPuzzles(raw.puzzles);
-    out.legacyPuzzles = validatedPuzzles(raw.legacyPuzzles);
+    out.puzzles = validatedPuzzles(raw.puzzles || {});
+    out.legacyPuzzles = V1.validate({...V1.empty(),puzzles:raw.legacyPuzzles||{}}).puzzles;
     const s = raw.settings || {};
     assert(['auto', 'light', 'dark'].includes(s.theme || 'auto'), 'Invalid theme.');
     assert([0, 7, 30].includes(s.retention || 0), 'Invalid retention.');
@@ -1213,17 +1299,18 @@ body.inactive *{animation-play-state:paused!important}
   function migrate(raw) {
     assert(raw && typeof raw === 'object', 'Unreadable backup. Nothing was overwritten.');
     if (raw.version === VERSION) return validate(raw);
+    if (raw.version === 4) return validate({...raw,version:VERSION});
     if (raw.version === 3) return validate({...raw,version:VERSION});
     if (raw.version === 2) {
       if(raw.settings?.hiddenTrackers || Object.values(raw.days || {}).some(d=>d?.trackers || d?.focus))
         throw Error('This is a Claude export. Use the reviewed import path.');
-      return validate({...raw,version:VERSION,sourceArchives:[]});
+      return validate({...raw,days:Object.fromEntries(Object.entries(raw.days||{}).map(([k,d])=>[k,{...d,artVersion:'legacy'}])),version:VERSION,sourceArchives:[]});
     }
     if (raw.version === 1) {
       if(raw.settings?.hiddenTrackers || Object.values(raw.days || {}).some(d=>d?.trackers || d?.focus))
         throw Error('This is a Claude export. Use the reviewed import path.');
       const legacy = V1.validate(raw), next = empty();
-      for (const [key, value] of Object.entries(legacy.days)) next.days[key] = {...value, direction: '', manualHue: ''};
+      for (const [key, value] of Object.entries(legacy.days)) next.days[key] = {...value, direction: '', manualHue: '',artVersion:'legacy'};
       next.legacyPuzzles = legacy.puzzles;
       next.active = legacy.active;
       next.settings = {...legacy.settings, checkInOpen: false, games: []};
@@ -1244,7 +1331,7 @@ body.inactive *{animation-play-state:paused!important}
     return entries[((index%entries.length)+entries.length)%entries.length];
   }
   return {
-    VERSION, RESET, DIRECTIONS, RHYTHMS, MOODS, VOICE, dayKey, puzzleKey, dateIndex, rng, puzzle, candidates,
+    VERSION, RESET, SUDOKU_TRANSITION, clockPalette, clockComposition, historyComposition, DIRECTIONS, RHYTHMS, MOODS, VOICE, dayKey, puzzleKey, dateIndex, rng, puzzle, candidates,
     solutions, validComplete, blankDay, empty, elapsed, atmosphere, daylight, daylightHour, lighting, composition,
     gameResult, message, validate, migrate, expired, discovery
   };
@@ -1953,7 +2040,7 @@ body.inactive *{animation-play-state:paused!important}
   for(const [key,value] of Object.entries(days)){
    assert(/^\d{4}-\d{2}-\d{2}$/.test(key)&&new Date(key+'T00:00:00Z').toISOString().slice(0,10)===key,'Invalid source date.');
    assert(value&&Array.isArray(value.intentions)&&value.intentions.length<=100,'Invalid source intentions.');
-   const day=G.blankDay(),ids=new Set();
+   const day=G.blankDay(),ids=new Set();day.artVersion='legacy';
    for(const intention of value.intentions){
     assert(intention&&typeof intention.text==='string'&&intention.text.length<=240&&typeof intention.done==='boolean','Invalid source intention.');
     let id=typeof intention.id==='string'&&intention.id.length<=100?intention.id:'import-'+day.intentions.length;
@@ -2068,6 +2155,7 @@ body.inactive *{animation-play-state:paused!important}
       next=G.validate(next);
       const raw=JSON.stringify(next);
       if(storageWorks){
+        if(baseline && !blocked && JSON.parse(baseline).version===4 && localStorage.getItem(KEY+'.pre-journal')===null)localStorage.setItem(KEY+'.pre-journal',baseline);
         if (baseline && !blocked && JSON.parse(baseline).version === 1 && localStorage.getItem(KEY+'.pre-rc2') === null)
           localStorage.setItem(KEY+'.pre-rc2',baseline);
         if(baseline && !blocked && JSON.parse(baseline).version===2 && localStorage.getItem(KEY+'.pre-unified')===null)
@@ -2100,7 +2188,7 @@ body.inactive *{animation-play-state:paused!important}
     return mutate(d=>{fn(day(d));day(d).hour=new Date().getHours();});
   }
   function composeToday(){
-    return G.composition(readDay(),today,new Date().getHours()+new Date().getMinutes()/60,db.settings.trackers,!!db.puzzles[pk]?.complete);
+    return G.clockComposition(readDay(),today,new Date().getHours()+new Date().getMinutes()/60,db.settings.trackers,!!db.puzzles[pk]?.complete);
   }
   function atmStyle(c) {
     return '--hue:var(--'+c.primary+');--hue1:var(--'+c.primary+');--hue2:var(--'+c.secondary+
@@ -2117,6 +2205,7 @@ body.inactive *{animation-play-state:paused!important}
   // as a set of layered, blurred translucent forms inside #ambient — the full
   // canvas is the artwork, not one small decorative object.
   function artworkMarkup(c,{scale=1,ribbons=true}={}){
+    if(c.artVersion==='clock-v1'){const palette=G.clockPalette(c.hour,document.documentElement.dataset.theme==='dark');return '<i class="clock-art" style="--art-first:'+palette.first+';--art-second:'+palette.second+'"></i>';}
     const blobs=c.blobs.map(b=>'<i class="art-blob" style="--x:'+b.x+'%;--y:'+b.y+'%;--size:'+(b.size*scale)+'%;--rot:'+b.rot+'deg;--hue:var(--'+(b.hue==='primary'?c.primary:c.secondary)+')"></i>').join('');
     const bands=ribbons?c.ribbons.map(r=>'<i class="art-ribbon" style="--x:'+r.x+'%;--y:'+r.y+'%;--rot:'+r.rot+'deg;--len:'+(r.length*scale)+'%;--hue:var(--'+(r.hue==='primary'?c.primary:c.secondary)+')"></i>').join(''):'';
     return blobs+bands;
@@ -2125,8 +2214,10 @@ body.inactive *{animation-play-state:paused!important}
     const c=composeToday(),ambient=$('#ambient');
     ambient.setAttribute('style',atmStyle(c)+';'+lightStyle(c));
     ambient.className='atmosphere';
-    ambient.querySelector('.art-layer').innerHTML=artworkMarkup(c,{});
-    ambient.querySelector('.atmosphere__glow').className='atmosphere__glow'+((c.moving||readDay().metrics.energy)?' animate':'');
+    const date=new Date(),palette=G.clockPalette(date.getHours()+date.getMinutes()/60,document.documentElement.dataset.theme==='dark');
+    document.body.setAttribute('style','--clock-bg:'+palette.bg+';--clock-first:'+palette.first+';--clock-second:'+palette.second+';');
+    ambient.querySelector('.art-layer').innerHTML='';
+    ambient.querySelector('.atmosphere__glow').className='atmosphere__glow'+'';
     const hero=$('.hero');if(hero)hero.setAttribute('style',atmStyle(c)+';'+lightStyle(c));
     const banner=$('#active-focus-banner');
     banner.hidden=!db.active||page==='today';
@@ -2247,7 +2338,7 @@ body.inactive *{animation-play-state:paused!important}
   }
 
   function renderToday() {
-    const d = readDay(), a = G.atmosphere(d);
+    const d = readDay(), a = G.clockComposition(d,today,new Date().getHours());
     const intentions = d.intentions.map(i =>
       '<li class="'+(i.done?'intention-row done':'intention-row')+'"><button class="check" data-toggle="'+esc(i.id)+
       '" aria-pressed="'+i.done+'" aria-label="'+(i.done?'Undo completion: ':'Complete: ')+esc(i.text)+'">'+
@@ -2255,9 +2346,9 @@ body.inactive *{animation-play-state:paused!important}
       '<button class="more-button" data-edit="'+esc(i.id)+'" aria-label="Edit intention: '+esc(i.text)+'">···</button></li>').join('');
     $('#main').innerHTML =
       '<section class="hero screen" style="'+atmStyle(a)+';'+lightStyle(composeToday())+'" aria-label="Your daily atmosphere">'+
-      '<p class="eyebrow dateline">'+esc(formatDate(today))+'</p><h1 class="heading" id="greeting">'+esc(G.message(d,today))+'</h1>'+
+      '<p class="eyebrow dateline">'+esc(formatDate(today))+'</p><h1 class="heading" id="greeting">'+esc(G.message({...d,state:'',direction:'',metrics:{}},today))+'</h1>'+
       (a.completed?'<p class="progress-caption"><span class="progress-stars" aria-hidden="true">'+'★'.repeat(Math.min(a.completed,5))+'</span> '+a.completed+(a.completed===1?' intention completed':' intentions completed')+'</p>':'')+
-      '<details class="atmosphere-key"><summary>About this light</summary><p class="atmosphere-text">'+esc(a.words)+'</p><p>'+esc(a.explanation)+'</p></details></section>'+
+      '</section>'+
       '<section class="intentions panel"><h2 class="panel__title">Today’s intentions</h2>'+
       '<form class="add-intention" id="intention-form"><label for="intention" class="sr-only">Add an intention</label>'+
       '<input id="intention" name="intention" value="'+esc(intentionDraft)+'" placeholder="One thing on your mind…" maxlength="240" autocomplete="off" required>'+
@@ -2265,13 +2356,9 @@ body.inactive *{animation-play-state:paused!important}
       '<ul class="intention-list">'+intentions+'</ul>'+
       (!d.intentions.length?'<p class="empty">Add an intention if something comes to mind.</p>':'')+'</section>'+
       focusMarkup()+
-      '<details class="check-in panel panel--tight" id="check-in" '+(db.settings.checkInOpen?'open':'')+'>'+
-      '<summary><span>Check-in</span><span class="summary-hint">Optional <b aria-hidden="true">+</b></span></summary>'+
-      '<div class="check-in-body">'+trackerMarkup(d)+shapeMarkup(d)+'<button class="text-button" id="customize">Choose what to show</button></div></details>'+
-      '<details class="note-area" '+(d.note?'open':'')+'><summary>Reflection</summary>'+
-      '<label class="sr-only" for="note">Private daily note</label><textarea id="note" maxlength="4000" placeholder="A thought, a detail, something to remember.">'+esc(d.note)+'</textarea>'+
-      '<p class="note-hint" id="note-status">Only on this device.</p></details>';
-    bindShape();
+      '<section class="note-area panel panel--tight" aria-labelledby="reflection-title"><h2 class="panel__title" id="reflection-title">Reflection</h2>'+
+      '<label class="sr-only" for="note">Private daily note</label><textarea id="note" maxlength="4000" placeholder="A thought, a lesson, a memory — or advice to remember.">'+esc(d.note)+'</textarea><p class="note-hint" id="note-status">Only on this device.</p></section>'+
+      '<details class="check-in panel panel--tight" id="check-in" '+(db.settings.checkInOpen?'open':'')+'><summary><span>Optional trackers</span><span class="summary-hint">Sleep, water & caffeine <b aria-hidden="true">+</b></span></summary><div class="check-in-body">'+trackerMarkup(d)+'<button class="text-button" id="customize">Choose what to show</button></div></details>';
     const checkIn = $('#check-in');
     checkIn.ontoggle = () => {
       if ($('#check-in') !== checkIn) return;
@@ -2313,23 +2400,6 @@ body.inactive *{animation-play-state:paused!important}
     bindTrackers();
     bindFocus();
   }
-  // Direction/rhythm/manual color, folded into the check-in itself rather than
-  // a separate "atmosphere" dialog, and tucked under one more fold — most
-  // days, mood and energy alone are plenty.
-  function shapeMarkup(d){
-    const options = (items,value) => items.map(([id,label]) => '<option value="'+id+'" '+(value===id?'selected':'')+'>'+esc(label)+'</option>').join('');
-    return '<details class="shape-more"><summary>More ways to shape today’s colors</summary>'+
-      '<label>A direction<select name="direction" id="shape-direction">'+options(G.DIRECTIONS,d.direction)+'</select></label>'+
-      '<label>A rhythm<select name="state" id="shape-state">'+options(G.RHYTHMS,d.state)+'</select></label>'+
-      '<label>Color (optional)<select name="manualHue" id="shape-hue">'+options([['','Use my direction'],['neutral','Neutral'],['sage','Sage'],['amber','Amber'],['blue','Blue'],['lavender','Lavender'],['emerald','Emerald']],d.manualHue||'')+'</select></label>'+
-      '<p class="small muted">Optional. Your mood and energy above already shape the light on their own.</p></details>';
-  }
-  function bindShape(){
-    $('#shape-direction')?.addEventListener('change',e=>{if(setDay(day=>day.direction=e.target.value))render();});
-    $('#shape-state')?.addEventListener('change',e=>{if(setDay(day=>day.state=e.target.value))render();});
-    $('#shape-hue')?.addEventListener('change',e=>{if(setDay(day=>day.manualHue=e.target.value))render();});
-  }
-
   function editIntention(id){
     const i=readDay().intentions.find(i=>i.id===id);
     openEditor('Edit intention','<label>Intention<input name="text" value="'+
@@ -2380,21 +2450,7 @@ body.inactive *{animation-play-state:paused!important}
   }
   function trackerMarkup(d){
     const m=d.metrics;
-    return db.settings.trackers.map(k=>{
-      if(k==='mood') return '<div class="tracker-line"><span>Mood</span><div class="tracker-controls mood-options">'+
-        G.MOODS.map(([value,label])=>'<button class="chip" data-mood="'+value+'" aria-pressed="'+(m.mood===value)+'">'+
-          (m.mood===value?'✓ ':'')+label+'</button>').join('')+'</div></div>';
-
-      if(k==='energy')return '<div class="tracker-line"><span>Energy</span><div class="tracker-controls">'+
-      [['low','Low'],['steady','Steady'],['bright','Bright']].map(([v,t])=>'<button class="chip" data-energy="'+
-      v+
-      '" aria-pressed="'+
-      (m.energy===v)+
-      '">'+
-      (m.energy===v?'✓ ':'')+
-      t+
-      '</button>').join('')+
-      '</div></div>';
+    return db.settings.trackers.filter(k=>['sleep','water','caffeine'].includes(k)).map(k=>{
       if(k==='sleep')return '<div class="tracker-line"><span>Last night’s sleep</span><button class="text-button" data-metric="sleep">'+
       (m.sleep===undefined?'Add hours':esc(m.sleep)+
       ' h · edit')+
@@ -2423,14 +2479,6 @@ body.inactive *{animation-play-state:paused!important}
       if(setDay(d=>{if(d.metrics.mood===b.dataset.mood)delete d.metrics.mood;else d.metrics.mood=b.dataset.mood;}))render();
     });
 
-    $$('[data-energy]').forEach(b=>b.onclick=()=>{
-      if(setDay(d=>{
-        if(d.metrics.energy===b.dataset.energy)delete d.metrics.energy;
-        else d.metrics.energy=b.dataset.energy;
-      }
-      ))render();
-    }
-    );
     $$('[data-metric]').forEach(b=>b.onclick=()=>editMetric(b.dataset.metric));
     $$('[data-add]').forEach(b=>b.onclick=()=>{
       if(b.dataset.add==='water'){
@@ -2616,9 +2664,10 @@ body.inactive *{animation-play-state:paused!important}
     }
     );
   }
+  function currentPuzzle(){return db.puzzles[pk]?.board.length===16?{...GlintV1.puzzle(pk),size:4,box:2,format:'mini-4-v1'}:G.puzzle(pk);}
   function puzzleRecord(){
     return db.puzzles[pk]||{
-      board:G.puzzle(pk).givens.slice(),ms:0,complete:false
+      board:currentPuzzle().givens.slice(),ms:0,complete:false
     }
     ;
   }
@@ -2667,25 +2716,25 @@ body.inactive *{animation-play-state:paused!important}
       });
   }
   function renderDaily() {
-    const record = puzzleRecord();
+    const record = puzzleRecord(), spec=currentPuzzle(), size=spec.size;
     $('#main').innerHTML =
       '<section class="intro daily-intro"><p class="eyebrow">'+esc(formatDate(pk,{month:'long',day:'numeric'}))+' · SHARED DAY</p>'+
-      '<h1 class="heading">Today’s puzzle'+(record.complete?' <span class="puzzle-badge">✓ Solved</span>':'')+'</h1></section><div class="daily-layout"><section class="puzzle-panel panel" aria-label="Daily miniature Sudoku">'+
-      '<div class="puzzle-top"><h2>Mini Sudoku</h2><span id="puzzle-clock" class="small muted">'+clock(record.ms)+'</span></div>'+
-      '<p class="puzzle-help" id="puzzle-help">1–4, once in each row, column and 2×2 box.</p>'+
-      '<div class="puzzle-grid" role="group" aria-label="4 by 4 Sudoku" aria-describedby="puzzle-help">'+
-      Array.from({length:16},(_,i)=>'<button class="cell" data-cell="'+i+'"></button>').join('')+'</div>'+
-      '<div class="keypad" aria-label="Enter a number">'+[1,2,3,4,0].map(n=>'<button data-number="'+n+'" aria-label="'+(n?'Enter '+n:'Clear selected cell')+'">'+(n||'⌫')+'</button>').join('')+'</div>'+
+      '<h1 class="heading">Today’s puzzle'+(record.complete?' <span class="puzzle-badge">✓ Solved</span>':'')+'</h1></section><div class="daily-layout"><section class="puzzle-panel panel" aria-label="Daily Sudoku">'+
+      '<div class="puzzle-top"><h2>'+ (size===9?'Sudoku':'Mini Sudoku · archive')+'</h2><span id="puzzle-clock" class="small muted">'+clock(record.ms)+'</span></div>'+
+      '<p class="puzzle-help" id="puzzle-help">1–'+size+', once in each row, column and '+spec.box+'×'+spec.box+' box.</p>'+
+      '<div class="puzzle-grid size-'+size+'" role="group" aria-label="'+size+' by '+size+' Sudoku" aria-describedby="puzzle-help">'+
+      Array.from({length:size*size},(_,i)=>'<button class="cell" data-cell="'+i+'"></button>').join('')+'</div>'+
+      '<div class="keypad" aria-label="Enter a number">'+[...Array.from({length:size},(_,i)=>i+1),0].map(n=>'<button data-number="'+n+'" aria-label="'+(n?'Enter '+n:'Clear selected cell')+'">'+(n||'⌫')+'</button>').join('')+'</div>'+
       '<p class="puzzle-message" id="puzzle-message" role="status"></p><div id="puzzle-complete" hidden><span aria-hidden="true">✧</span> A neat little finish.</div>'+
       '<button class="text-button" id="reset-puzzle">Clear my entries…</button>'+
-      '<details class="puzzle-notes"><summary>How it works</summary><p class="small muted">Arrow keys move between squares. Use 1–4 to enter; Backspace or Delete clears. Time counts while you’re here. The shared day changes at 3:30 AM America/Chicago, including daylight saving time. No rush.</p></details>'+
+      '<details class="puzzle-notes"><summary>How it works</summary><p class="small muted">Arrow keys move between squares. Use 1–'+size+' to enter; Backspace or Delete clears. Time counts while you’re here. The shared day changes at 3:30 AM America/Chicago, including daylight saving time. No rush.</p></details>'+
       '</section>'+discoveryMarkup()+'</div>'+otherGamesMarkup();
     bindOtherGames();
     $$('[data-cell]').forEach(button => {
       const index = Number(button.dataset.cell);
       button.onclick = () => {
         selected = index;
-        if (!G.puzzle(pk).givens[index]) startPuzzle();
+        if (!currentPuzzle().givens[index]) startPuzzle();
         paintPuzzle();
         button.focus();
       };
@@ -2694,12 +2743,12 @@ body.inactive *{animation-play-state:paused!important}
         if (moves[event.key]) {
           event.preventDefault();
           const [dy,dx] = moves[event.key];
-          const row = Math.max(0,Math.min(3,(index>>2)+dy));
-          const col = Math.max(0,Math.min(3,index%4+dx));
-          selected = row*4+col;
+          const row = Math.max(0,Math.min(size-1,Math.floor(index/size)+dy));
+          const col = Math.max(0,Math.min(size-1,index%size+dx));
+          selected = row*size+col;
           paintPuzzle();
           $('[data-cell="'+selected+'"]').focus();
-        } else if (/^[1-4]$/.test(event.key) || ['Backspace','Delete','0'].includes(event.key)) {
+        } else if ((/^[1-9]$/.test(event.key)&&Number(event.key)<=size) || ['Backspace','Delete','0'].includes(event.key)) {
           event.preventDefault();
           selected = index;
           enterNumber(Number(event.key)||0);
@@ -2711,7 +2760,7 @@ body.inactive *{animation-play-state:paused!important}
       if (puzzleRecord().complete) return;
       if (await confirmAction('A fresh look?','Clear only your entries. Your elapsed time stays.','Clear entries')) {
         flushPuzzle();
-        if(mutate(data => data.puzzles[pk] = {board:G.puzzle(pk).givens.slice(),ms:data.puzzles[pk]?.ms||0,complete:false})) {
+        if(mutate(data => data.puzzles[pk] = {board:currentPuzzle().givens.slice(),ms:data.puzzles[pk]?.ms||0,complete:false})) {
           selected = -1; paintPuzzle();
         }
       }
@@ -2719,7 +2768,7 @@ body.inactive *{animation-play-state:paused!important}
     paintPuzzle();
   }
   function paintPuzzle() {
-    const record = puzzleRecord(), p = G.puzzle(pk);
+    const record = puzzleRecord(), p = currentPuzzle();
     const firstEditable = p.givens.findIndex(n=>!n);
     let anyConflict = false;
     $$('[data-cell]').forEach(button => {
@@ -2730,7 +2779,7 @@ body.inactive *{animation-play-state:paused!important}
       button.textContent = n || '';
       button.className = 'cell'+(p.givens[i]?' given':'')+(selected===i?' selected':'')+(conflict?' conflict':'');
       button.setAttribute('tabindex',i===(selected<0?firstEditable:selected)?'0':'-1');
-      button.setAttribute('aria-label','Row '+((i>>2)+1)+', column '+(i%4+1)+': '+(n||'empty')+(p.givens[i]?', fixed clue':'')+(conflict?', conflict':''));
+      button.setAttribute('aria-label','Row '+(Math.floor(i/p.size)+1)+', column '+(i%p.size+1)+': '+(n||'empty')+(p.givens[i]?', fixed clue':'')+(conflict?', conflict':''));
       button.setAttribute('aria-disabled',String(!!p.givens[i]||record.complete));
     });
     $$('[data-number]').forEach(button=>button.disabled=record.complete);
@@ -2740,7 +2789,7 @@ body.inactive *{animation-play-state:paused!important}
   }
 
   function enterNumber(n){
-    const p=G.puzzle(pk);
+    const p=currentPuzzle();
     if(selected<0){
       toast('Choose an empty square first.');
       return;
@@ -2781,7 +2830,7 @@ body.inactive *{animation-play-state:paused!important}
     for(let n=1;
     n<=count;
     n++){
-      const k=G.dayKey(new Date(year,mon,n)),d=db.days[k],c=G.composition(d||G.blankDay(),k,d?.hour??13),game=db.puzzles[k]||db.legacyPuzzles[k]||db.gameResults[k];
+      const k=G.dayKey(new Date(year,mon,n)),d=db.days[k],c=G.historyComposition(d||G.blankDay(),k,d?.hour??13),game=db.puzzles[k]||db.legacyPuzzles[k]||db.gameResults[k];
       tiles+='<button class="day-tile '+
       (d?'recorded ':'')+
       (k===today?'today':'')+
@@ -2790,7 +2839,7 @@ body.inactive *{animation-play-state:paused!important}
       '" data-history="'+
       k+
       '" aria-label="'+
-      esc(formatDate(k))+
+      esc(formatDate(k))+(d?.note?' · Reflection: '+esc(d.note.slice(0,80)):'')+
       '. '+
       (d?esc(c.words):'No personal entries.')+(game?' · Puzzle recorded.':'')+
       '" aria-pressed="'+
@@ -2802,20 +2851,22 @@ body.inactive *{animation-play-state:paused!important}
       '</button>';
     }
     const d=readDay(historySelected),has=!!db.days[historySelected],p=db.puzzles[historySelected],legacy=db.legacyPuzzles[historySelected];
-    const detailComposition=G.composition(d,historySelected,d.hour??13,[],!!p?.complete);
-    $('#main').innerHTML='<section class="intro"><p class="eyebrow">YOUR DAYS, AS THEY WERE</p><h1 class="heading">History</h1><p class="muted">Your entries, by day.</p></section><div class="history-head panel__title"><button id="prev-month" class="icon-button" aria-label="Previous month">‹</button><h2>'+
+    const detailComposition=G.historyComposition(d,historySelected,d.hour??13);
+    const reflections=Object.keys(db.days).filter(k=>db.days[k].note.trim()).sort().reverse().slice(0,5);
+    const journal=reflections.length?'<section class="reflection-index"><h2>Recent reflections</h2>'+reflections.map(k=>'<button class="reflection-link" data-history="'+k+'"><small>'+esc(formatDate(k))+'</small>'+esc(db.days[k].note.slice(0,100))+'</button>').join('')+'</section>':'';
+    $('#main').innerHTML='<section class="intro"><p class="eyebrow">YOUR DAYS, AS THEY WERE</p><h1 class="heading">History</h1><p class="muted">Your entries, by day.</p></section>'+journal+'<div class="history-head panel__title"><button id="prev-month" class="icon-button" aria-label="Previous month">‹</button><h2>'+
     esc(first.toLocaleDateString(undefined,{
       month:'long',year:'numeric'
     }
     ))+
     '</h2><button id="next-month" class="icon-button" aria-label="Next month">›</button></div><div class="calendar month-grid panel" aria-label="Personal history calendar">'+
     tiles+
-    '</div><p class="small muted">A small mark means you left an entry. Colors describe your day, never a score. Shared puzzles use the Chicago day.</p><section class="history-detail panel"><p class="eyebrow">'+
+    '</div><p class="small muted">A small mark means you left an entry. Your reflections and entries stay here. Older artwork is preserved. Shared puzzles use the Chicago day.</p><section class="history-detail panel"><p class="eyebrow">'+
     esc(formatDate(historySelected).toUpperCase())+
     '</p>'+
-    (has?'<div class="day-artwork" aria-hidden="true" style="'+atmStyle(detailComposition)+';'+lightStyle(detailComposition)+'"><div class="art-layer">'+artworkMarkup(detailComposition)+'</div></div>':'')+
+    (has&&d.artVersion==='legacy'?'<details class="historical-art"><summary>Earlier artwork</summary><div class="day-artwork" aria-hidden="true" style="'+atmStyle(detailComposition)+';'+lightStyle(detailComposition)+'"><div class="art-layer">'+artworkMarkup(detailComposition)+'</div></div></details>':'')+
     '<h3>'+
-    (has?esc(detailComposition.words):'No personal entries.')+
+    (d.note?'Reflection':has?'Your day':'No personal entries.')+
     '</h3>'+
     (!has?'<p class="muted small">No personal entries. Nothing missing.</p>':'')+
     '<ul>'+
@@ -2846,12 +2897,13 @@ body.inactive *{animation-play-state:paused!important}
     ' · '+
     duration(s.ms)).join('<br>')+
     '</p>':'')+
-    (p?'<p class="small muted">Chicago-day puzzle: '+
+    (p?'<p class="small muted">Chicago-day '+(p.board.length===81?'9×9':'4×4')+' puzzle: '+
     (p.complete?'Completed · '+
     clock(p.ms):'Visited, left open')+
     '</p>':'')+
     (has?'<button id="delete-day" class="text-button">Delete this day’s personal entries…</button>':'')+
     '</section>';
+    if(p){const snapshot=document.createElement('details');snapshot.className='saved-puzzle';snapshot.innerHTML='<summary>View recorded '+(p.board.length===81?'9×9':'4×4')+' puzzle</summary><div class="archive-grid '+(p.board.length===81?'size-9':'')+'">'+p.board.map(n=>'<span>'+esc(n||'·')+'</span>').join('')+'</div>';$('.history-detail').append(snapshot);}
     const external=db.gameResults[historySelected];
     if(external){
       const box=document.createElement('div');box.className='history-games';
@@ -2859,6 +2911,7 @@ body.inactive *{animation-play-state:paused!important}
       $('.history-detail').append(box);
       $$('[data-history-game]').forEach(b=>b.onclick=()=>editGame(b.dataset.historyGame,historySelected));
     }
+    if(d.note){const reflection=$('.history-note');if(reflection)$('.history-detail h3').after(reflection);}
     if (legacy) {
       const archive = document.createElement('p');
       archive.className = 'small muted legacy-result';
@@ -2932,7 +2985,7 @@ body.inactive *{animation-play-state:paused!important}
     $('#title-name').checked=db.settings.titleName!==false;
     $('#theme').value=db.settings.theme;
     $('#retention').value=String(db.settings.retention);
-    $('#tracker-settings').innerHTML=['energy','mood','sleep','water','caffeine'].map(k=>'<label><input type="checkbox" value="'+
+    $('#tracker-settings').innerHTML=['sleep','water','caffeine'].map(k=>'<label><input type="checkbox" value="'+
     k+
     '" '+
     (db.settings.trackers.includes(k)?'checked':'')+
@@ -2961,7 +3014,7 @@ body.inactive *{animation-play-state:paused!important}
     }
   }
   function migrationBackup() {
-    try { return localStorage.getItem(KEY+'.pre-release')||localStorage.getItem(KEY+'.pre-unified')||localStorage.getItem(KEY+'.pre-rc2'); } catch { return null; }
+    try { return localStorage.getItem(KEY+'.pre-journal')||localStorage.getItem(KEY+'.pre-release')||localStorage.getItem(KEY+'.pre-unified')||localStorage.getItem(KEY+'.pre-rc2'); } catch { return null; }
   }
   $('#export-rc1').onclick = () => {
     const raw = migrationBackup();
@@ -2971,7 +3024,7 @@ body.inactive *{animation-play-state:paused!important}
     if (await confirmAction('Remove the local migration backup?',
       'This deletes the original copy currently offered for export. Any other retained original stays available. Your current days stay. Export the original first if you want to keep it.',
       'Remove backup')) {
-      try { const key=localStorage.getItem(KEY+'.pre-release')!==null?KEY+'.pre-release':localStorage.getItem(KEY+'.pre-unified')!==null?KEY+'.pre-unified':KEY+'.pre-rc2'; localStorage.removeItem(key); $('#migration-backup-info').hidden=!migrationBackup(); toast('Local migration backup removed.'); }
+      try { const key=localStorage.getItem(KEY+'.pre-journal')!==null?KEY+'.pre-journal':localStorage.getItem(KEY+'.pre-release')!==null?KEY+'.pre-release':localStorage.getItem(KEY+'.pre-unified')!==null?KEY+'.pre-unified':KEY+'.pre-rc2'; localStorage.removeItem(key); $('#migration-backup-info').hidden=!migrationBackup(); toast('Local migration backup removed.'); }
       catch { toast('The browser could not remove this backup.'); }
     }
   };
@@ -2986,7 +3039,7 @@ body.inactive *{animation-play-state:paused!important}
   $('#game-settings').onchange=()=>{if(mutate(d=>d.settings.games=$$('#game-settings input:checked').map(i=>i.value)))render();};
   $('#title-name').onchange=e=>{if(mutate(d=>d.settings.titleName=e.target.checked))updateTitle();};
   $('#tracker-settings').onchange=()=>{
-    if(mutate(d=>d.settings.trackers=$$('#tracker-settings input:checked').map(i=>i.value)))render();
+    if(mutate(d=>d.settings.trackers=[...d.settings.trackers.filter(k=>['energy','mood'].includes(k)),...$$('#tracker-settings input:checked').map(i=>i.value)]))render();
   }
   ;
   $('#retention').onchange=e=>{
@@ -3076,7 +3129,7 @@ body.inactive *{animation-play-state:paused!important}
       }
       )){
         puzzleStarted=null;
-        try { if(storageWorks){localStorage.removeItem(KEY+'.pre-rc2');localStorage.removeItem(KEY+'.pre-unified');localStorage.removeItem(KEY+'.pre-release');} }
+        try { if(storageWorks){localStorage.removeItem(KEY+'.pre-rc2');localStorage.removeItem(KEY+'.pre-unified');localStorage.removeItem(KEY+'.pre-release');localStorage.removeItem(KEY+'.pre-journal');} }
         catch { storageAlert('Current entries were cleared, but the browser could not remove the original pre-upgrade migration backup.'); }
         render();
         $('#settings').close();

@@ -642,6 +642,33 @@ body.inactive *{animation-play-state:paused!important}
 .external-game{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:12px;overflow-wrap:anywhere}
 .external-game+.external-game{border-top:1px solid var(--hairline)}
 @media(max-width:350px){.keypad{gap:5px}}
+/* Quiet journal revision: the original V1 surfaces remain; only clock lighting
+   paints the current canvas. Historic generative artwork stays in History. */
+body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear}
+.atmosphere__glow{opacity:.55;background:radial-gradient(70% 55% at 20% 0%,var(--clock-first,var(--neutral-glow)),transparent 65%),radial-gradient(65% 55% at 100% 24%,var(--clock-second,var(--neutral-glow)),transparent 68%);filter:none;animation:none!important;transition:background 20s linear}
+.atmosphere:before,.atmosphere:after,.atmosphere__glow:before,.atmosphere__glow:after,.atmosphere__horizon{display:none}
+#ambient .art-layer{display:none}
+.note-area.panel{padding:20px 24px}
+.note-area textarea{margin-top:0;min-height:95px;background:transparent;border:0;border-radius:0;padding:3px 0;font-size:15px;line-height:1.6}
+.note-area textarea:focus-visible{outline:2px solid var(--fg-soft);outline-offset:5px}
+.note-area .note-hint{margin-top:6px}
+.note-area .panel__title{margin-bottom:10px}
+.historical-art summary{font-size:12px;color:var(--fg-soft);cursor:pointer;margin:0 0 14px}
+.reflection-index{padding:0 4px 20px}
+.reflection-index h2{font-size:13px;font-family:var(--font-ui)}
+.reflection-link{display:block;background:none;border:0;border-bottom:1px solid var(--hairline);padding:10px 0;width:100%;text-align:left;color:var(--fg);font-size:13px;line-height:1.6;cursor:pointer}
+.reflection-link small{display:block;color:var(--fg-soft);font-size:11px}
+.clock-art{position:absolute;inset:0;background:radial-gradient(ellipse at 25% 10%,var(--art-first),transparent 70%),radial-gradient(ellipse at 90% 80%,var(--art-second),transparent 70%);opacity:.8}
+.puzzle-grid.size-9{grid-template-columns:repeat(9,minmax(0,1fr));max-width:396px;gap:1px;padding:2px;border-radius:6px;background:var(--hairline-strong)}
+.size-9 .cell{border-radius:0;font-size:clamp(16px,4.5vw,23px);margin:0;line-height:1;padding:0}
+.size-9 .cell:nth-child(3n):not(:nth-child(9n)){border-right:2px solid var(--hairline-strong)}
+.size-9 .cell:nth-child(n+19):nth-child(-n+27),.size-9 .cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--hairline-strong)}
+.size-9~.keypad{display:grid;grid-template-columns:repeat(5,44px);gap:7px;justify-content:center}
+@media(prefers-reduced-motion:reduce){body,.atmosphere__glow{transition:none!important}}
+.note-area textarea::placeholder{color:var(--fg-soft);opacity:1}
+.archive-grid.size-9{grid-template-columns:repeat(9,1fr);max-width:340px}
+.archive-grid.size-9 span{padding:5px 0;font-size:13px}
+.saved-puzzle{margin:12px 0;font-size:12px;color:var(--fg-soft)}
 
 .columns{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:30px 0}.demo-challenge{padding:24px 0;border-top:1px solid var(--line)}.demo-challenge fieldset{display:grid;gap:15px}.demo-challenge label{display:block;font-size:12px}.demo-challenge input:not([type=checkbox]),.demo-challenge select{display:block;width:100%;max-width:100%;padding:10px;margin:6px 0;background:var(--surface);border:1px solid var(--line);border-radius:6px}.demo-challenge ul{font-size:13px}@media(max-width:560px){.columns{grid-template-columns:1fr}}</style><body><div id="app" class="shell"><header class="topbar"><span class="brand"><span>glint</span></span><span class="small muted">ISOLATED LOCAL DEMO</span></header><main><section class="intro"><p class="eyebrow">SCENARIO G · FICTIONAL PEOPLE</p><h1>A little presence.</h1><p class="muted">An in-memory demonstration. No accounts, server, messages or uploads. Refresh to reset.</p></section><div class="button-row"><button class="button primary" id="run">Connect Amina & Sam</button><button class="button" id="share" disabled>Share “Studying”</button><button class="button" id="age" disabled>View five hours later</button><button class="button" id="revoke" disabled>Revoke sharing</button><button class="button" id="block" disabled>Block connection</button></div><div class="columns"><section class="panel"><h2><span class="friend-glint" aria-hidden="true"></span>Amina</h2><div id="amina"></div></section><section class="panel"><h2>Sam’s view</h2><div id="sam"></div></section></div><p id="demo-status" role="status" class="muted"></p><p class="small muted">Circle membership permits seeing member names. It does not grant access to a person’s status. Only an accepted friendship grants access to explicitly shared fields in this design. Invitations are one-use and expire; codes here are demonstration data.</p><section class="demo-challenge panel"><h2>A circle challenge</h2><p class="small muted">Recreation only, entered by hand. No external game account or integration. Results are shared with participating members of the Study group.</p>
 <fieldset id="challenge-form" disabled>
@@ -936,16 +963,41 @@ body.inactive *{animation-play-state:paused!important}
 }
 );
 
+/* Deterministic beginner Sudoku. Original generator; no external puzzle library. */
+(function(root,factory){const api=factory(typeof module==='object'?require('./legacy-v1.js'):root.GlintV1);if(typeof module==='object')module.exports=api;else root.Glint9=api;})(typeof globalThis!=='undefined'?globalThis:this,function(V1){
+ 'use strict';
+ const peers=Array.from({length:81},(_,i)=>Array.from({length:81},(_,j)=>j).filter(j=>j!==i&&(Math.floor(i/9)===Math.floor(j/9)||i%9===j%9||Math.floor(i/27)===Math.floor(j/27)&&Math.floor(i%9/3)===Math.floor(j%9/3))));
+ function candidates(board,i){let used=0;for(const j of peers[i])if(board[j])used|=1<<board[j];return [1,2,3,4,5,6,7,8,9].filter(n=>!(used&(1<<n)));}
+ function validComplete(b){return Array.isArray(b)&&b.length===81&&b.every((n,i)=>Number.isInteger(n)&&n>=1&&n<=9&&peers[i].every(j=>b[j]!==n));}
+ function consistent(b){return Array.isArray(b)&&b.length===81&&b.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=9&&(!n||peers[i].every(j=>b[j]!==n)));}
+ function logical(board){const b=board.slice();let steps=0;if(!consistent(b))return {solved:false,board:b,steps};let changed=true;while(changed){changed=false;for(let i=0;i<81;i++)if(!b[i]){const options=candidates(b,i);if(!options.length)return {solved:false,board:b,steps};if(options.length===1){b[i]=options[0];changed=true;steps++;}}}return {solved:validComplete(b),board:b,steps};}
+ function solutions(board,limit=2){let count=0,first=null;if(!consistent(board))return {count,first};const b=board.slice();function solve(){if(count>=limit)return;let target=-1,opts;for(let i=0;i<81;i++)if(!b[i]){const c=candidates(b,i);if(!c.length)return;if(!opts||c.length<opts.length){target=i;opts=c;if(c.length===1)break;}}if(target<0){count++;if(!first)first=b.slice();return;}for(const n of opts){b[target]=n;solve();b[target]=0;}}solve();return {count,first};}
+ function shuffle(values,r){const a=values.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+ const cache=new Map();
+ function puzzle(key){if(cache.has(key))return JSON.parse(JSON.stringify(cache.get(key)));const r=V1.rng(V1.dateIndex(key)^0x39474c54),digits=shuffle([1,2,3,4,5,6,7,8,9],r),groups=[0,1,2];
+ const rows=shuffle(groups,r).flatMap(g=>shuffle([g*3,g*3+1,g*3+2],r)),cols=shuffle(groups,r).flatMap(g=>shuffle([g*3,g*3+1,g*3+2],r));
+ const solution=rows.flatMap(y=>cols.map(x=>digits[(y*3+Math.floor(y/3)+x)%9]));const givens=solution.slice();let clues=81;
+ for(const i of shuffle(Array.from({length:81},(_,i)=>i),r)){const old=givens[i];givens[i]=0;if(!logical(givens).solved)givens[i]=old;else clues--;if(clues<=44)break;}
+ const check=logical(givens);if(!check.solved||!validComplete(solution)||check.board.some((n,i)=>n!==solution[i]))throw Error('Puzzle verification failed.');
+ const out={key,format:'classic-9-v1',size:9,box:3,givens,solution};if(cache.size>=64)cache.delete(cache.keys().next().value);cache.set(key,out);return JSON.parse(JSON.stringify(out));}
+ return {puzzle,candidates,validComplete,solutions,logical};
+});
+
 /* Glint: pure rules. The v1 puzzle algorithm remains frozen in legacy-v1.js. */
 (function (root, factory) {
-  const api = factory(typeof module === 'object' ? require('./legacy-v1.js') : root.GlintV1);
+  const api = factory(typeof module === 'object' ? require('./legacy-v1.js') : root.GlintV1, typeof module === 'object' ? require('./sudoku9.js') : root.Glint9);
   if (typeof module === 'object') module.exports = api;
   else root.Glint = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (V1) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (V1, Nine) {
   'use strict';
-  const VERSION = 4;
-  const {dayKey, dateIndex, rng, puzzle, candidates, solutions, validComplete, elapsed} = V1;
+  const VERSION = 5;
+  const {dayKey, dateIndex, rng, elapsed} = V1;
   const clamp01 = n => Math.max(0, Math.min(1, n));
+  const SUDOKU_TRANSITION='2027-01-02';
+  const puzzle=key=>key>=SUDOKU_TRANSITION?Nine.puzzle(key):{...V1.puzzle(key),size:4,box:2,format:'mini-4-v1'};
+  const candidates=(b,i)=>b.length===81?Nine.candidates(b,i):V1.candidates(b,i);
+  const solutions=(b,limit=2)=>b.length===81?Nine.solutions(b,limit):V1.solutions(b,limit);
+  const validComplete=b=>b.length===81?Nine.validComplete(b):V1.validComplete(b);
   const RESET = Object.freeze({zone: 'America/Chicago', hour: 3, minute: 30, policy: 'chicago-0330-v1'});
   const chicago = new Intl.DateTimeFormat('en-US', {
     timeZone: RESET.zone, year: 'numeric', month: '2-digit', day: '2-digit',
@@ -969,13 +1021,13 @@ body.inactive *{animation-play-state:paused!important}
     ['content', 'Content'], ['hopeful', 'Hopeful'], ['excited', 'Excited'], ['calm', 'Calm'], ['quiet', 'Quiet'], ['sad', 'Sad'], ['unsure', 'Unsure'], ['heavy', 'Heavy']
   ]);
   function blankDay() {
-    return {intentions: [], metrics: {}, state: '', direction: '', manualHue: '', note: '', sessions: [], hour: null};
+    return {intentions: [], metrics: {}, state: '', direction: '', manualHue: '', note: '', sessions: [], hour: null, artVersion: 'clock-v1'};
   }
   function empty() {
     return {
       version: VERSION, contentPolicy: RESET.policy, days: {}, puzzles: {}, legacyPuzzles: {}, sourceArchives: [], gameResults: {},
       active: null,
-      settings: {theme: 'auto', retention: 0, trackers: ['energy', 'mood', 'sleep', 'water', 'caffeine'], checkInOpen: false, games: [], titleName: true}
+      settings: {theme: 'auto', retention: 0, trackers: ['sleep', 'water', 'caffeine'], checkInOpen: false, games: [], titleName: true}
     };
   }
   function atmosphere(day) {
@@ -1084,6 +1136,27 @@ body.inactive *{animation-play-state:paused!important}
       energy: a.energy, brightness: a.brightness, progress: a.progress,
       completed: a.completed, moving: a.moving, words: a.words, explanation: a.explanation};
   }
+  // New artwork is only a local-clock palette; legacy composition remains for history.
+  function clockPalette(hour, dark=false){
+    const stops=[
+      [0,['#dce2ed','#b5c7de','#d1c8e2'],['#0b1220','#253f5d','#343054']],
+      [5,['#ececf0','#cbdcd6','#e4d5c4'],['#131b27','#385649','#554736']],
+      [8,['#f7f4ed','#cee4dc','#ebdcc7'],['#192126','#3d6155','#5c4e38']],
+      [12,['#f7f5ef','#cce5e3','#eee2c5'],['#1a2429','#365c5d','#56563d']],
+      [17,['#f4eee8','#e7c9ad','#d6c9df'],['#231f29','#75503b','#484265']],
+      [20,['#e8e6ed','#d6c5cb','#bbcce1'],['#171b2b','#504157','#2f496c']],
+      [24,['#dce2ed','#b5c7de','#d1c8e2'],['#0b1220','#253f5d','#343054']]
+    ];
+    const h=Math.max(0,Math.min(24,hour));let i=0;while(i<stops.length-2&&h>=stops[i+1][0])i++;
+    const a=stops[i],b=stops[i+1],x=(h-a[0])/(b[0]-a[0]),t=x*x*(3-2*x),mode=dark?2:1;
+    const blend=(left,right)=>'#'+[1,3,5].map(j=>Math.round(parseInt(left.slice(j,j+2),16)*(1-t)+parseInt(right.slice(j,j+2),16)*t).toString(16).padStart(2,'0')).join('');
+    return {bg:blend(a[mode][0],b[mode][0]),first:blend(a[mode][1],b[mode][1]),second:blend(a[mode][2],b[mode][2])};
+  }
+  function clockComposition(day,key,hour){
+    const completed=day.intentions.filter(i=>i.done).length;
+    return {artVersion:'clock-v1',hour:hour??13,blobs:[],ribbons:[],light:{...daylightHour(hour??13),luminosity:1,saturation:1,softness:1.8,drift:40,water:0,caffeine:0,puzzle:0},primary:'neutral',secondary:'neutral',energy:.78,brightness:1,completed,progress:completed?Math.min(.7,.56+.14*(1-Math.exp(-(completed-1)/2))):0,moving:false,words:completed+' intentions completed',explanation:''};
+  }
+  const historyComposition=(day,key,hour)=>day.artVersion==='clock-v1'?clockComposition(day,key,hour):composition(day,key,hour);
   // Same complete/value/elapsedMs vocabulary as the recreational social mock.
   function gameResult(game, raw) {
     assert(['wordle','krillion'].includes(game),'Unknown game.');
@@ -1101,7 +1174,19 @@ body.inactive *{animation-play-state:paused!important}
     return {policy:'local-date-v1',complete:raw.complete,value,elapsedMs,text};
   }
   function validatedPuzzles(records) {
-    return V1.validate({...V1.empty(), puzzles: records || {}}).puzzles;
+    assert(records && typeof records==='object'&&!Array.isArray(records)&&Object.keys(records).length<=20000,'Invalid puzzles.');
+    const out={};
+    for(const [key,r] of Object.entries(records)){
+      assert(validDate(key)&&r&&Array.isArray(r.board),'Invalid puzzle record.');
+      if(r.board.length===16){Object.assign(out,V1.validate({...V1.empty(),puzzles:{[key]:r}}).puzzles);continue;}
+      const p=puzzle(key);
+      assert(p.size===9&&r.board.length===81&&r.board.every(n=>Number.isInteger(n)&&n>=0&&n<=9),'Invalid classic board.');
+      assert(p.givens.every((n,i)=>!n||r.board[i]===n),'Changed fixed clue.');
+      assert(Number.isFinite(r.ms)&&r.ms>=0&&r.ms<=604800000&&typeof r.complete==='boolean'&&(!r.complete||Nine.validComplete(r.board)),'Invalid classic result.');
+      assert(r.format===undefined||r.format==='classic-9-v1','Unknown puzzle format.');
+      out[key]={board:r.board.slice(),ms:r.ms,complete:r.complete,format:'classic-9-v1'};
+    }
+    return out;
   }
   function validate(raw) {
     assert(raw && typeof raw === 'object' && !Array.isArray(raw), 'Expected a Glint backup object.');
@@ -1123,6 +1208,8 @@ body.inactive *{animation-play-state:paused!important}
       assert(DIRECTIONS.some(s => s[0] === (day.direction || '')), 'Invalid direction.');
       assert(['','neutral','sage','amber','blue','lavender','peach','emerald'].includes(day.manualHue || ''),'Invalid chosen color.');
       clean.manualHue = day.manualHue || '';
+      assert(['legacy','clock-v1'].includes(day.artVersion||'legacy'),'Unknown artwork version.');
+      clean.artVersion=day.artVersion||'legacy';
       clean.state = day.state || '';
       clean.direction = day.direction || '';
       assert(shortText(day.note || '', 4000), 'Note is too long.');
@@ -1164,8 +1251,8 @@ body.inactive *{animation-play-state:paused!important}
       out.gameResults[key]={};
       for(const [game,result] of Object.entries(records))out.gameResults[key][game]=gameResult(game,result);
     }
-    out.puzzles = validatedPuzzles(raw.puzzles);
-    out.legacyPuzzles = validatedPuzzles(raw.legacyPuzzles);
+    out.puzzles = validatedPuzzles(raw.puzzles || {});
+    out.legacyPuzzles = V1.validate({...V1.empty(),puzzles:raw.legacyPuzzles||{}}).puzzles;
     const s = raw.settings || {};
     assert(['auto', 'light', 'dark'].includes(s.theme || 'auto'), 'Invalid theme.');
     assert([0, 7, 30].includes(s.retention || 0), 'Invalid retention.');
@@ -1186,17 +1273,18 @@ body.inactive *{animation-play-state:paused!important}
   function migrate(raw) {
     assert(raw && typeof raw === 'object', 'Unreadable backup. Nothing was overwritten.');
     if (raw.version === VERSION) return validate(raw);
+    if (raw.version === 4) return validate({...raw,version:VERSION});
     if (raw.version === 3) return validate({...raw,version:VERSION});
     if (raw.version === 2) {
       if(raw.settings?.hiddenTrackers || Object.values(raw.days || {}).some(d=>d?.trackers || d?.focus))
         throw Error('This is a Claude export. Use the reviewed import path.');
-      return validate({...raw,version:VERSION,sourceArchives:[]});
+      return validate({...raw,days:Object.fromEntries(Object.entries(raw.days||{}).map(([k,d])=>[k,{...d,artVersion:'legacy'}])),version:VERSION,sourceArchives:[]});
     }
     if (raw.version === 1) {
       if(raw.settings?.hiddenTrackers || Object.values(raw.days || {}).some(d=>d?.trackers || d?.focus))
         throw Error('This is a Claude export. Use the reviewed import path.');
       const legacy = V1.validate(raw), next = empty();
-      for (const [key, value] of Object.entries(legacy.days)) next.days[key] = {...value, direction: '', manualHue: ''};
+      for (const [key, value] of Object.entries(legacy.days)) next.days[key] = {...value, direction: '', manualHue: '',artVersion:'legacy'};
       next.legacyPuzzles = legacy.puzzles;
       next.active = legacy.active;
       next.settings = {...legacy.settings, checkInOpen: false, games: []};
@@ -1217,7 +1305,7 @@ body.inactive *{animation-play-state:paused!important}
     return entries[((index%entries.length)+entries.length)%entries.length];
   }
   return {
-    VERSION, RESET, DIRECTIONS, RHYTHMS, MOODS, VOICE, dayKey, puzzleKey, dateIndex, rng, puzzle, candidates,
+    VERSION, RESET, SUDOKU_TRANSITION, clockPalette, clockComposition, historyComposition, DIRECTIONS, RHYTHMS, MOODS, VOICE, dayKey, puzzleKey, dateIndex, rng, puzzle, candidates,
     solutions, validComplete, blankDay, empty, elapsed, atmosphere, daylight, daylightHour, lighting, composition,
     gameResult, message, validate, migrate, expired, discovery
   };

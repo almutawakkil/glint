@@ -31,7 +31,7 @@ assert.equal(vertices.length-edges+6,2);
 assert.equal('neveroddoreven','neveroddoreven'.split('').reverse().join(''));
 assert.equal('listen'.split('').sort().join(''),'silent'.split('').sort().join(''));
 for(let n=1;n<=100;n++)assert(Math.abs(Math.PI*(2*n)**2/(Math.PI*n*n)-4)<1e-12);
-for(let i=0;i<100;i++){const key=new Date(Date.UTC(2027,0,i+1)).toISOString().slice(0,10);assert.equal(G.puzzle(key).solution.reduce((a,b)=>a+b,0),40);}
+for(let i=0;i<100;i++){const key=new Date(Date.UTC(2027,0,i+1)).toISOString().slice(0,10);assert.equal(require('../src/legacy-v1.js').puzzle(key).solution.reduce((a,b)=>a+b,0),40);}
 });
 test('frozen historical discovery schedule and future-effective extension use the same Chicago day key',()=>{
 const old=content.slice(0,68);

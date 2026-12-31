@@ -22,7 +22,7 @@
   for(const [key,value] of Object.entries(days)){
    assert(/^\d{4}-\d{2}-\d{2}$/.test(key)&&new Date(key+'T00:00:00Z').toISOString().slice(0,10)===key,'Invalid source date.');
    assert(value&&Array.isArray(value.intentions)&&value.intentions.length<=100,'Invalid source intentions.');
-   const day=G.blankDay(),ids=new Set();
+   const day=G.blankDay(),ids=new Set();day.artVersion='legacy';
    for(const intention of value.intentions){
     assert(intention&&typeof intention.text==='string'&&intention.text.length<=240&&typeof intention.done==='boolean','Invalid source intention.');
     let id=typeof intention.id==='string'&&intention.id.length<=100?intention.id:'import-'+day.intentions.length;

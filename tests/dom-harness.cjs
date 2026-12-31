@@ -24,6 +24,7 @@ showModal(){this.attrs.open='';}
 close(){delete this.attrs.open;this.onclose?.();}
 closest(s){let n=this;while(n){if(match(n,s))return n;n=n.parent;}return null;}
 append(...nodes){for(const c of nodes){if(typeof c!=='string')c.parent=this;this.children.push(c);}}
+after(node){if(!this.parent)return;if(node.parent)node.remove();const i=this.parent.children.indexOf(this);node.parent=this.parent;this.parent.children.splice(i+1,0,node);}
 before(node){node.remove();const index=this.parent.children.indexOf(this);node.parent=this.parent;this.parent.children.splice(index,0,node);}
 replaceChildren(...c){this._text=undefined;this.children=c;}
 remove(){if(this.parent)this.parent.children=this.parent.children.filter(c=>c!==this);}
@@ -44,6 +45,7 @@ const localStorage={removeItem(k){values.delete(k);},getItem(k){if(storageDenied
 class FormData{constructor(form){this.fields=new Map(form.all.filter(n=>n.attrs.name&&(n.attrs.type!=='checkbox'||n.checked)).map(n=>[n.attrs.name,n.value]));}get(k){return this.fields.get(k)??null;}}
 const context=vm.createContext({Glint:G,GLINT_CONTENT:require('../src/content.js'),document,window,localStorage,location,history:{replaceState:(_,__,v)=>location.hash=v},navigator:{},matchMedia:()=>({matches:false,addEventListener:()=>{}}),setTimeout:()=>1,clearTimeout:()=>{},setInterval:(fn,ms)=>intervals.push({fn,ms}),requestAnimationFrame:fn=>fn(),crypto,Date:FakeDate,FormData,Event:class{constructor(type){this.type=type;}},console,Blob,URL});
 vm.runInContext(fs.readFileSync(require.resolve('../src/legacy-v1.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(require.resolve('../src/sudoku9.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(require.resolve('../src/core.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(require.resolve('../src/importers.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(require.resolve('../src/app.js'),'utf8'),context);

@@ -1,29 +1,49 @@
 {
-  "version": "1.2.0-rc.2",
-  "dataSchema": 4,
+  "version": "1.4.0-rc.1",
+  "dataSchema": 5,
   "tests": {
-    "passed": 90,
+    "passed": 120,
     "failed": 0,
     "skipped": 0
   },
-  "staticHosting": {
-    "rootAndSubpathHTTP": "passed, exact bytes",
-    "relativeResources": "passed",
-    "manifestScope": "relative ./",
-    "precacheAndUpdates": "passed in worker simulation; actual browser pending",
-    "personalData": "schema migrations and exact source backup tested; worker never mutates personal storage"
-  },
   "browser": {
-    "attempted": true,
-    "rendered": false,
-    "reason": "Missing Chromium; official download HTTP 403"
+    "rendered": true,
+    "functionalTests": 15,
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "engine": "Chromium headless via external development-only @sparticuz/chromium package",
+    "sourceSha256": "3f459ee335ede1bc3b03643be36d3cb486daa89376b6aad0de5dd23899d893fa",
+    "offlineReopen": "passed in real browser",
+    "waitingWorkerUpdatePreservesReflection": "passed in real browser",
+    "nativeInstall": "not tested",
+    "SafariFirefox": "not tested"
   },
-  "publication": "not performed",
-  "userApprovedVisualFoundation": "unchanged original V1 CSS; final light rendering pending",
+  "visual": {
+    "rendered": true,
+    "journalViews": 16,
+    "referenceViews": 4,
+    "sudokuViews": 4,
+    "historyViews": 1
+  },
+  "staticHosting": {
+    "relativePaths": "passed",
+    "offline": "real Chromium reopen passed",
+    "updates": "real waiting worker update passed",
+    "scope": "existing /glint/dist/ preserved"
+  },
+  "publication": {
+    "status": "blocked",
+    "reason": "GitHub create_branch HTTP 403 Resource not accessible by integration",
+    "localBranch": "revision/quiet-journal-sudoku",
+    "base": "ed512c7ef165b1d4766e2ca64ea5855c69b577ed",
+    "publicUrl": "https://almutawakkil.github.io/glint/",
+    "newPublicVersionVerified": false
+  },
   "packaging": {
     "extractedRebuild": "byte-identical",
-    "extractedTestsPassed": 90,
-    "implementationSha256": "63bd96989b4d0adef7fdfaf074403ef162bc2e8d057e9ee7976ed63ad1c8d6f5",
+    "extractedTestsPassed": 120,
+    "implementationSha256": "3f459ee335ede1bc3b03643be36d3cb486daa89376b6aad0de5dd23899d893fa",
     "details": "RELEASE-CONSISTENCY.json"
   }
 }

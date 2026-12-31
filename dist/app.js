@@ -75,6 +75,7 @@
       next=G.validate(next);
       const raw=JSON.stringify(next);
       if(storageWorks){
+        if(baseline && !blocked && JSON.parse(baseline).version===4 && localStorage.getItem(KEY+'.pre-journal')===null)localStorage.setItem(KEY+'.pre-journal',baseline);
         if (baseline && !blocked && JSON.parse(baseline).version === 1 && localStorage.getItem(KEY+'.pre-rc2') === null)
           localStorage.setItem(KEY+'.pre-rc2',baseline);
         if(baseline && !blocked && JSON.parse(baseline).version===2 && localStorage.getItem(KEY+'.pre-unified')===null)
@@ -107,7 +108,7 @@
     return mutate(d=>{fn(day(d));day(d).hour=new Date().getHours();});
   }
   function composeToday(){
-    return G.composition(readDay(),today,new Date().getHours()+new Date().getMinutes()/60,db.settings.trackers,!!db.puzzles[pk]?.complete);
+    return G.clockComposition(readDay(),today,new Date().getHours()+new Date().getMinutes()/60,db.settings.trackers,!!db.puzzles[pk]?.complete);
   }
   function atmStyle(c) {
     return '--hue:var(--'+c.primary+');--hue1:var(--'+c.primary+');--hue2:var(--'+c.secondary+
@@ -124,6 +125,7 @@
   // as a set of layered, blurred translucent forms inside #ambient — the full
   // canvas is the artwork, not one small decorative object.
   function artworkMarkup(c,{scale=1,ribbons=true}={}){
+    if(c.artVersion==='clock-v1'){const palette=G.clockPalette(c.hour,document.documentElement.dataset.theme==='dark');return '<i class="clock-art" style="--art-first:'+palette.first+';--art-second:'+palette.second+'"></i>';}
     const blobs=c.blobs.map(b=>'<i class="art-blob" style="--x:'+b.x+'%;--y:'+b.y+'%;--size:'+(b.size*scale)+'%;--rot:'+b.rot+'deg;--hue:var(--'+(b.hue==='primary'?c.primary:c.secondary)+')"></i>').join('');
     const bands=ribbons?c.ribbons.map(r=>'<i class="art-ribbon" style="--x:'+r.x+'%;--y:'+r.y+'%;--rot:'+r.rot+'deg;--len:'+(r.length*scale)+'%;--hue:var(--'+(r.hue==='primary'?c.primary:c.secondary)+')"></i>').join(''):'';
     return blobs+bands;
@@ -132,8 +134,10 @@
     const c=composeToday(),ambient=$('#ambient');
     ambient.setAttribute('style',atmStyle(c)+';'+lightStyle(c));
     ambient.className='atmosphere';
-    ambient.querySelector('.art-layer').innerHTML=artworkMarkup(c,{});
-    ambient.querySelector('.atmosphere__glow').className='atmosphere__glow'+((c.moving||readDay().metrics.energy)?' animate':'');
+    const date=new Date(),palette=G.clockPalette(date.getHours()+date.getMinutes()/60,document.documentElement.dataset.theme==='dark');
+    document.body.setAttribute('style','--clock-bg:'+palette.bg+';--clock-first:'+palette.first+';--clock-second:'+palette.second+';');
+    ambient.querySelector('.art-layer').innerHTML='';
+    ambient.querySelector('.atmosphere__glow').className='atmosphere__glow'+'';
     const hero=$('.hero');if(hero)hero.setAttribute('style',atmStyle(c)+';'+lightStyle(c));
     const banner=$('#active-focus-banner');
     banner.hidden=!db.active||page==='today';
@@ -254,7 +258,7 @@
   }
 
   function renderToday() {
-    const d = readDay(), a = G.atmosphere(d);
+    const d = readDay(), a = G.clockComposition(d,today,new Date().getHours());
     const intentions = d.intentions.map(i =>
       '<li class="'+(i.done?'intention-row done':'intention-row')+'"><button class="check" data-toggle="'+esc(i.id)+
       '" aria-pressed="'+i.done+'" aria-label="'+(i.done?'Undo completion: ':'Complete: ')+esc(i.text)+'">'+
@@ -262,9 +266,9 @@
       '<button class="more-button" data-edit="'+esc(i.id)+'" aria-label="Edit intention: '+esc(i.text)+'">···</button></li>').join('');
     $('#main').innerHTML =
       '<section class="hero screen" style="'+atmStyle(a)+';'+lightStyle(composeToday())+'" aria-label="Your daily atmosphere">'+
-      '<p class="eyebrow dateline">'+esc(formatDate(today))+'</p><h1 class="heading" id="greeting">'+esc(G.message(d,today))+'</h1>'+
+      '<p class="eyebrow dateline">'+esc(formatDate(today))+'</p><h1 class="heading" id="greeting">'+esc(G.message({...d,state:'',direction:'',metrics:{}},today))+'</h1>'+
       (a.completed?'<p class="progress-caption"><span class="progress-stars" aria-hidden="true">'+'★'.repeat(Math.min(a.completed,5))+'</span> '+a.completed+(a.completed===1?' intention completed':' intentions completed')+'</p>':'')+
-      '<details class="atmosphere-key"><summary>About this light</summary><p class="atmosphere-text">'+esc(a.words)+'</p><p>'+esc(a.explanation)+'</p></details></section>'+
+      '</section>'+
       '<section class="intentions panel"><h2 class="panel__title">Today’s intentions</h2>'+
       '<form class="add-intention" id="intention-form"><label for="intention" class="sr-only">Add an intention</label>'+
       '<input id="intention" name="intention" value="'+esc(intentionDraft)+'" placeholder="One thing on your mind…" maxlength="240" autocomplete="off" required>'+
@@ -272,13 +276,9 @@
       '<ul class="intention-list">'+intentions+'</ul>'+
       (!d.intentions.length?'<p class="empty">Add an intention if something comes to mind.</p>':'')+'</section>'+
       focusMarkup()+
-      '<details class="check-in panel panel--tight" id="check-in" '+(db.settings.checkInOpen?'open':'')+'>'+
-      '<summary><span>Check-in</span><span class="summary-hint">Optional <b aria-hidden="true">+</b></span></summary>'+
-      '<div class="check-in-body">'+trackerMarkup(d)+shapeMarkup(d)+'<button class="text-button" id="customize">Choose what to show</button></div></details>'+
-      '<details class="note-area" '+(d.note?'open':'')+'><summary>Reflection</summary>'+
-      '<label class="sr-only" for="note">Private daily note</label><textarea id="note" maxlength="4000" placeholder="A thought, a detail, something to remember.">'+esc(d.note)+'</textarea>'+
-      '<p class="note-hint" id="note-status">Only on this device.</p></details>';
-    bindShape();
+      '<section class="note-area panel panel--tight" aria-labelledby="reflection-title"><h2 class="panel__title" id="reflection-title">Reflection</h2>'+
+      '<label class="sr-only" for="note">Private daily note</label><textarea id="note" maxlength="4000" placeholder="A thought, a lesson, a memory — or advice to remember.">'+esc(d.note)+'</textarea><p class="note-hint" id="note-status">Only on this device.</p></section>'+
+      '<details class="check-in panel panel--tight" id="check-in" '+(db.settings.checkInOpen?'open':'')+'><summary><span>Optional trackers</span><span class="summary-hint">Sleep, water & caffeine <b aria-hidden="true">+</b></span></summary><div class="check-in-body">'+trackerMarkup(d)+'<button class="text-button" id="customize">Choose what to show</button></div></details>';
     const checkIn = $('#check-in');
     checkIn.ontoggle = () => {
       if ($('#check-in') !== checkIn) return;
@@ -320,23 +320,6 @@
     bindTrackers();
     bindFocus();
   }
-  // Direction/rhythm/manual color, folded into the check-in itself rather than
-  // a separate "atmosphere" dialog, and tucked under one more fold — most
-  // days, mood and energy alone are plenty.
-  function shapeMarkup(d){
-    const options = (items,value) => items.map(([id,label]) => '<option value="'+id+'" '+(value===id?'selected':'')+'>'+esc(label)+'</option>').join('');
-    return '<details class="shape-more"><summary>More ways to shape today’s colors</summary>'+
-      '<label>A direction<select name="direction" id="shape-direction">'+options(G.DIRECTIONS,d.direction)+'</select></label>'+
-      '<label>A rhythm<select name="state" id="shape-state">'+options(G.RHYTHMS,d.state)+'</select></label>'+
-      '<label>Color (optional)<select name="manualHue" id="shape-hue">'+options([['','Use my direction'],['neutral','Neutral'],['sage','Sage'],['amber','Amber'],['blue','Blue'],['lavender','Lavender'],['emerald','Emerald']],d.manualHue||'')+'</select></label>'+
-      '<p class="small muted">Optional. Your mood and energy above already shape the light on their own.</p></details>';
-  }
-  function bindShape(){
-    $('#shape-direction')?.addEventListener('change',e=>{if(setDay(day=>day.direction=e.target.value))render();});
-    $('#shape-state')?.addEventListener('change',e=>{if(setDay(day=>day.state=e.target.value))render();});
-    $('#shape-hue')?.addEventListener('change',e=>{if(setDay(day=>day.manualHue=e.target.value))render();});
-  }
-
   function editIntention(id){
     const i=readDay().intentions.find(i=>i.id===id);
     openEditor('Edit intention','<label>Intention<input name="text" value="'+
@@ -387,21 +370,7 @@
   }
   function trackerMarkup(d){
     const m=d.metrics;
-    return db.settings.trackers.map(k=>{
-      if(k==='mood') return '<div class="tracker-line"><span>Mood</span><div class="tracker-controls mood-options">'+
-        G.MOODS.map(([value,label])=>'<button class="chip" data-mood="'+value+'" aria-pressed="'+(m.mood===value)+'">'+
-          (m.mood===value?'✓ ':'')+label+'</button>').join('')+'</div></div>';
-
-      if(k==='energy')return '<div class="tracker-line"><span>Energy</span><div class="tracker-controls">'+
-      [['low','Low'],['steady','Steady'],['bright','Bright']].map(([v,t])=>'<button class="chip" data-energy="'+
-      v+
-      '" aria-pressed="'+
-      (m.energy===v)+
-      '">'+
-      (m.energy===v?'✓ ':'')+
-      t+
-      '</button>').join('')+
-      '</div></div>';
+    return db.settings.trackers.filter(k=>['sleep','water','caffeine'].includes(k)).map(k=>{
       if(k==='sleep')return '<div class="tracker-line"><span>Last night’s sleep</span><button class="text-button" data-metric="sleep">'+
       (m.sleep===undefined?'Add hours':esc(m.sleep)+
       ' h · edit')+
@@ -430,14 +399,6 @@
       if(setDay(d=>{if(d.metrics.mood===b.dataset.mood)delete d.metrics.mood;else d.metrics.mood=b.dataset.mood;}))render();
     });
 
-    $$('[data-energy]').forEach(b=>b.onclick=()=>{
-      if(setDay(d=>{
-        if(d.metrics.energy===b.dataset.energy)delete d.metrics.energy;
-        else d.metrics.energy=b.dataset.energy;
-      }
-      ))render();
-    }
-    );
     $$('[data-metric]').forEach(b=>b.onclick=()=>editMetric(b.dataset.metric));
     $$('[data-add]').forEach(b=>b.onclick=()=>{
       if(b.dataset.add==='water'){
@@ -623,9 +584,10 @@
     }
     );
   }
+  function currentPuzzle(){return db.puzzles[pk]?.board.length===16?{...GlintV1.puzzle(pk),size:4,box:2,format:'mini-4-v1'}:G.puzzle(pk);}
   function puzzleRecord(){
     return db.puzzles[pk]||{
-      board:G.puzzle(pk).givens.slice(),ms:0,complete:false
+      board:currentPuzzle().givens.slice(),ms:0,complete:false
     }
     ;
   }
@@ -674,25 +636,25 @@
       });
   }
   function renderDaily() {
-    const record = puzzleRecord();
+    const record = puzzleRecord(), spec=currentPuzzle(), size=spec.size;
     $('#main').innerHTML =
       '<section class="intro daily-intro"><p class="eyebrow">'+esc(formatDate(pk,{month:'long',day:'numeric'}))+' · SHARED DAY</p>'+
-      '<h1 class="heading">Today’s puzzle'+(record.complete?' <span class="puzzle-badge">✓ Solved</span>':'')+'</h1></section><div class="daily-layout"><section class="puzzle-panel panel" aria-label="Daily miniature Sudoku">'+
-      '<div class="puzzle-top"><h2>Mini Sudoku</h2><span id="puzzle-clock" class="small muted">'+clock(record.ms)+'</span></div>'+
-      '<p class="puzzle-help" id="puzzle-help">1–4, once in each row, column and 2×2 box.</p>'+
-      '<div class="puzzle-grid" role="group" aria-label="4 by 4 Sudoku" aria-describedby="puzzle-help">'+
-      Array.from({length:16},(_,i)=>'<button class="cell" data-cell="'+i+'"></button>').join('')+'</div>'+
-      '<div class="keypad" aria-label="Enter a number">'+[1,2,3,4,0].map(n=>'<button data-number="'+n+'" aria-label="'+(n?'Enter '+n:'Clear selected cell')+'">'+(n||'⌫')+'</button>').join('')+'</div>'+
+      '<h1 class="heading">Today’s puzzle'+(record.complete?' <span class="puzzle-badge">✓ Solved</span>':'')+'</h1></section><div class="daily-layout"><section class="puzzle-panel panel" aria-label="Daily Sudoku">'+
+      '<div class="puzzle-top"><h2>'+ (size===9?'Sudoku':'Mini Sudoku · archive')+'</h2><span id="puzzle-clock" class="small muted">'+clock(record.ms)+'</span></div>'+
+      '<p class="puzzle-help" id="puzzle-help">1–'+size+', once in each row, column and '+spec.box+'×'+spec.box+' box.</p>'+
+      '<div class="puzzle-grid size-'+size+'" role="group" aria-label="'+size+' by '+size+' Sudoku" aria-describedby="puzzle-help">'+
+      Array.from({length:size*size},(_,i)=>'<button class="cell" data-cell="'+i+'"></button>').join('')+'</div>'+
+      '<div class="keypad" aria-label="Enter a number">'+[...Array.from({length:size},(_,i)=>i+1),0].map(n=>'<button data-number="'+n+'" aria-label="'+(n?'Enter '+n:'Clear selected cell')+'">'+(n||'⌫')+'</button>').join('')+'</div>'+
       '<p class="puzzle-message" id="puzzle-message" role="status"></p><div id="puzzle-complete" hidden><span aria-hidden="true">✧</span> A neat little finish.</div>'+
       '<button class="text-button" id="reset-puzzle">Clear my entries…</button>'+
-      '<details class="puzzle-notes"><summary>How it works</summary><p class="small muted">Arrow keys move between squares. Use 1–4 to enter; Backspace or Delete clears. Time counts while you’re here. The shared day changes at 3:30 AM America/Chicago, including daylight saving time. No rush.</p></details>'+
+      '<details class="puzzle-notes"><summary>How it works</summary><p class="small muted">Arrow keys move between squares. Use 1–'+size+' to enter; Backspace or Delete clears. Time counts while you’re here. The shared day changes at 3:30 AM America/Chicago, including daylight saving time. No rush.</p></details>'+
       '</section>'+discoveryMarkup()+'</div>'+otherGamesMarkup();
     bindOtherGames();
     $$('[data-cell]').forEach(button => {
       const index = Number(button.dataset.cell);
       button.onclick = () => {
         selected = index;
-        if (!G.puzzle(pk).givens[index]) startPuzzle();
+        if (!currentPuzzle().givens[index]) startPuzzle();
         paintPuzzle();
         button.focus();
       };
@@ -701,12 +663,12 @@
         if (moves[event.key]) {
           event.preventDefault();
           const [dy,dx] = moves[event.key];
-          const row = Math.max(0,Math.min(3,(index>>2)+dy));
-          const col = Math.max(0,Math.min(3,index%4+dx));
-          selected = row*4+col;
+          const row = Math.max(0,Math.min(size-1,Math.floor(index/size)+dy));
+          const col = Math.max(0,Math.min(size-1,index%size+dx));
+          selected = row*size+col;
           paintPuzzle();
           $('[data-cell="'+selected+'"]').focus();
-        } else if (/^[1-4]$/.test(event.key) || ['Backspace','Delete','0'].includes(event.key)) {
+        } else if ((/^[1-9]$/.test(event.key)&&Number(event.key)<=size) || ['Backspace','Delete','0'].includes(event.key)) {
           event.preventDefault();
           selected = index;
           enterNumber(Number(event.key)||0);
@@ -718,7 +680,7 @@
       if (puzzleRecord().complete) return;
       if (await confirmAction('A fresh look?','Clear only your entries. Your elapsed time stays.','Clear entries')) {
         flushPuzzle();
-        if(mutate(data => data.puzzles[pk] = {board:G.puzzle(pk).givens.slice(),ms:data.puzzles[pk]?.ms||0,complete:false})) {
+        if(mutate(data => data.puzzles[pk] = {board:currentPuzzle().givens.slice(),ms:data.puzzles[pk]?.ms||0,complete:false})) {
           selected = -1; paintPuzzle();
         }
       }
@@ -726,7 +688,7 @@
     paintPuzzle();
   }
   function paintPuzzle() {
-    const record = puzzleRecord(), p = G.puzzle(pk);
+    const record = puzzleRecord(), p = currentPuzzle();
     const firstEditable = p.givens.findIndex(n=>!n);
     let anyConflict = false;
     $$('[data-cell]').forEach(button => {
@@ -737,7 +699,7 @@
       button.textContent = n || '';
       button.className = 'cell'+(p.givens[i]?' given':'')+(selected===i?' selected':'')+(conflict?' conflict':'');
       button.setAttribute('tabindex',i===(selected<0?firstEditable:selected)?'0':'-1');
-      button.setAttribute('aria-label','Row '+((i>>2)+1)+', column '+(i%4+1)+': '+(n||'empty')+(p.givens[i]?', fixed clue':'')+(conflict?', conflict':''));
+      button.setAttribute('aria-label','Row '+(Math.floor(i/p.size)+1)+', column '+(i%p.size+1)+': '+(n||'empty')+(p.givens[i]?', fixed clue':'')+(conflict?', conflict':''));
       button.setAttribute('aria-disabled',String(!!p.givens[i]||record.complete));
     });
     $$('[data-number]').forEach(button=>button.disabled=record.complete);
@@ -747,7 +709,7 @@
   }
 
   function enterNumber(n){
-    const p=G.puzzle(pk);
+    const p=currentPuzzle();
     if(selected<0){
       toast('Choose an empty square first.');
       return;
@@ -788,7 +750,7 @@
     for(let n=1;
     n<=count;
     n++){
-      const k=G.dayKey(new Date(year,mon,n)),d=db.days[k],c=G.composition(d||G.blankDay(),k,d?.hour??13),game=db.puzzles[k]||db.legacyPuzzles[k]||db.gameResults[k];
+      const k=G.dayKey(new Date(year,mon,n)),d=db.days[k],c=G.historyComposition(d||G.blankDay(),k,d?.hour??13),game=db.puzzles[k]||db.legacyPuzzles[k]||db.gameResults[k];
       tiles+='<button class="day-tile '+
       (d?'recorded ':'')+
       (k===today?'today':'')+
@@ -797,7 +759,7 @@
       '" data-history="'+
       k+
       '" aria-label="'+
-      esc(formatDate(k))+
+      esc(formatDate(k))+(d?.note?' · Reflection: '+esc(d.note.slice(0,80)):'')+
       '. '+
       (d?esc(c.words):'No personal entries.')+(game?' · Puzzle recorded.':'')+
       '" aria-pressed="'+
@@ -809,20 +771,22 @@
       '</button>';
     }
     const d=readDay(historySelected),has=!!db.days[historySelected],p=db.puzzles[historySelected],legacy=db.legacyPuzzles[historySelected];
-    const detailComposition=G.composition(d,historySelected,d.hour??13,[],!!p?.complete);
-    $('#main').innerHTML='<section class="intro"><p class="eyebrow">YOUR DAYS, AS THEY WERE</p><h1 class="heading">History</h1><p class="muted">Your entries, by day.</p></section><div class="history-head panel__title"><button id="prev-month" class="icon-button" aria-label="Previous month">‹</button><h2>'+
+    const detailComposition=G.historyComposition(d,historySelected,d.hour??13);
+    const reflections=Object.keys(db.days).filter(k=>db.days[k].note.trim()).sort().reverse().slice(0,5);
+    const journal=reflections.length?'<section class="reflection-index"><h2>Recent reflections</h2>'+reflections.map(k=>'<button class="reflection-link" data-history="'+k+'"><small>'+esc(formatDate(k))+'</small>'+esc(db.days[k].note.slice(0,100))+'</button>').join('')+'</section>':'';
+    $('#main').innerHTML='<section class="intro"><p class="eyebrow">YOUR DAYS, AS THEY WERE</p><h1 class="heading">History</h1><p class="muted">Your entries, by day.</p></section>'+journal+'<div class="history-head panel__title"><button id="prev-month" class="icon-button" aria-label="Previous month">‹</button><h2>'+
     esc(first.toLocaleDateString(undefined,{
       month:'long',year:'numeric'
     }
     ))+
     '</h2><button id="next-month" class="icon-button" aria-label="Next month">›</button></div><div class="calendar month-grid panel" aria-label="Personal history calendar">'+
     tiles+
-    '</div><p class="small muted">A small mark means you left an entry. Colors describe your day, never a score. Shared puzzles use the Chicago day.</p><section class="history-detail panel"><p class="eyebrow">'+
+    '</div><p class="small muted">A small mark means you left an entry. Your reflections and entries stay here. Older artwork is preserved. Shared puzzles use the Chicago day.</p><section class="history-detail panel"><p class="eyebrow">'+
     esc(formatDate(historySelected).toUpperCase())+
     '</p>'+
-    (has?'<div class="day-artwork" aria-hidden="true" style="'+atmStyle(detailComposition)+';'+lightStyle(detailComposition)+'"><div class="art-layer">'+artworkMarkup(detailComposition)+'</div></div>':'')+
+    (has&&d.artVersion==='legacy'?'<details class="historical-art"><summary>Earlier artwork</summary><div class="day-artwork" aria-hidden="true" style="'+atmStyle(detailComposition)+';'+lightStyle(detailComposition)+'"><div class="art-layer">'+artworkMarkup(detailComposition)+'</div></div></details>':'')+
     '<h3>'+
-    (has?esc(detailComposition.words):'No personal entries.')+
+    (d.note?'Reflection':has?'Your day':'No personal entries.')+
     '</h3>'+
     (!has?'<p class="muted small">No personal entries. Nothing missing.</p>':'')+
     '<ul>'+
@@ -853,12 +817,13 @@
     ' · '+
     duration(s.ms)).join('<br>')+
     '</p>':'')+
-    (p?'<p class="small muted">Chicago-day puzzle: '+
+    (p?'<p class="small muted">Chicago-day '+(p.board.length===81?'9×9':'4×4')+' puzzle: '+
     (p.complete?'Completed · '+
     clock(p.ms):'Visited, left open')+
     '</p>':'')+
     (has?'<button id="delete-day" class="text-button">Delete this day’s personal entries…</button>':'')+
     '</section>';
+    if(p){const snapshot=document.createElement('details');snapshot.className='saved-puzzle';snapshot.innerHTML='<summary>View recorded '+(p.board.length===81?'9×9':'4×4')+' puzzle</summary><div class="archive-grid '+(p.board.length===81?'size-9':'')+'">'+p.board.map(n=>'<span>'+esc(n||'·')+'</span>').join('')+'</div>';$('.history-detail').append(snapshot);}
     const external=db.gameResults[historySelected];
     if(external){
       const box=document.createElement('div');box.className='history-games';
@@ -866,6 +831,7 @@
       $('.history-detail').append(box);
       $$('[data-history-game]').forEach(b=>b.onclick=()=>editGame(b.dataset.historyGame,historySelected));
     }
+    if(d.note){const reflection=$('.history-note');if(reflection)$('.history-detail h3').after(reflection);}
     if (legacy) {
       const archive = document.createElement('p');
       archive.className = 'small muted legacy-result';
@@ -939,7 +905,7 @@
     $('#title-name').checked=db.settings.titleName!==false;
     $('#theme').value=db.settings.theme;
     $('#retention').value=String(db.settings.retention);
-    $('#tracker-settings').innerHTML=['energy','mood','sleep','water','caffeine'].map(k=>'<label><input type="checkbox" value="'+
+    $('#tracker-settings').innerHTML=['sleep','water','caffeine'].map(k=>'<label><input type="checkbox" value="'+
     k+
     '" '+
     (db.settings.trackers.includes(k)?'checked':'')+
@@ -968,7 +934,7 @@
     }
   }
   function migrationBackup() {
-    try { return localStorage.getItem(KEY+'.pre-release')||localStorage.getItem(KEY+'.pre-unified')||localStorage.getItem(KEY+'.pre-rc2'); } catch { return null; }
+    try { return localStorage.getItem(KEY+'.pre-journal')||localStorage.getItem(KEY+'.pre-release')||localStorage.getItem(KEY+'.pre-unified')||localStorage.getItem(KEY+'.pre-rc2'); } catch { return null; }
   }
   $('#export-rc1').onclick = () => {
     const raw = migrationBackup();
@@ -978,7 +944,7 @@
     if (await confirmAction('Remove the local migration backup?',
       'This deletes the original copy currently offered for export. Any other retained original stays available. Your current days stay. Export the original first if you want to keep it.',
       'Remove backup')) {
-      try { const key=localStorage.getItem(KEY+'.pre-release')!==null?KEY+'.pre-release':localStorage.getItem(KEY+'.pre-unified')!==null?KEY+'.pre-unified':KEY+'.pre-rc2'; localStorage.removeItem(key); $('#migration-backup-info').hidden=!migrationBackup(); toast('Local migration backup removed.'); }
+      try { const key=localStorage.getItem(KEY+'.pre-journal')!==null?KEY+'.pre-journal':localStorage.getItem(KEY+'.pre-release')!==null?KEY+'.pre-release':localStorage.getItem(KEY+'.pre-unified')!==null?KEY+'.pre-unified':KEY+'.pre-rc2'; localStorage.removeItem(key); $('#migration-backup-info').hidden=!migrationBackup(); toast('Local migration backup removed.'); }
       catch { toast('The browser could not remove this backup.'); }
     }
   };
@@ -993,7 +959,7 @@
   $('#game-settings').onchange=()=>{if(mutate(d=>d.settings.games=$$('#game-settings input:checked').map(i=>i.value)))render();};
   $('#title-name').onchange=e=>{if(mutate(d=>d.settings.titleName=e.target.checked))updateTitle();};
   $('#tracker-settings').onchange=()=>{
-    if(mutate(d=>d.settings.trackers=$$('#tracker-settings input:checked').map(i=>i.value)))render();
+    if(mutate(d=>d.settings.trackers=[...d.settings.trackers.filter(k=>['energy','mood'].includes(k)),...$$('#tracker-settings input:checked').map(i=>i.value)]))render();
   }
   ;
   $('#retention').onchange=e=>{
@@ -1083,7 +1049,7 @@
       }
       )){
         puzzleStarted=null;
-        try { if(storageWorks){localStorage.removeItem(KEY+'.pre-rc2');localStorage.removeItem(KEY+'.pre-unified');localStorage.removeItem(KEY+'.pre-release');} }
+        try { if(storageWorks){localStorage.removeItem(KEY+'.pre-rc2');localStorage.removeItem(KEY+'.pre-unified');localStorage.removeItem(KEY+'.pre-release');localStorage.removeItem(KEY+'.pre-journal');} }
         catch { storageAlert('Current entries were cleared, but the browser could not remove the original pre-upgrade migration backup.'); }
         render();
         $('#settings').close();

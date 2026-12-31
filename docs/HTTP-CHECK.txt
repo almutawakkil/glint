@@ -13,6 +13,7 @@ Actual local HTTP checks; not browser offline verification.
 /legacy-v1.js: 200, exact bytes, text/javascript
 /manifest.webmanifest: 200, exact bytes, application/manifest+json
 /style.css: 200, exact bytes, text/css
+/sudoku9.js: 200, exact bytes, text/javascript
 /sw.js: 200, exact bytes, text/javascript
 /glint/.nojekyll: 200, exact bytes, application/octet-stream
 /glint/app.js: 200, exact bytes, text/javascript
@@ -28,4 +29,5 @@ Actual local HTTP checks; not browser offline verification.
 /glint/legacy-v1.js: 200, exact bytes, text/javascript
 /glint/manifest.webmanifest: 200, exact bytes, application/manifest+json
 /glint/style.css: 200, exact bytes, text/css
+/glint/sudoku9.js: 200, exact bytes, text/javascript
 /glint/sw.js: 200, exact bytes, text/javascript

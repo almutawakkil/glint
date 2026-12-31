@@ -1,13 +1,18 @@
 /* Glint: pure rules. The v1 puzzle algorithm remains frozen in legacy-v1.js. */
 (function (root, factory) {
-  const api = factory(typeof module === 'object' ? require('./legacy-v1.js') : root.GlintV1);
+  const api = factory(typeof module === 'object' ? require('./legacy-v1.js') : root.GlintV1, typeof module === 'object' ? require('./sudoku9.js') : root.Glint9);
   if (typeof module === 'object') module.exports = api;
   else root.Glint = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (V1) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (V1, Nine) {
   'use strict';
-  const VERSION = 4;
-  const {dayKey, dateIndex, rng, puzzle, candidates, solutions, validComplete, elapsed} = V1;
+  const VERSION = 5;
+  const {dayKey, dateIndex, rng, elapsed} = V1;
   const clamp01 = n => Math.max(0, Math.min(1, n));
+  const SUDOKU_TRANSITION='2027-01-02';
+  const puzzle=key=>key>=SUDOKU_TRANSITION?Nine.puzzle(key):{...V1.puzzle(key),size:4,box:2,format:'mini-4-v1'};
+  const candidates=(b,i)=>b.length===81?Nine.candidates(b,i):V1.candidates(b,i);
+  const solutions=(b,limit=2)=>b.length===81?Nine.solutions(b,limit):V1.solutions(b,limit);
+  const validComplete=b=>b.length===81?Nine.validComplete(b):V1.validComplete(b);
   const RESET = Object.freeze({zone: 'America/Chicago', hour: 3, minute: 30, policy: 'chicago-0330-v1'});
   const chicago = new Intl.DateTimeFormat('en-US', {
     timeZone: RESET.zone, year: 'numeric', month: '2-digit', day: '2-digit',
@@ -31,13 +36,13 @@
     ['content', 'Content'], ['hopeful', 'Hopeful'], ['excited', 'Excited'], ['calm', 'Calm'], ['quiet', 'Quiet'], ['sad', 'Sad'], ['unsure', 'Unsure'], ['heavy', 'Heavy']
   ]);
   function blankDay() {
-    return {intentions: [], metrics: {}, state: '', direction: '', manualHue: '', note: '', sessions: [], hour: null};
+    return {intentions: [], metrics: {}, state: '', direction: '', manualHue: '', note: '', sessions: [], hour: null, artVersion: 'clock-v1'};
   }
   function empty() {
     return {
       version: VERSION, contentPolicy: RESET.policy, days: {}, puzzles: {}, legacyPuzzles: {}, sourceArchives: [], gameResults: {},
       active: null,
-      settings: {theme: 'auto', retention: 0, trackers: ['energy', 'mood', 'sleep', 'water', 'caffeine'], checkInOpen: false, games: [], titleName: true}
+      settings: {theme: 'auto', retention: 0, trackers: ['sleep', 'water', 'caffeine'], checkInOpen: false, games: [], titleName: true}
     };
   }
   function atmosphere(day) {
@@ -146,6 +151,27 @@
       energy: a.energy, brightness: a.brightness, progress: a.progress,
       completed: a.completed, moving: a.moving, words: a.words, explanation: a.explanation};
   }
+  // New artwork is only a local-clock palette; legacy composition remains for history.
+  function clockPalette(hour, dark=false){
+    const stops=[
+      [0,['#dce2ed','#b5c7de','#d1c8e2'],['#0b1220','#253f5d','#343054']],
+      [5,['#ececf0','#cbdcd6','#e4d5c4'],['#131b27','#385649','#554736']],
+      [8,['#f7f4ed','#cee4dc','#ebdcc7'],['#192126','#3d6155','#5c4e38']],
+      [12,['#f7f5ef','#cce5e3','#eee2c5'],['#1a2429','#365c5d','#56563d']],
+      [17,['#f4eee8','#e7c9ad','#d6c9df'],['#231f29','#75503b','#484265']],
+      [20,['#e8e6ed','#d6c5cb','#bbcce1'],['#171b2b','#504157','#2f496c']],
+      [24,['#dce2ed','#b5c7de','#d1c8e2'],['#0b1220','#253f5d','#343054']]
+    ];
+    const h=Math.max(0,Math.min(24,hour));let i=0;while(i<stops.length-2&&h>=stops[i+1][0])i++;
+    const a=stops[i],b=stops[i+1],x=(h-a[0])/(b[0]-a[0]),t=x*x*(3-2*x),mode=dark?2:1;
+    const blend=(left,right)=>'#'+[1,3,5].map(j=>Math.round(parseInt(left.slice(j,j+2),16)*(1-t)+parseInt(right.slice(j,j+2),16)*t).toString(16).padStart(2,'0')).join('');
+    return {bg:blend(a[mode][0],b[mode][0]),first:blend(a[mode][1],b[mode][1]),second:blend(a[mode][2],b[mode][2])};
+  }
+  function clockComposition(day,key,hour){
+    const completed=day.intentions.filter(i=>i.done).length;
+    return {artVersion:'clock-v1',hour:hour??13,blobs:[],ribbons:[],light:{...daylightHour(hour??13),luminosity:1,saturation:1,softness:1.8,drift:40,water:0,caffeine:0,puzzle:0},primary:'neutral',secondary:'neutral',energy:.78,brightness:1,completed,progress:completed?Math.min(.7,.56+.14*(1-Math.exp(-(completed-1)/2))):0,moving:false,words:completed+' intentions completed',explanation:''};
+  }
+  const historyComposition=(day,key,hour)=>day.artVersion==='clock-v1'?clockComposition(day,key,hour):composition(day,key,hour);
   // Same complete/value/elapsedMs vocabulary as the recreational social mock.
   function gameResult(game, raw) {
     assert(['wordle','krillion'].includes(game),'Unknown game.');
@@ -163,7 +189,19 @@
     return {policy:'local-date-v1',complete:raw.complete,value,elapsedMs,text};
   }
   function validatedPuzzles(records) {
-    return V1.validate({...V1.empty(), puzzles: records || {}}).puzzles;
+    assert(records && typeof records==='object'&&!Array.isArray(records)&&Object.keys(records).length<=20000,'Invalid puzzles.');
+    const out={};
+    for(const [key,r] of Object.entries(records)){
+      assert(validDate(key)&&r&&Array.isArray(r.board),'Invalid puzzle record.');
+      if(r.board.length===16){Object.assign(out,V1.validate({...V1.empty(),puzzles:{[key]:r}}).puzzles);continue;}
+      const p=puzzle(key);
+      assert(p.size===9&&r.board.length===81&&r.board.every(n=>Number.isInteger(n)&&n>=0&&n<=9),'Invalid classic board.');
+      assert(p.givens.every((n,i)=>!n||r.board[i]===n),'Changed fixed clue.');
+      assert(Number.isFinite(r.ms)&&r.ms>=0&&r.ms<=604800000&&typeof r.complete==='boolean'&&(!r.complete||Nine.validComplete(r.board)),'Invalid classic result.');
+      assert(r.format===undefined||r.format==='classic-9-v1','Unknown puzzle format.');
+      out[key]={board:r.board.slice(),ms:r.ms,complete:r.complete,format:'classic-9-v1'};
+    }
+    return out;
   }
   function validate(raw) {
     assert(raw && typeof raw === 'object' && !Array.isArray(raw), 'Expected a Glint backup object.');
@@ -185,6 +223,8 @@
       assert(DIRECTIONS.some(s => s[0] === (day.direction || '')), 'Invalid direction.');
       assert(['','neutral','sage','amber','blue','lavender','peach','emerald'].includes(day.manualHue || ''),'Invalid chosen color.');
       clean.manualHue = day.manualHue || '';
+      assert(['legacy','clock-v1'].includes(day.artVersion||'legacy'),'Unknown artwork version.');
+      clean.artVersion=day.artVersion||'legacy';
       clean.state = day.state || '';
       clean.direction = day.direction || '';
       assert(shortText(day.note || '', 4000), 'Note is too long.');
@@ -226,8 +266,8 @@
       out.gameResults[key]={};
       for(const [game,result] of Object.entries(records))out.gameResults[key][game]=gameResult(game,result);
     }
-    out.puzzles = validatedPuzzles(raw.puzzles);
-    out.legacyPuzzles = validatedPuzzles(raw.legacyPuzzles);
+    out.puzzles = validatedPuzzles(raw.puzzles || {});
+    out.legacyPuzzles = V1.validate({...V1.empty(),puzzles:raw.legacyPuzzles||{}}).puzzles;
     const s = raw.settings || {};
     assert(['auto', 'light', 'dark'].includes(s.theme || 'auto'), 'Invalid theme.');
     assert([0, 7, 30].includes(s.retention || 0), 'Invalid retention.');
@@ -248,17 +288,18 @@
   function migrate(raw) {
     assert(raw && typeof raw === 'object', 'Unreadable backup. Nothing was overwritten.');
     if (raw.version === VERSION) return validate(raw);
+    if (raw.version === 4) return validate({...raw,version:VERSION});
     if (raw.version === 3) return validate({...raw,version:VERSION});
     if (raw.version === 2) {
       if(raw.settings?.hiddenTrackers || Object.values(raw.days || {}).some(d=>d?.trackers || d?.focus))
         throw Error('This is a Claude export. Use the reviewed import path.');
-      return validate({...raw,version:VERSION,sourceArchives:[]});
+      return validate({...raw,days:Object.fromEntries(Object.entries(raw.days||{}).map(([k,d])=>[k,{...d,artVersion:'legacy'}])),version:VERSION,sourceArchives:[]});
     }
     if (raw.version === 1) {
       if(raw.settings?.hiddenTrackers || Object.values(raw.days || {}).some(d=>d?.trackers || d?.focus))
         throw Error('This is a Claude export. Use the reviewed import path.');
       const legacy = V1.validate(raw), next = empty();
-      for (const [key, value] of Object.entries(legacy.days)) next.days[key] = {...value, direction: '', manualHue: ''};
+      for (const [key, value] of Object.entries(legacy.days)) next.days[key] = {...value, direction: '', manualHue: '',artVersion:'legacy'};
       next.legacyPuzzles = legacy.puzzles;
       next.active = legacy.active;
       next.settings = {...legacy.settings, checkInOpen: false, games: []};
@@ -279,7 +320,7 @@
     return entries[((index%entries.length)+entries.length)%entries.length];
   }
   return {
-    VERSION, RESET, DIRECTIONS, RHYTHMS, MOODS, VOICE, dayKey, puzzleKey, dateIndex, rng, puzzle, candidates,
+    VERSION, RESET, SUDOKU_TRANSITION, clockPalette, clockComposition, historyComposition, DIRECTIONS, RHYTHMS, MOODS, VOICE, dayKey, puzzleKey, dateIndex, rng, puzzle, candidates,
     solutions, validComplete, blankDay, empty, elapsed, atmosphere, daylight, daylightHour, lighting, composition,
     gameResult, message, validate, migrate, expired, discovery
   };

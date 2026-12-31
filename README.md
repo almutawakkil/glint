@@ -1,35 +1,29 @@
 # Glint
-A little brightness in your day. This is the single canonical application, version 1.2.0-rc.2 (data schema 4).
+A little brightness in your day. Version 1.4.0-rc.1, data schema 5.
 
-Claude V1 supplies the visual foundation: its original stylesheet is included byte for byte, with its icons, atmospheric palette, rounded surfaces, typography and narrow composition. Claude V2 contributes organization. The existing Codex RC2 engine supplies persistence, validation, timing, migrations and deterministic puzzles. This is an evolution of the selected design, not another competing prototype.
+Glint is a quiet, local-first journal for intentions, named focus sessions, reflection and small daily discoveries. Today places intentions and focus before an always-visible reflection. Sleep, water (mL) and caffeine (mg) are optional. Mood, energy, direction, rhythm and manual color controls are retired; existing records and backup compatibility are preserved.
 
-## Open and develop
+The V1 typography, rounded surfaces and restrained navigation remain. Soft light evolves only with the local device clock. Sleep, substances, feelings and work never decide whether a day looks beautiful. Green completion stars remain independent. Older generative artwork can still be opened in History; new days use clock-based artwork.
 
-Open Glint.html for the bundled standalone edition. Browser file storage varies; export backups regularly. On iPhone a downloaded HTML file may open as a preview. The hosted PWA is the intended mobile installation route.
+Daily retains the bundled discovery and optional manual Wordle/Krillion records. Shared puzzles switch from 4×4 to beginner 9×9 Sudoku on the shared date January 2, 2027, at 03:30 America/Chicago (09:30 UTC that winter). Existing mini boards, including imported future-date records, remain intact. Every new puzzle is verified solvable by naked singles and therefore unique; no guessing is needed. There are 44 initial clues. See docs/SUDOKU.md.
 
-With Node 20+ and Python 3, from this directory:
+## Develop and verify
+
+Node 20+ and Python 3; no runtime packages or network APIs:
 
     npm run build
     npm test
     npm run validate
     npm start
 
-Visit http://127.0.0.1:4175. No installation or runtime dependency is required. Edit src/ and rebuild. The build produces dist/ for static hosting, Glint.html, and examples/social-demo.html. Publish only after separate approval and real-browser acceptance checks.
+The application is at http://127.0.0.1:4175. Edit src, then rebuild dist/ and the self-contained Glint.html. npm run release packages the canonical source, tests it, extracts it, rebuilds byte-identically and reruns the suite. It writes ../glint-revision-release/. Git metadata and development reports are excluded from the ZIP.
 
-## Included
+120 automated tests and 15 actual Chromium browser tests pass. Real-browser screenshots cover morning/noon/evening/night in light/dark at 390px and 1440px; layout also checks 320px and 768px. An original Claude V1 reference was recovered and rendered at equivalent viewports. Offline reopening and waiting-worker updates preserving personal data were tested in a real browser. Safari/Firefox/physical-device installation and assistive technology remain untested.
 
-Today, Daily and History; optional intentions, five hideable trackers, notes and timestamp-based focus; independent atmosphere dimensions and manual color; deterministic miniature Sudoku and 91 daily discoveries; local history, reviewed retention, versioned export/restore and guarded migrations; static PWA assets and self-contained HTML. Local-time lighting and optional bounded tracker textures complement the independent colors; Wordle and Krillion manual records can be enabled separately in Settings and revisited in History. No account or backend is needed.
+For browser QA, supply development-only Playwright/@playwright/test and a compatible Chromium installation. CHROMIUM_PATH chooses a binary, NODE_PATH can point to external QA modules. Run npm run test:browser. npm run audit:visual accepts GLINT_V1_REFERENCE pointing to original V1's pwa directory and GLINT_QA_NODE_MODULES for externally installed Playwright. No such package is loaded by the personal application.
 
-Claude backups have a reviewed importer. Compatible fields transfer; ambiguous measurements and different puzzle formats remain in an exact, exportable source archive instead of being guessed. See docs/MIGRATION.md.
+## Existing Pages deployment
 
-## Verification
+The repository root index.html forwards to ./dist/. Preserve that path, worker scope and origin for installed users. Publish the whole rebuilt repository through the existing root-based Pages configuration; do not upload only the standalone HTML. .nojekyll is retained. The live site is https://almutawakkil.github.io/glint/ (app at /glint/dist/).
 
-90 automated tests pass, including ten years of daily Sudoku validity/uniqueness and import/recovery behavior. This is not a browser certification. Chromium was missing and its official download returned HTTP 403; visual comparison, installation, actual offline operation and device accessibility remain unverified. No screenshots are represented as captured. See docs/QA.md and previews/verification-status.json.
-
-For a machine with Playwright and Chromium installed, npm run test:browser runs the browser suite. npm run compare compares the app with an extracted Claude V1 PWA at ../references/claude-v1/pwa; set GLINT_V1_REFERENCE to another location. Both operate only on local servers. Inspect screenshots manually.
-
-Start with docs/REPORT.md for implemented, mocked and deferred work; docs/DESIGN.md for fidelity decisions; docs/DEPLOYMENT.md for release instructions. Optional social is an isolated in-memory demonstration, not a secure service. Original prototypes are preserved outside this canonical project.
-
-## Reproduce the verified release
-
-Run npm run release from this project. It writes Glint-project.zip and Glint.html to ../release-verified/, tests the canonical and extracted source, verifies a byte-identical extracted rebuild, and compares every packaged file. The ZIP contains this same source, Glint.html and the entire dist/ directory. docs/RELEASE-CONSISTENCY.json records hashes and verification results. A SHA256SUMS.txt is generated alongside the delivery files. Use this command to avoid packaging older prototypes by mistake. No network or publishing action is performed.
+This revision is prepared on the separate local branch revision/quiet-journal-sudoku from ed512c7. Publication is blocked: the connected GitHub API returned HTTP 403, Resource not accessible by integration, for branch creation; CLI has no authenticated account and the browser fallback is signed out. The currently published main is unchanged. See docs/REPORT.md for completed checks and limits. The user has authorized publication; repository write access is the missing capability, not approval.

@@ -23,7 +23,7 @@ Exported JSON is also unencrypted and may contain sensitive notes. Users choose 
 
 ## Local migration and source originals
 
-Before the first write after a valid Codex schema-1/2/3 upgrade, Glint retains exact original JSON in a separate local recovery key. Reviewed Claude imports also retain exact source JSON in the current schema-4 export. Settings exposes export/removal of that original. Individual day deletion does not change it, just as it does not change a downloaded backup. Confirmed whole-data deletion removes all three recovery keys and source archives along with current entries. Imported originals may retain records whose converted day has been deleted; remove/export originals explicitly in Settings.
+Before the first write after a valid Codex schema-1/2/3/4 upgrade, Glint retains exact original JSON in a separate local recovery key. Reviewed Claude imports also retain exact source JSON in the current schema-5 export. Settings exposes export/removal of that original. Individual day deletion does not change it, just as it does not change a downloaded backup. Confirmed whole-data deletion removes all four recovery keys and source archives along with current entries. Imported originals may retain records whose converted day has been deleted; remove/export originals explicitly in Settings.
 
 The copy is unencrypted local data. It is not uploaded, and it may increase storage usage. A failed backup write stops migration persistence rather than silently deleting anything. See MIGRATION.md.
 
@@ -46,3 +46,7 @@ Server-side permissions must be rechecked on every read/write. Revocation cannot
 Connected identity deletion must revoke sessions, remove memberships, friendships and snapshots, invalidate codes and apply documented provider backup retention. None of that exists as a live service in this release.
 
 Manual game results are local-only. No external game requests, scraping, APIs, accounts or sharing are implemented. The future-compatible record shape never grants permission to share. Local time art requires no location/network access.
+
+## Quiet journal revision
+
+Current mood/energy/direction/rhythm/color controls are retired, but previously entered values remain private local data and are included in validated exports. Schema-4 originals are retained at .pre-journal before the first schema-5 write. Whole-data deletion includes that fourth recovery key. Existing source imports and downloaded backups keep their independent deletion boundaries. Clock lighting uses no location permission or remote service. New puzzle assets and classic/mini results stay local; no data is shared by this revision.
