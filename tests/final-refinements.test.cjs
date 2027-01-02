@@ -38,7 +38,7 @@ test('puzzle accent is independent from persistent intention recognition and abs
 });
 test('schema-3 migration preserves all existing data and initializes optional games',()=>{
  const old=G.empty();old.version=3;delete old.gameResults;delete old.settings.games;old.days['2026-12-30']=G.blankDay();old.days['2026-12-30'].manualHue='sage';
- const raw=JSON.stringify(old),next=G.migrate(old);assert.equal(next.version,6);assert.deepEqual(next.days,old.days);assert.deepEqual(next.gameResults,{});assert.deepEqual(next.settings.games,[]);assert.equal(JSON.stringify(old),raw);
+ const raw=JSON.stringify(old),next=G.migrate(old);assert.equal(next.version,G.VERSION);assert.deepEqual(next.days,old.days);assert.deepEqual(next.gameResults,{});assert.deepEqual(next.settings.games,[]);assert.equal(JSON.stringify(old),raw);
  const h=harness({raw});h.find('#intention').value='Keep this';h.submit('#intention-form');assert.equal(h.values.get('glint.personal.v1.pre-release'),raw);
  h.click('#open-settings');assert.equal(h.find('#migration-backup-info').hidden,false);
 });

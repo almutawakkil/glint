@@ -258,21 +258,24 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
 .archive-grid.size-9{grid-template-columns:repeat(9,1fr);max-width:340px}
 .archive-grid.size-9 span{padding:5px 0;font-size:13px}
 .saved-puzzle{margin:12px 0;font-size:12px;color:var(--fg-soft)}
-/* Woven light: bounded, crisp mathematical engraving, never animated per frame. */
-.daily-art{margin:0 0 24px;min-width:0}
-#daily-art-image{aspect-ratio:4/3;overflow:hidden;border-radius:24px;background:#171e30}
-#daily-art-image svg{width:100%;height:100%;display:block}
-.daily-art figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:11px;color:var(--fg-soft);padding:8px 4px}
-.daily-art .text-button{font-size:11px}
-.historical-art svg{width:100%;height:100%}.day-tile .art-layer svg{width:100%;height:100%;display:block}
-@media(min-width:1100px){
- #app.shell{margin-left:auto;margin-right:5vw;width:480px;max-width:480px}
- nav.tabbar{left:auto;right:5vw;transform:none;width:480px}
- .daily-art{position:fixed;left:4vw;top:14vh;width:calc(91vw - 540px);margin:0}
- #daily-art-image{aspect-ratio:1.12;border-radius:28px}
- .daily-art figcaption{padding:12px 8px;font-size:12px}
-}
-:root[data-theme=dark] .note-area.panel,:root[data-theme=dark] .intentions.panel{background:#191d2af5}
-.atmosphere__glow{opacity:.08}
-@media(min-width:1100px){#daily-art-image{aspect-ratio:auto;height:min(70vh,680px)}}
+:root[data-theme=light]{--fg-soft:#41414c}
+/* Integrated atmosphere: restore the centered V1 shell, not a gallery. */
+.historical-art svg,.historical-art img{width:100%;height:100%;object-fit:cover}
+.day-tile .art-layer svg,.day-tile .art-layer img{width:100%;height:100%;display:block;object-fit:cover}
+#ambient .art-layer{display:block;position:absolute;inset:0;opacity:1}
+.ambient-field{width:100%;height:100%;display:block;object-fit:cover}
+#ambient .atmosphere__glow{display:none}
+.panel{background:rgba(255,255,255,.83);border-color:rgba(255,255,255,.7);box-shadow:0 1px 2px #2423380a,0 12px 32px -22px #31234455;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+:root[data-theme=dark] .panel{background:rgba(21,25,40,.88);border-color:rgba(231,230,255,.12);box-shadow:0 1px 2px #080d2520,0 15px 36px -22px #090d4560}
+:root[data-theme=dark]{--fg:#f4f1ed;--fg-soft:#d2d1dc}
+nav.tabbar{background:rgba(246,246,250,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+:root[data-theme=dark] nav.tabbar{background:rgba(21,25,40,.92)}
+.hero .dateline,footer{color:var(--fg-soft)}
+.seasonal-light{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.seasonal-light i{position:absolute;left:var(--x);top:-12px;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.32;animation:seasonal-fall var(--fall) linear var(--delay) infinite}
+@keyframes seasonal-fall{from{transform:translate3d(0,-10px,0)}to{transform:translate3d(25px,110vh,0)}}
+body.inactive .seasonal-light i{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.seasonal-light i{animation:none;top:18%;opacity:.15}.seasonal-light i:nth-child(2n){top:67%}.seasonal-light i:nth-child(3n){top:42%}}
+@media(prefers-reduced-transparency:reduce){.panel,nav.tabbar{background:var(--surface)!important;backdrop-filter:none!important}}
 .add-intention input::placeholder{color:var(--fg-soft);opacity:1}
+.share-discovery{display:block;margin:8px auto 22px}

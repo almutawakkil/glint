@@ -13,3 +13,8 @@ Schema 5 preserves old data with exact schema-4 recovery and frozen old puzzle v
 ## 1.5 woven revision
 
 The prior 1.4 release successfully published at merge41e3e22; the earlier blocked-write paragraphs above are historical. The woven revision continues experiment/mathematical-art and uses the same root→dist redirect and /glint/dist/ worker scope. Publish the complete regenerated tree, including art.js. Manifest/install identity and personal storage key stay unchanged. Schema6 preserves old art/data; .pre-woven retains exact schema5 bytes. The finite content epoch starts January5,2027 at03:30Chicago. Final deployed commit/public-byte checks are recorded in PR/Actions and the publication report; this file is a pre-merge snapshot.
+
+
+## Integrated atmosphere revision
+
+For the integrated revision, ambient.js is an essential relative asset in the static precache and inline standalone output. Keep the existing /glint/dist/ scope. Do not activate until every asset is cached. The worker retains explicit Save & update and writes no personal data; schema migration occurs through the application with a pre-ambient backup.

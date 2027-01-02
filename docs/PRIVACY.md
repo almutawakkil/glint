@@ -54,3 +54,8 @@ Current mood/energy/direction/rhythm/color controls are retired, but previously 
 ## Woven revision
 
 Generated artwork reads only its date, hour and interface appearance. Optional tracker quantities, intentions, private notes, focus labels and game results never enter the artwork or card. Saving a card explicitly downloads an offline HTML artifact with artwork and bundled discovery only; no sharing server/API is used. Schema-5 original bytes are retained at .pre-woven; deletion/export boundaries follow other originals. No analytics or third-party runtime dependency was introduced.
+
+
+## Integrated atmosphere revision
+
+The integrated atmosphere has no private-input dependency. The Daily HTML card contains only the date, public field and bundled discovery. No intentions, reflection, focus label, trackers or game results enter it. No new external requests, permissions or infrastructure are introduced.

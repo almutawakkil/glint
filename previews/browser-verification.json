@@ -1,13 +1,15 @@
 {
   "rendered": true,
-  "passed": 18,
+  "passed": 20,
   "failed": 0,
   "skipped": 0,
-  "sourceSha256": "ac7ce219d3b54f479e6d419f1abffee62f6e2178eaf47e2d08f849b8b31d796b",
+  "sourceSha256": "fe46be4fa79e85c8087fa6748ec7559b1204a251ba75422c3b98262a1f256082",
   "offlineReopen": "passed in real Chromium",
   "waitingWorkerUpdate": "passed in real Chromium",
-  "privateSafeCard": "passed",
-  "thirtyDayArtHistory": "passed",
-  "DPR2": "passed",
+  "privateSafeCard": "passed; control in Daily only",
+  "historicalWovenArtwork": "passed",
+  "schemaSixRecovery": "passed; exact pre-ambient bytes",
+  "DPR2": "passed; centered 520px layout",
+  "restrictedCanvasFallback": "passed",
   "nativeSafariFirefox": "untested"
 }

@@ -669,24 +669,27 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
 .archive-grid.size-9{grid-template-columns:repeat(9,1fr);max-width:340px}
 .archive-grid.size-9 span{padding:5px 0;font-size:13px}
 .saved-puzzle{margin:12px 0;font-size:12px;color:var(--fg-soft)}
-/* Woven light: bounded, crisp mathematical engraving, never animated per frame. */
-.daily-art{margin:0 0 24px;min-width:0}
-#daily-art-image{aspect-ratio:4/3;overflow:hidden;border-radius:24px;background:#171e30}
-#daily-art-image svg{width:100%;height:100%;display:block}
-.daily-art figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:11px;color:var(--fg-soft);padding:8px 4px}
-.daily-art .text-button{font-size:11px}
-.historical-art svg{width:100%;height:100%}.day-tile .art-layer svg{width:100%;height:100%;display:block}
-@media(min-width:1100px){
- #app.shell{margin-left:auto;margin-right:5vw;width:480px;max-width:480px}
- nav.tabbar{left:auto;right:5vw;transform:none;width:480px}
- .daily-art{position:fixed;left:4vw;top:14vh;width:calc(91vw - 540px);margin:0}
- #daily-art-image{aspect-ratio:1.12;border-radius:28px}
- .daily-art figcaption{padding:12px 8px;font-size:12px}
-}
-:root[data-theme=dark] .note-area.panel,:root[data-theme=dark] .intentions.panel{background:#191d2af5}
-.atmosphere__glow{opacity:.08}
-@media(min-width:1100px){#daily-art-image{aspect-ratio:auto;height:min(70vh,680px)}}
+:root[data-theme=light]{--fg-soft:#41414c}
+/* Integrated atmosphere: restore the centered V1 shell, not a gallery. */
+.historical-art svg,.historical-art img{width:100%;height:100%;object-fit:cover}
+.day-tile .art-layer svg,.day-tile .art-layer img{width:100%;height:100%;display:block;object-fit:cover}
+#ambient .art-layer{display:block;position:absolute;inset:0;opacity:1}
+.ambient-field{width:100%;height:100%;display:block;object-fit:cover}
+#ambient .atmosphere__glow{display:none}
+.panel{background:rgba(255,255,255,.83);border-color:rgba(255,255,255,.7);box-shadow:0 1px 2px #2423380a,0 12px 32px -22px #31234455;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+:root[data-theme=dark] .panel{background:rgba(21,25,40,.88);border-color:rgba(231,230,255,.12);box-shadow:0 1px 2px #080d2520,0 15px 36px -22px #090d4560}
+:root[data-theme=dark]{--fg:#f4f1ed;--fg-soft:#d2d1dc}
+nav.tabbar{background:rgba(246,246,250,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+:root[data-theme=dark] nav.tabbar{background:rgba(21,25,40,.92)}
+.hero .dateline,footer{color:var(--fg-soft)}
+.seasonal-light{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.seasonal-light i{position:absolute;left:var(--x);top:-12px;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.32;animation:seasonal-fall var(--fall) linear var(--delay) infinite}
+@keyframes seasonal-fall{from{transform:translate3d(0,-10px,0)}to{transform:translate3d(25px,110vh,0)}}
+body.inactive .seasonal-light i{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.seasonal-light i{animation:none;top:18%;opacity:.15}.seasonal-light i:nth-child(2n){top:67%}.seasonal-light i:nth-child(3n){top:42%}}
+@media(prefers-reduced-transparency:reduce){.panel,nav.tabbar{background:var(--surface)!important;backdrop-filter:none!important}}
 .add-intention input::placeholder{color:var(--fg-soft);opacity:1}
+.share-discovery{display:block;margin:8px auto 22px}
 
 .columns{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:30px 0}.demo-challenge{padding:24px 0;border-top:1px solid var(--line)}.demo-challenge fieldset{display:grid;gap:15px}.demo-challenge label{display:block;font-size:12px}.demo-challenge input:not([type=checkbox]),.demo-challenge select{display:block;width:100%;max-width:100%;padding:10px;margin:6px 0;background:var(--surface);border:1px solid var(--line);border-radius:6px}.demo-challenge ul{font-size:13px}@media(max-width:560px){.columns{grid-template-columns:1fr}}</style><body><div id="app" class="shell"><header class="topbar"><span class="brand"><span>glint</span></span><span class="small muted">ISOLATED LOCAL DEMO</span></header><main><section class="intro"><p class="eyebrow">SCENARIO G · FICTIONAL PEOPLE</p><h1>A little presence.</h1><p class="muted">An in-memory demonstration. No accounts, server, messages or uploads. Refresh to reset.</p></section><div class="button-row"><button class="button primary" id="run">Connect Amina & Sam</button><button class="button" id="share" disabled>Share “Studying”</button><button class="button" id="age" disabled>View five hours later</button><button class="button" id="revoke" disabled>Revoke sharing</button><button class="button" id="block" disabled>Block connection</button></div><div class="columns"><section class="panel"><h2><span class="friend-glint" aria-hidden="true"></span>Amina</h2><div id="amina"></div></section><section class="panel"><h2>Sam’s view</h2><div id="sam"></div></section></div><p id="demo-status" role="status" class="muted"></p><p class="small muted">Circle membership permits seeing member names. It does not grant access to a person’s status. Only an accepted friendship grants access to explicitly shared fields in this design. Invitations are one-use and expire; codes here are demonstration data.</p><section class="demo-challenge panel"><h2>A circle challenge</h2><p class="small muted">Recreation only, entered by hand. No external game account or integration. Results are shared with participating members of the Study group.</p>
 <fieldset id="challenge-form" disabled>
@@ -1024,6 +1027,26 @@ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveA
 return {VERSION,parameters,palette,paths,svg};
 });
 
+/* Ambient field v1. Seeded, domain-warped color; frozen for journal playback. */
+(function(root,factory){const api=factory();if(typeof module==='object')module.exports=api;else root.GlintAmbient=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+'use strict';
+const VERSION='ambient-v1',TAU=Math.PI*2,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*t*(t*(t*6-15)+10);
+function parameters(key){if(!/^\d{4}-\d{2}-\d{2}$/.test(key)||!Number.isFinite(Date.parse(key+'T12:00Z'))||new Date(key+'T12:00Z').toISOString().slice(0,10)!==key)throw Error('Invalid atmosphere date');let s=2166136261;for(const c of VERSION+key)s=Math.imul(s^c.charCodeAt(0),16777619)>>>0;const seed=s,r=()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296;};return {version:VERSION,key,seed,hue:[210,252,310,154,28,184][Math.floor(r()*6)],hueShift:r()*28-14,phase:r()*TAU,turn:r()*TAU,scale:1.1+r()*.8,warp:.3+r()*.4,tilt:r()*.8-.4,depth:r(),lightX:r(),lightY:r(),offset:r()*20};}
+function hash(x,y,seed){let h=Math.imul(x,374761393)^Math.imul(y,668265263)^seed;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296;}
+function noise(x,y,seed){const a=Math.floor(x),b=Math.floor(y),u=smooth(x-a),v=smooth(y-b);return mix(mix(hash(a,b,seed),hash(a+1,b,seed),u),mix(hash(a,b+1,seed),hash(a+1,b+1,seed),u),v);}
+function fbm(x,y,seed){return noise(x,y,seed)*.62+noise(x*2.03+7,y*2.03-4,seed+17)*.27+noise(x*4.11-2,y*4.11+9,seed+53)*.11;}
+function hueMix(a,b,t){return(a+(((b-a+540)%360)-180)*t+360)%360;}
+function rgb(h,s,l){h=((h%360)+360)%360/360;s/=100;l/=100;const f=n=>{const k=(n+h*12)%12;return Math.round(255*(l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1))));};return[f(0),f(8),f(4)];}
+// Keep every background sample readable even where text sits outside a card.
+function limitLuminance(rgb,limit){const lum=c=>c.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);if(lum(rgb)<=limit)return rgb;let lo=0,hi=1;for(let i=0;i<12;i++){const mid=(lo+hi)/2;if(lum(rgb.map(v=>v*mid))>limit)hi=mid;else lo=mid;}return rgb.map(v=>Math.round(v*lo));}
+function liftLuminance(rgb,limit){const lum=c=>c.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);if(lum(rgb)>=limit)return rgb;let lo=0,hi=1;for(let i=0;i<12;i++){const mid=(lo+hi)/2;if(lum(rgb.map(v=>mix(v,255,mid)))<limit)lo=mid;else hi=mid;}return rgb.map(v=>Math.round(mix(v,255,hi)));}
+function palette(key,hour=12,dark=true){const p=parameters(key),year=+key.slice(0,4),position=(Date.parse(key+'T12:00Z')-Date.UTC(year,0,1,12))/(Date.UTC(year+1,0,1,12)-Date.UTC(year,0,1,12)),season=position*4,i=Math.floor(season),t=smooth(season-i),seasonHue=hueMix([239,155,26,302][i%4],[155,26,302,239][i%4],t),h=((hour%24)+24)%24,night=(1+Math.cos((h-1)/24*TAU))/2,dusk=Math.exp(-(((h-18.5)/2.6)**2)),dawn=Math.exp(-(((h-7)/2.8)**2)),base=hueMix(p.hue+p.hueShift,seasonHue,.23),primary=hueMix(base,265,night*.18),warm=hueMix(primary,24,dusk*.48+dawn*.12);
+const hues=[primary-22,primary+21,warm+51,warm-33];const light=dark?[15,23,30,21]:[88,80,91,83],sat=dark?[42,48,50,44]:[42,48,46,43];const colors=hues.map((v,j)=>{const c=rgb(v,sat[j]+night*5,light[j]+(dark?night*(j===2?3:-1):night*-3)+dawn*2);return dark?limitLuminance(c,.06):liftLuminance(c,.58);});return {colors,night,dusk,dawn,seasonHue,winter:Math.max(0,Math.cos(position*TAU)),background:colors[0]};}
+function pixels(key,hour,dark,width=360,height=250){if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width*height>1e6)throw Error('Invalid atmosphere dimensions');const p=parameters(key),pal=palette(key,hour,dark),data=new Uint8ClampedArray(width*height*4),aspect=width/height;for(let y=0;y<height;y++)for(let x=0;x<width;x++){const nx=x/(width-1||1)*aspect,ny=y/(height-1||1),sx=nx*p.scale+p.offset,sy=ny*p.scale;const wx=sx+p.warp*(fbm(sx+3,sy-2,p.seed)-.5)*2,wy=sy+p.warp*(fbm(sx-6,sy+7,p.seed+91)-.5)*2;const wave=.5+.29*Math.sin(wx*2.4+wy*1.7+p.phase)+.16*Math.sin(wy*3.7-wx*.7+p.turn),field=clamp(wave+(fbm(wx*1.6,wy*1.6,p.seed+31)-.5)*.43);const v=field*3,j=Math.min(2,Math.floor(v)),t=smooth(v-j),sheen=(fbm(wx*3+1,wy*3,p.seed+61)-.5)*(dark?9:5)+Math.exp(-(((field-.48)*12)**2))*(dark?5:2),a=(y*width+x)*4;for(let c=0;c<3;c++)data[a+c]=clamp(mix(pal.colors[j][c],pal.colors[j+1][c],t)+sheen,0,255);data[a+3]=255;}return {data,width,height,version:VERSION};}
+function greeting(key,hour){parameters(key);const band=hour<5?0:hour<12?1:hour<17?2:hour<22?3:0,words=[['A quiet moment.','Hello, night owl.'],['Good morning.','A little room for today.'],['Good afternoon.','Hello, afternoon.'],['Good evening.','A little space to unwind.']];return words[band][Math.floor(hash(3,7,parameters(key).seed)*2)];}
+return {VERSION,parameters,palette,pixels,greeting};
+});
+
 /* Glint: pure rules. The v1 puzzle algorithm remains frozen in legacy-v1.js. */
 (function (root, factory) {
   const api = factory(typeof module === 'object' ? require('./legacy-v1.js') : root.GlintV1, typeof module === 'object' ? require('./sudoku9.js') : root.Glint9);
@@ -1031,7 +1054,7 @@ return {VERSION,parameters,palette,paths,svg};
   else root.Glint = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (V1, Nine) {
   'use strict';
-  const VERSION = 6;
+  const VERSION = 7;
   const {dayKey, dateIndex, rng, elapsed} = V1;
   const clamp01 = n => Math.max(0, Math.min(1, n));
   const SUDOKU_TRANSITION='2027-01-02';
@@ -1062,7 +1085,7 @@ return {VERSION,parameters,palette,paths,svg};
     ['content', 'Content'], ['hopeful', 'Hopeful'], ['excited', 'Excited'], ['calm', 'Calm'], ['quiet', 'Quiet'], ['sad', 'Sad'], ['unsure', 'Unsure'], ['heavy', 'Heavy']
   ]);
   function blankDay() {
-    return {intentions: [], metrics: {}, state: '', direction: '', manualHue: '', note: '', sessions: [], hour: null, artVersion: 'woven-v1'};
+    return {intentions: [], metrics: {}, state: '', direction: '', manualHue: '', note: '', sessions: [], hour: null, artVersion: 'ambient-v1'};
   }
   function empty() {
     return {
@@ -1197,7 +1220,7 @@ return {VERSION,parameters,palette,paths,svg};
     const completed=day.intentions.filter(i=>i.done).length;
     return {artVersion:'clock-v1',hour:hour??13,blobs:[],ribbons:[],light:{...daylightHour(hour??13),luminosity:1,saturation:1,softness:1.8,drift:40,water:0,caffeine:0,puzzle:0},primary:'neutral',secondary:'neutral',energy:.78,brightness:1,completed,progress:completed?Math.min(.7,.56+.14*(1-Math.exp(-(completed-1)/2))):0,moving:false,words:completed+' intentions completed',explanation:''};
   }
-  const historyComposition=(day,key,hour)=>day.artVersion==='woven-v1'?{...clockComposition(day,key,hour),artVersion:'woven-v1',artKey:key}:day.artVersion==='clock-v1'?clockComposition(day,key,hour):composition(day,key,hour);
+  const historyComposition=(day,key,hour)=>['woven-v1','ambient-v1'].includes(day.artVersion)?{...clockComposition(day,key,hour),artVersion:day.artVersion,artKey:key}:day.artVersion==='clock-v1'?clockComposition(day,key,hour):composition(day,key,hour);
   // Same complete/value/elapsedMs vocabulary as the recreational social mock.
   function gameResult(game, raw) {
     assert(['wordle','krillion'].includes(game),'Unknown game.');
@@ -1249,7 +1272,7 @@ return {VERSION,parameters,palette,paths,svg};
       assert(DIRECTIONS.some(s => s[0] === (day.direction || '')), 'Invalid direction.');
       assert(['','neutral','sage','amber','blue','lavender','peach','emerald'].includes(day.manualHue || ''),'Invalid chosen color.');
       clean.manualHue = day.manualHue || '';
-      assert(['legacy','clock-v1','woven-v1'].includes(day.artVersion||'legacy'),'Unknown artwork version.');
+      assert(['legacy','clock-v1','woven-v1','ambient-v1'].includes(day.artVersion||'legacy'),'Unknown artwork version.');
       clean.artVersion=day.artVersion||'legacy';
       clean.state = day.state || '';
       clean.direction = day.direction || '';
@@ -1314,6 +1337,7 @@ return {VERSION,parameters,palette,paths,svg};
   function migrate(raw) {
     assert(raw && typeof raw === 'object', 'Unreadable backup. Nothing was overwritten.');
     if (raw.version === VERSION) return validate(raw);
+    if (raw.version === 6) return validate({...raw,version:VERSION});
     if (raw.version === 5) return validate({...raw,version:VERSION});
     if (raw.version === 4) return validate({...raw,version:VERSION});
     if (raw.version === 3) return validate({...raw,version:VERSION});

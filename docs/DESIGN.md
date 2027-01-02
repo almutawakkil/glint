@@ -7,3 +7,8 @@ The new original artwork is a date-seeded 128-curve field with coupled harmonic 
 Green intention stars are unchanged. Personal data never determines base beauty and is excluded from shared art. No art editor or personalization controls are exposed. Existing legacy/clock-v1 artwork remains in History; new records carry woven-v1. Caption contrast and reduced-motion behavior are tested; no continuously animated rendering loop runs.
 
 The full matrix includes 64 season/time/appearance/viewport cases and high-density desktop checks. Representative screenshot filenames identify date, appearance and width. Actual platform limits and performance measurements are recorded in ART-ENGINE.md and REPORT.md.
+
+
+## Integrated atmosphere revision
+
+The active interface again uses the centered V1 proportions of 41e3e22. A full-page ambient field and translucent surfaces replace the separate artwork plate. No art-sharing action appears on Today. Time-aware greetings and restrained winter light particles provide warmth.
