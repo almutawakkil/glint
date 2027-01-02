@@ -54,4 +54,4 @@ test('local time-of-day anchors still rank correctly after widening amplitude',(
  assert(G.daylight(date(0)).depth>G.daylight(date(12)).depth);
 });
 
-test('new journal day tiles use clock artwork, not mood-dependent geometry',()=>{const h=harness();add(h,'Something meaningful');h.click('[data-page="history"]');assert(h.find('.day-tile.recorded'));assert(h.find('.day-tile.recorded svg'));assert.equal(h.all('.day-tile.recorded .art-blob').length,0);});
+test('new journal day tiles use ambient artwork, not mood-dependent geometry',()=>{const h=harness();add(h,'Something meaningful');h.click('[data-page="history"]');assert(h.find('.day-tile.recorded'));assert(h.find('.day-tile.recorded .ambient-field'));assert.equal(h.all('.day-tile.recorded .art-blob').length,0);});

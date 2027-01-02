@@ -1,3 +1,5 @@
+> Archived woven-v1 design. This renderer remains frozen for History. The active integrated atmosphere is documented in [INTEGRATED-ATMOSPHERE.md](INTEGRATED-ATMOSPHERE.md).
+
 # Woven light v1 — mathematical design
 
 ## Studies and selection

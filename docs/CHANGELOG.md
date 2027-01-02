@@ -8,3 +8,8 @@
 - Added a private-safe art/discovery-only HTML card save.
 - 127 automated tests,18 Chromium tests,64 visual cases and high-density desktop checks pass. Standalone/static outputs are regenerated together.
 - Publication uses the existing Pages/root redirect/worker scope; prior production is retained in Git history. Exact deployment status is recorded in PR/Actions.
+
+
+## Integrated atmosphere revision
+
+1.5.1-rc.1 / schema 7: restore the centered compact interface, integrate a seeded continuous field behind frosted surfaces, add quiet clock greetings/winter particles, move private-safe sharing to Daily, and preserve every historical artwork format. Daily content and the 9×9 puzzle remain unchanged.

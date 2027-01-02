@@ -17,3 +17,8 @@ Tests cover source-byte recovery, historical fields/artwork, mixed puzzle format
 Schema 5 upgrades without changing existing day artwork versions or any prior personal/game/puzzle data. Exact source bytes are saved once at glint.personal.v1.pre-woven before the first write; failed backup/persistence stops mutation. Settings exports/removes the currently displayed original first, then older originals. Whole-data deletion includes .pre-woven plus all prior recovery keys. New recorded days use woven-v1; their date and stored hour reproduce geometry/palette. Existing clock-v1 and legacy records are not silently relabeled. Current Today can display the new artwork while that day's older saved History retains its previous representation.
 
 Keep art.js woven-v1 rules frozen when adding another artwork version. Validation rejects unknown versions. The art module and new finite content are included in hosted precache and standalone output. The Sudoku generator/reset policy and all historical boards remain unchanged. Tests verify schema-5 exact recovery, old identities, history, malformed data, privacy and full-month rendering bounds.
+
+
+## Integrated atmosphere revision
+
+Schema 7 introduces ambient-v1 for new days; it preserves schema-6 woven-v1 records and exact schema-6 source bytes in glint.personal.v1.pre-ambient before first write. Existing recovery files, historical fields, records and storage key remain intact.

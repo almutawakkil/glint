@@ -9,3 +9,8 @@ Final visual audit: 64 cases (four dates/seasons × four times × two appearance
 Original studies were preserved and rendered before integration. Open flow/silk-like engraving was selected after rejecting the closed loop's geometric-ribbon appearance and the interference study's busy field. Final winter/spring/summer/autumn and night/light images were visually inspected. The revision demonstrates a substantial improvement over the previous dark-gradient UI and is suitable for publication once the exact build/deployment checks succeed.
 
 Clean-extraction packaging reruns the unit suite and requires byte-identical standalone/static output. Browser, source-hash and visual reports are included. Final deployed commit/live-byte checks are recorded separately in PR/Actions. Remaining limits: Safari/Firefox, native installation, physical sleep/battery behavior and screen-reader certification remain untested. The saved card is HTML, not PNG/clipboard integration.
+
+
+## Integrated atmosphere revision
+
+The integrated revision adds a 64-render centered-layout matrix and actual 41e3e22 desktop/mobile references. Contrast tests cover monthly seeds in both themes at four times. Browser coverage adds exact schema-6 recovery and preserved woven history; see current logs and REPORT.md.

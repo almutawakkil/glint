@@ -1,5 +1,6 @@
 Actual local HTTP checks; not browser offline verification.
 /.nojekyll: 200, exact bytes, application/octet-stream
+/ambient.js: 200, exact bytes, text/javascript
 /app.js: 200, exact bytes, text/javascript
 /art.js: 200, exact bytes, text/javascript
 /assets/favicon.png: 200, exact bytes, image/png
@@ -17,6 +18,7 @@ Actual local HTTP checks; not browser offline verification.
 /sudoku9.js: 200, exact bytes, text/javascript
 /sw.js: 200, exact bytes, text/javascript
 /glint/.nojekyll: 200, exact bytes, application/octet-stream
+/glint/ambient.js: 200, exact bytes, text/javascript
 /glint/app.js: 200, exact bytes, text/javascript
 /glint/art.js: 200, exact bytes, text/javascript
 /glint/assets/favicon.png: 200, exact bytes, image/png

@@ -7,3 +7,8 @@ The new current canvas is described in ART-ENGINE.md. It uses crisp vector engra
 Prior clockPalette, clockComposition, atmosphere, lighting and legacy composition functions remain for deterministic historical reconstruction. Existing schema-5 days keep their artVersion. New schema-6 days carry woven-v1 and their recorded local hour. Missing personal information is neutral; no entry is required to enjoy the plate.
 
 Share cards contain only generated art and bundled discovery, with no personal entries. Device appearance changes readability/lightness but adds no manual art controls. Reduced-motion and visibility preferences are respected. See the final browser and visual audit reports for measured limits.
+
+
+## Integrated atmosphere revision
+
+Current ambient-v1 behavior is documented in INTEGRATED-ATMOSPHERE.md. Today no longer uses the woven plate; that renderer is frozen for historical playback. New fields depend on date, season, local clock and theme, not mood, energy or health entries.

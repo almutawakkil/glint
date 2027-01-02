@@ -1,0 +1,3 @@
+# Integrated interface previews
+
+Actual Chromium renders of the canonical static distribution. reference-41e3e22-1440.png and reference-41e3e22-390.png were rendered from the prior production assets, not reconstructed. Representative new images cover winter/night, spring/morning, summer/midday and autumn/evening in both themes on desktop/mobile. audit.json records all 64 season/time/theme/viewport combinations. All data in preview journal screenshots is synthetic. Clock emulation uses America/Chicago with the appropriate daylight/standard offset; audit.json confirms all requested local hours and dates.

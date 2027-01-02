@@ -1,31 +1,29 @@
 # Glint
-A little brightness in your day. Version 1.5.0-rc.1 · data schema 6.
+A little brightness in your day. Version 1.5.1-rc.1 · data schema 7.
 
-Glint combines a daily work of original mathematical art with intentions, named focus, reflection and optional sleep/water/caffeine records. The desktop layout gives the artwork room beside the useful controls; mobile puts it above them. No mood, energy, rhythm, direction, art-editor or manual-color controls are added. Green intention stars and the live browser-tab focus timer remain.
+A centered, private daily companion: intentions and green completion stars, named focus with a live browser-tab timer, reflection, optional sleep/water/caffeine records, a personal journal, daily discovery and optional recreation. No accounts, telemetry, backend, mood/energy/direction controls or atmosphere editor.
 
-## Woven light
+## Integrated atmosphere
 
-The preserved flow-engraving, parametric-silk and interference studies were rendered and compared. The selected composition uses crisp, coupled harmonic engraving: 128 individually drawn curves, coordinate warps and a harmonious five-color field. Date-seeded geometry varies independently of time-of-day color; gradual seasonal palettes favor sapphire/violet, jade/rose, coral/turquoise and plum/copper. Night remains luminous. There is no blur, WebGL loop or runtime image/model service. Artwork is equally complete without personal entries. Personal measurements never change the composition or get included in a saved card.
+The compact layout of production 41e3e22 is restored. The split-screen art exhibit is removed. A deterministic domain-warped color field now fills the page behind translucent V1 surfaces. Date-seeded geometry and color families provide daily identity; smooth seasonal interpolation and local-clock lighting evolve independently of Chicago's shared-content reset. Daylight is welcoming; night retains luminous indigo, violet and other rich colors. Time-aware greetings and twelve restrained winter light particles add warmth. Reduced motion stops the snowfall; hidden pages pause it. No per-frame artwork calculation runs.
 
-Recorded new days carry woven-v1; earlier clock-v1 and legacy artwork remain reconstructible in History. Daily geometry is viewport-independent; SVG gives crisp rendering at different resolutions. A small Save art & discovery action downloads an offline HTML card without intentions, notes, trackers, sessions or game results. It is a portable HTML card, not a PNG or social integration.
+New journal days use ambient-v1. Existing woven-v1, clock-v1 and legacy artwork remain reproducible. Schema 6 backups migrate without removing any record; the exact source is retained locally at glint.personal.v1.pre-ambient before the first successful write. Earlier recovery copies remain. Private measurements never determine whether the artwork is beautiful.
 
-Daily retains the existing beginner 9×9 Sudoku and all miniature/UTC archives. The finite library has 111 entries: original amusements, fiction, questions, mathematical/language curiosities and 16 sourced facts. A future-effective interleaved schedule starts January 5, 2027 at the existing Chicago reset; earlier assignments remain unchanged. No daily AI or API is needed.
+Daily keeps the verified beginner 9×9 Sudoku, all miniature/UTC archives, optional Wordle/Krillion records and 111 bundled discoveries. The established 3:30 AM America/Chicago reset and January 5 content transition are unchanged. A quiet Daily action saves an offline discovery/atmosphere HTML card, containing no private entries. Today has no art exhibit or sharing control.
 
 ## Build and verify
 
-Node 20+ and Python 3, no runtime packages:
+Node 20+ and Python 3; no runtime packages:
 
     npm run build
     npm test
     npm run validate
     npm start
 
-Serve http://127.0.0.1:4175. The same source builds dist/ and standalone Glint.html. npm run release runs tests, makes a clean extraction, rebuilds byte-identically and reruns the suite. It excludes Git metadata and transient QA reports.
+The same canonical source builds dist/ and standalone Glint.html. npm run release tests, packages, extracts and rebuilds the source to check byte-identical output. Playwright is a development-only tool; supply @playwright/test and CHROMIUM_PATH for npm run test:browser.
 
-127 automated tests and 18 actual Chromium browser tests pass. The final visual audit covers 64 season/time/light-dark/mobile-desktop combinations plus 2560px/DPR2. Real offline reopen, worker updates, focus timing, restore, historical artwork and private-safe card export pass. Native Safari/Firefox, physical-device installation/battery and screen-reader certification remain untested. See docs/REPORT.md and previews/art/final-audit.json.
-
-Browser tools are development-only, installed outside the project. Supply Playwright/@playwright/test and CHROMIUM_PATH for npm run test:browser. Art research sources and formulas are documented in docs/ART-ENGINE.md. Original studies remain in experiments/ and are not an app editor.
+134 automated tests and 20 actual Chromium browser tests pass, including a clean extracted release rebuild. See docs/REPORT.md, docs/TEST-RESULTS.txt, docs/BROWSER-TEST-RESULTS.txt and previews/integrated/ for actual verification and limitations. Earlier experiments and the original three mathematical studies remain preserved.
 
 ## Distribution
 
-Existing Pages entry: https://almutawakkil.github.io/glint/ → /glint/dist/. Keep root index.html, .nojekyll and the entire dist/ together. Existing worker scope/origin and localStorage key remain unchanged. Deployment status and exact published commit are recorded in the revision PR/Actions; the bundled report records pre-merge verification. Standalone file storage/iOS previews differ from hosted installation; export JSON backups regularly.
+https://almutawakkil.github.io/glint/ opens /glint/dist/. Preserve root index.html, .nojekyll and all dist/ assets. Worker scope, origin and personal storage key are unchanged. Updates wait for explicit Save & update. Standalone local-file storage differs across browsers; keep exported JSON backups. No external fonts or runtime services are required. The final deployed commit and live verification are recorded in the release PR/Actions.

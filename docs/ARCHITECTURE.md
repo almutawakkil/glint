@@ -13,3 +13,8 @@ A single source generates dist/, standalone Glint.html and the preexisting isola
 ## Woven revision
 
 Version1.5.0-rc.1/data schema6 adds art.js, a pure original SVG engine with Node/browser exports and no runtime dependencies. It uses frozen date-seeded harmonic geometry and continuous seasonal/time palettes. New records carry woven-v1; previous art versions remain. app.js places an art plate beside controls on desktop and above them on mobile, rendering at ten-minute buckets instead of each timer tick. A bounded geometry cache and compact 20-path thumbnails keep History efficient. Sharing saves an HTML card assembled solely from art and bundled discovery, never the personal database. All assets build from the same source into dist/ and Glint.html, and art.js is precached by the scoped content-hash worker.
+
+
+## Integrated atmosphere revision
+
+Schema 7 and src/ambient.js add a frozen domain-warped painter without replacing the old src/art.js renderer. Existing Pages scope, storage key, timer model and reset policy remain unchanged. All build editions include the same new painter.

@@ -1,8 +1,11 @@
 {
   "rendered": true,
-  "reference": "preserved original mathematical studies",
+  "reference": "actual rendered production 41e3e22 desktop/mobile",
   "views": 64,
   "passed": true,
-  "sourceSha256": "ac7ce219d3b54f479e6d419f1abffee62f6e2178eaf47e2d08f849b8b31d796b",
-  "details": "art/final-audit.json"
+  "sourceSha256": "fe46be4fa79e85c8087fa6748ec7559b1204a251ba75422c3b98262a1f256082",
+  "details": "integrated/audit.json",
+  "requestedLocalDatesAndHours": "all matched",
+  "medianGenerationMs": 157,
+  "maxGenerationMs": 576
 }
