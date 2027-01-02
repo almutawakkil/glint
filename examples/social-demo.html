@@ -669,6 +669,24 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
 .archive-grid.size-9{grid-template-columns:repeat(9,1fr);max-width:340px}
 .archive-grid.size-9 span{padding:5px 0;font-size:13px}
 .saved-puzzle{margin:12px 0;font-size:12px;color:var(--fg-soft)}
+/* Woven light: bounded, crisp mathematical engraving, never animated per frame. */
+.daily-art{margin:0 0 24px;min-width:0}
+#daily-art-image{aspect-ratio:4/3;overflow:hidden;border-radius:24px;background:#171e30}
+#daily-art-image svg{width:100%;height:100%;display:block}
+.daily-art figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:11px;color:var(--fg-soft);padding:8px 4px}
+.daily-art .text-button{font-size:11px}
+.historical-art svg{width:100%;height:100%}.day-tile .art-layer svg{width:100%;height:100%;display:block}
+@media(min-width:1100px){
+ #app.shell{margin-left:auto;margin-right:5vw;width:480px;max-width:480px}
+ nav.tabbar{left:auto;right:5vw;transform:none;width:480px}
+ .daily-art{position:fixed;left:4vw;top:14vh;width:calc(91vw - 540px);margin:0}
+ #daily-art-image{aspect-ratio:1.12;border-radius:28px}
+ .daily-art figcaption{padding:12px 8px;font-size:12px}
+}
+:root[data-theme=dark] .note-area.panel,:root[data-theme=dark] .intentions.panel{background:#191d2af5}
+.atmosphere__glow{opacity:.08}
+@media(min-width:1100px){#daily-art-image{aspect-ratio:auto;height:min(70vh,680px)}}
+.add-intention input::placeholder{color:var(--fg-soft);opacity:1}
 
 .columns{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:30px 0}.demo-challenge{padding:24px 0;border-top:1px solid var(--line)}.demo-challenge fieldset{display:grid;gap:15px}.demo-challenge label{display:block;font-size:12px}.demo-challenge input:not([type=checkbox]),.demo-challenge select{display:block;width:100%;max-width:100%;padding:10px;margin:6px 0;background:var(--surface);border:1px solid var(--line);border-radius:6px}.demo-challenge ul{font-size:13px}@media(max-width:560px){.columns{grid-template-columns:1fr}}</style><body><div id="app" class="shell"><header class="topbar"><span class="brand"><span>glint</span></span><span class="small muted">ISOLATED LOCAL DEMO</span></header><main><section class="intro"><p class="eyebrow">SCENARIO G · FICTIONAL PEOPLE</p><h1>A little presence.</h1><p class="muted">An in-memory demonstration. No accounts, server, messages or uploads. Refresh to reset.</p></section><div class="button-row"><button class="button primary" id="run">Connect Amina & Sam</button><button class="button" id="share" disabled>Share “Studying”</button><button class="button" id="age" disabled>View five hours later</button><button class="button" id="revoke" disabled>Revoke sharing</button><button class="button" id="block" disabled>Block connection</button></div><div class="columns"><section class="panel"><h2><span class="friend-glint" aria-hidden="true"></span>Amina</h2><div id="amina"></div></section><section class="panel"><h2>Sam’s view</h2><div id="sam"></div></section></div><p id="demo-status" role="status" class="muted"></p><p class="small muted">Circle membership permits seeing member names. It does not grant access to a person’s status. Only an accepted friendship grants access to explicitly shared fields in this design. Invitations are one-use and expire; codes here are demonstration data.</p><section class="demo-challenge panel"><h2>A circle challenge</h2><p class="small muted">Recreation only, entered by hand. No external game account or integration. Results are shared with participating members of the Study group.</p>
 <fieldset id="challenge-form" disabled>
@@ -983,6 +1001,29 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
  return {puzzle,candidates,validComplete,solutions,logical};
 });
 
+/* Woven light v1. Original deterministic parametric engraving; no runtime assets. */
+(function(root,factory){const api=factory();if(typeof module==='object')module.exports=api;else root.GlintArt=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+'use strict';const VERSION='woven-v1',TAU=Math.PI*2;
+function rng(key){let s=[...key].reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619)>>>0,2166136261);return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296;};}
+function parameters(key){if(!/^\d{4}-\d{2}-\d{2}$/.test(key)||Number.isNaN(Date.parse(key+'T12:00:00Z'))||new Date(key+'T12:00:00Z').toISOString().slice(0,10)!==key)throw Error('Invalid art date');const r=rng(VERSION+key);return {version:VERSION,key,phase:r()*TAU,turn:r()*TAU,fold:1.4+r()*1.6,amplitude:38+r()*90,spread:60+r()*100,tilt:-22+r()*44,centerX:530+r()*140,centerY:410+r()*60,stretch:.8+r()*.4,frequency:2+Math.floor(r()*2),hueShift:-20+r()*40,accent:r(),detail:r(),offset:r()*TAU};}
+function hueMix(a,b,t){let delta=((b-a+540)%360)-180;return(a+delta*t+360)%360;}
+function palette(key,hour=12,dark=true){const day=Date.parse(key+'T12:00:00Z'),year=Number(key.slice(0,4)),start=Date.UTC(year,0,1,12),span=Date.UTC(year+1,0,1,12)-start,season=((day-start)/span*4),i=Math.floor(season)%4,t=season-Math.floor(season),smooth=t*t*(3-2*t),anchors=[235,153,25,305,235],base=hueMix(anchors[i],anchors[i+1],smooth),p=parameters(key),h=((hour%24)+24)%24,night=(1+Math.cos((h-1)/24*TAU))/2,warm=Math.max(0,1-Math.abs(h-18)/6),primary=base+p.hueShift+warm*20-night*8;
+const colors=[primary,primary+35+night*15,primary+95,primary-28,primary+15].map((v,j)=>'hsl('+((v+360)%360).toFixed(2)+'  '+(62+j%2*15)+'% '+(dark?53+j%3*9+night*5:37+j%3*8+night*3)+'%)');return {seasonHue:base,colors,background:dark?'hsl('+((base+12)%360).toFixed(2)+' 43% '+(14+3*(1-night)).toFixed(2)+'%)':'hsl('+base.toFixed(2)+' 28% 94%)',night,warm};}
+function paths(p,mode='woven',thumbnail=false){
+const count=thumbnail?20:128,steps=thumbnail?48:192;const out=[];for(let j=0;j<count;j++){let d='';const u=j/(count-1),rad=210+u*p.spread;
+for(let i=0;i<=steps;i++){const t=i/steps*TAU;let x,y;
+if(mode==='woven'){x=(i/steps*1400-700)*p.stretch+600+(p.centerX-600)*.6;const v=u-.5;y=p.centerY+v*(480+p.spread+100*Math.cos(x/260+p.turn))+p.amplitude*Math.sin(x/(185+p.frequency*18)+p.phase)+65*Math.sin(x/130+u*p.fold+p.offset)+(12+p.detail*22)*Math.sin(x/63+p.turn)*Math.sin(u*(3+p.accent*3)+p.phase);}
+else if(mode==='flow'){x=i/steps*1200;y=120+u*660+p.amplitude*Math.sin(x/210+p.phase)+40*Math.sin(x/95+u*5+p.turn);}
+else if(mode==='contour'){x=i/steps*1200;y=100+u*700+p.amplitude*Math.sin(x/170+p.phase)+32*Math.sin(x/45+u*12)*Math.sin(x/270+u*6);}
+else{x=p.centerX+rad*1.38*Math.cos(t)+p.amplitude*Math.cos(p.frequency*t+p.phase+u*.7);y=p.centerY+rad*.62*Math.sin(t)+82*Math.sin(2*t+p.turn+u*p.fold)+32*Math.sin(3*t+p.offset);if(mode==='hybrid'){x+=30*Math.sin(y/150+p.phase);y+=35*Math.sin(x/210+p.turn);}}
+d+=(i?'L':'M')+x.toFixed(1)+','+y.toFixed(1);}
+out.push({d,opacity:+(.18+.58*Math.sin(Math.PI*u)**.55).toFixed(3),width:j%12===0?1.65:.8});}return out;}
+const cache=new Map();function geometry(key,mode,thumbnail){const id=key+':'+mode+':'+!!thumbnail;if(!cache.has(id)){if(cache.size>=96)cache.delete(cache.keys().next().value);cache.set(id,paths(parameters(key),mode,thumbnail));}return cache.get(id);}
+function svg(key,hour=12,dark=true,options={}){const p=parameters(key),colors=palette(key,hour,dark),id='woven-'+key.replace(/-/g,'')+'-'+(dark?'d':'l'),mode=options.mode||'woven';
+return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-art-version="'+VERSION+'"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1">'+colors.colors.map((c,i)=>'<stop offset="'+i*25+'%" stop-color="'+c+'"/>').join('')+'</linearGradient></defs><rect width="1200" height="900" fill="'+colors.background+'"/><g transform="rotate('+p.tilt.toFixed(2)+' 600 450)" fill="none" stroke="url(#'+id+')">'+geometry(key,mode,options.thumbnail).map(line=>'<path d="'+line.d+'" opacity="'+line.opacity+'" vector-effect="non-scaling-stroke" stroke-width="'+(line.width*(dark?1.05:.7))+'"/>').join('')+'</g></svg>';}
+return {VERSION,parameters,palette,paths,svg};
+});
+
 /* Glint: pure rules. The v1 puzzle algorithm remains frozen in legacy-v1.js. */
 (function (root, factory) {
   const api = factory(typeof module === 'object' ? require('./legacy-v1.js') : root.GlintV1, typeof module === 'object' ? require('./sudoku9.js') : root.Glint9);
@@ -990,7 +1031,7 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
   else root.Glint = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (V1, Nine) {
   'use strict';
-  const VERSION = 5;
+  const VERSION = 6;
   const {dayKey, dateIndex, rng, elapsed} = V1;
   const clamp01 = n => Math.max(0, Math.min(1, n));
   const SUDOKU_TRANSITION='2027-01-02';
@@ -1021,7 +1062,7 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
     ['content', 'Content'], ['hopeful', 'Hopeful'], ['excited', 'Excited'], ['calm', 'Calm'], ['quiet', 'Quiet'], ['sad', 'Sad'], ['unsure', 'Unsure'], ['heavy', 'Heavy']
   ]);
   function blankDay() {
-    return {intentions: [], metrics: {}, state: '', direction: '', manualHue: '', note: '', sessions: [], hour: null, artVersion: 'clock-v1'};
+    return {intentions: [], metrics: {}, state: '', direction: '', manualHue: '', note: '', sessions: [], hour: null, artVersion: 'woven-v1'};
   }
   function empty() {
     return {
@@ -1156,7 +1197,7 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
     const completed=day.intentions.filter(i=>i.done).length;
     return {artVersion:'clock-v1',hour:hour??13,blobs:[],ribbons:[],light:{...daylightHour(hour??13),luminosity:1,saturation:1,softness:1.8,drift:40,water:0,caffeine:0,puzzle:0},primary:'neutral',secondary:'neutral',energy:.78,brightness:1,completed,progress:completed?Math.min(.7,.56+.14*(1-Math.exp(-(completed-1)/2))):0,moving:false,words:completed+' intentions completed',explanation:''};
   }
-  const historyComposition=(day,key,hour)=>day.artVersion==='clock-v1'?clockComposition(day,key,hour):composition(day,key,hour);
+  const historyComposition=(day,key,hour)=>day.artVersion==='woven-v1'?{...clockComposition(day,key,hour),artVersion:'woven-v1',artKey:key}:day.artVersion==='clock-v1'?clockComposition(day,key,hour):composition(day,key,hour);
   // Same complete/value/elapsedMs vocabulary as the recreational social mock.
   function gameResult(game, raw) {
     assert(['wordle','krillion'].includes(game),'Unknown game.');
@@ -1208,7 +1249,7 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
       assert(DIRECTIONS.some(s => s[0] === (day.direction || '')), 'Invalid direction.');
       assert(['','neutral','sage','amber','blue','lavender','peach','emerald'].includes(day.manualHue || ''),'Invalid chosen color.');
       clean.manualHue = day.manualHue || '';
-      assert(['legacy','clock-v1'].includes(day.artVersion||'legacy'),'Unknown artwork version.');
+      assert(['legacy','clock-v1','woven-v1'].includes(day.artVersion||'legacy'),'Unknown artwork version.');
       clean.artVersion=day.artVersion||'legacy';
       clean.state = day.state || '';
       clean.direction = day.direction || '';
@@ -1273,6 +1314,7 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
   function migrate(raw) {
     assert(raw && typeof raw === 'object', 'Unreadable backup. Nothing was overwritten.');
     if (raw.version === VERSION) return validate(raw);
+    if (raw.version === 5) return validate({...raw,version:VERSION});
     if (raw.version === 4) return validate({...raw,version:VERSION});
     if (raw.version === 3) return validate({...raw,version:VERSION});
     if (raw.version === 2) {
@@ -1301,8 +1343,10 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
   function discovery(key, entries) {
     // Freeze the old slot schedule; extend only at an explicit future shared date.
     if(key<'2027-01-01')return V1.discovery(key,entries.slice(0,68));
-    const index=dateIndex(key)-dateIndex('2027-01-01');
-    return entries[((index%entries.length)+entries.length)%entries.length];
+    const expanded=key>='2027-01-05';let pool=entries.slice(0,91);
+    if(expanded){const originals=entries.slice(4,91).concat(entries.slice(0,4)),fresh=entries.slice(91);pool=[];let cursor=0;for(const entry of fresh){pool.push(entry);pool.push(...originals.slice(cursor,cursor+4));cursor+=4;}pool.push(...originals.slice(cursor));}
+    const index=dateIndex(key)-dateIndex(expanded?'2027-01-05':'2027-01-01');
+    return pool[((index%pool.length)+pool.length)%pool.length];
   }
   return {
     VERSION, RESET, SUDOKU_TRANSITION, clockPalette, clockComposition, historyComposition, DIRECTIONS, RHYTHMS, MOODS, VOICE, dayKey, puzzleKey, dateIndex, rng, puzzle, candidates,

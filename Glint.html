@@ -677,6 +677,24 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
 .archive-grid.size-9{grid-template-columns:repeat(9,1fr);max-width:340px}
 .archive-grid.size-9 span{padding:5px 0;font-size:13px}
 .saved-puzzle{margin:12px 0;font-size:12px;color:var(--fg-soft)}
+/* Woven light: bounded, crisp mathematical engraving, never animated per frame. */
+.daily-art{margin:0 0 24px;min-width:0}
+#daily-art-image{aspect-ratio:4/3;overflow:hidden;border-radius:24px;background:#171e30}
+#daily-art-image svg{width:100%;height:100%;display:block}
+.daily-art figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:11px;color:var(--fg-soft);padding:8px 4px}
+.daily-art .text-button{font-size:11px}
+.historical-art svg{width:100%;height:100%}.day-tile .art-layer svg{width:100%;height:100%;display:block}
+@media(min-width:1100px){
+ #app.shell{margin-left:auto;margin-right:5vw;width:480px;max-width:480px}
+ nav.tabbar{left:auto;right:5vw;transform:none;width:480px}
+ .daily-art{position:fixed;left:4vw;top:14vh;width:calc(91vw - 540px);margin:0}
+ #daily-art-image{aspect-ratio:1.12;border-radius:28px}
+ .daily-art figcaption{padding:12px 8px;font-size:12px}
+}
+:root[data-theme=dark] .note-area.panel,:root[data-theme=dark] .intentions.panel{background:#191d2af5}
+.atmosphere__glow{opacity:.08}
+@media(min-width:1100px){#daily-art-image{aspect-ratio:auto;height:min(70vh,680px)}}
+.add-intention input::placeholder{color:var(--fg-soft);opacity:1}
 </style>
 </head>
 <body>
@@ -1009,6 +1027,28 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
  const out={key,format:'classic-9-v1',size:9,box:3,givens,solution};if(cache.size>=64)cache.delete(cache.keys().next().value);cache.set(key,out);return JSON.parse(JSON.stringify(out));}
  return {puzzle,candidates,validComplete,solutions,logical};
 });
+</script><script>/* Woven light v1. Original deterministic parametric engraving; no runtime assets. */
+(function(root,factory){const api=factory();if(typeof module==='object')module.exports=api;else root.GlintArt=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
+'use strict';const VERSION='woven-v1',TAU=Math.PI*2;
+function rng(key){let s=[...key].reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619)>>>0,2166136261);return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296;};}
+function parameters(key){if(!/^\d{4}-\d{2}-\d{2}$/.test(key)||Number.isNaN(Date.parse(key+'T12:00:00Z'))||new Date(key+'T12:00:00Z').toISOString().slice(0,10)!==key)throw Error('Invalid art date');const r=rng(VERSION+key);return {version:VERSION,key,phase:r()*TAU,turn:r()*TAU,fold:1.4+r()*1.6,amplitude:38+r()*90,spread:60+r()*100,tilt:-22+r()*44,centerX:530+r()*140,centerY:410+r()*60,stretch:.8+r()*.4,frequency:2+Math.floor(r()*2),hueShift:-20+r()*40,accent:r(),detail:r(),offset:r()*TAU};}
+function hueMix(a,b,t){let delta=((b-a+540)%360)-180;return(a+delta*t+360)%360;}
+function palette(key,hour=12,dark=true){const day=Date.parse(key+'T12:00:00Z'),year=Number(key.slice(0,4)),start=Date.UTC(year,0,1,12),span=Date.UTC(year+1,0,1,12)-start,season=((day-start)/span*4),i=Math.floor(season)%4,t=season-Math.floor(season),smooth=t*t*(3-2*t),anchors=[235,153,25,305,235],base=hueMix(anchors[i],anchors[i+1],smooth),p=parameters(key),h=((hour%24)+24)%24,night=(1+Math.cos((h-1)/24*TAU))/2,warm=Math.max(0,1-Math.abs(h-18)/6),primary=base+p.hueShift+warm*20-night*8;
+const colors=[primary,primary+35+night*15,primary+95,primary-28,primary+15].map((v,j)=>'hsl('+((v+360)%360).toFixed(2)+'  '+(62+j%2*15)+'% '+(dark?53+j%3*9+night*5:37+j%3*8+night*3)+'%)');return {seasonHue:base,colors,background:dark?'hsl('+((base+12)%360).toFixed(2)+' 43% '+(14+3*(1-night)).toFixed(2)+'%)':'hsl('+base.toFixed(2)+' 28% 94%)',night,warm};}
+function paths(p,mode='woven',thumbnail=false){
+const count=thumbnail?20:128,steps=thumbnail?48:192;const out=[];for(let j=0;j<count;j++){let d='';const u=j/(count-1),rad=210+u*p.spread;
+for(let i=0;i<=steps;i++){const t=i/steps*TAU;let x,y;
+if(mode==='woven'){x=(i/steps*1400-700)*p.stretch+600+(p.centerX-600)*.6;const v=u-.5;y=p.centerY+v*(480+p.spread+100*Math.cos(x/260+p.turn))+p.amplitude*Math.sin(x/(185+p.frequency*18)+p.phase)+65*Math.sin(x/130+u*p.fold+p.offset)+(12+p.detail*22)*Math.sin(x/63+p.turn)*Math.sin(u*(3+p.accent*3)+p.phase);}
+else if(mode==='flow'){x=i/steps*1200;y=120+u*660+p.amplitude*Math.sin(x/210+p.phase)+40*Math.sin(x/95+u*5+p.turn);}
+else if(mode==='contour'){x=i/steps*1200;y=100+u*700+p.amplitude*Math.sin(x/170+p.phase)+32*Math.sin(x/45+u*12)*Math.sin(x/270+u*6);}
+else{x=p.centerX+rad*1.38*Math.cos(t)+p.amplitude*Math.cos(p.frequency*t+p.phase+u*.7);y=p.centerY+rad*.62*Math.sin(t)+82*Math.sin(2*t+p.turn+u*p.fold)+32*Math.sin(3*t+p.offset);if(mode==='hybrid'){x+=30*Math.sin(y/150+p.phase);y+=35*Math.sin(x/210+p.turn);}}
+d+=(i?'L':'M')+x.toFixed(1)+','+y.toFixed(1);}
+out.push({d,opacity:+(.18+.58*Math.sin(Math.PI*u)**.55).toFixed(3),width:j%12===0?1.65:.8});}return out;}
+const cache=new Map();function geometry(key,mode,thumbnail){const id=key+':'+mode+':'+!!thumbnail;if(!cache.has(id)){if(cache.size>=96)cache.delete(cache.keys().next().value);cache.set(id,paths(parameters(key),mode,thumbnail));}return cache.get(id);}
+function svg(key,hour=12,dark=true,options={}){const p=parameters(key),colors=palette(key,hour,dark),id='woven-'+key.replace(/-/g,'')+'-'+(dark?'d':'l'),mode=options.mode||'woven';
+return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-art-version="'+VERSION+'"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1">'+colors.colors.map((c,i)=>'<stop offset="'+i*25+'%" stop-color="'+c+'"/>').join('')+'</linearGradient></defs><rect width="1200" height="900" fill="'+colors.background+'"/><g transform="rotate('+p.tilt.toFixed(2)+' 600 450)" fill="none" stroke="url(#'+id+')">'+geometry(key,mode,options.thumbnail).map(line=>'<path d="'+line.d+'" opacity="'+line.opacity+'" vector-effect="non-scaling-stroke" stroke-width="'+(line.width*(dark?1.05:.7))+'"/>').join('')+'</g></svg>';}
+return {VERSION,parameters,palette,paths,svg};
+});
 </script><script>/* Glint: pure rules. The v1 puzzle algorithm remains frozen in legacy-v1.js. */
 (function (root, factory) {
   const api = factory(typeof module === 'object' ? require('./legacy-v1.js') : root.GlintV1, typeof module === 'object' ? require('./sudoku9.js') : root.Glint9);
@@ -1016,7 +1056,7 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
   else root.Glint = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (V1, Nine) {
   'use strict';
-  const VERSION = 5;
+  const VERSION = 6;
   const {dayKey, dateIndex, rng, elapsed} = V1;
   const clamp01 = n => Math.max(0, Math.min(1, n));
   const SUDOKU_TRANSITION='2027-01-02';
@@ -1047,7 +1087,7 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
     ['content', 'Content'], ['hopeful', 'Hopeful'], ['excited', 'Excited'], ['calm', 'Calm'], ['quiet', 'Quiet'], ['sad', 'Sad'], ['unsure', 'Unsure'], ['heavy', 'Heavy']
   ]);
   function blankDay() {
-    return {intentions: [], metrics: {}, state: '', direction: '', manualHue: '', note: '', sessions: [], hour: null, artVersion: 'clock-v1'};
+    return {intentions: [], metrics: {}, state: '', direction: '', manualHue: '', note: '', sessions: [], hour: null, artVersion: 'woven-v1'};
   }
   function empty() {
     return {
@@ -1182,7 +1222,7 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
     const completed=day.intentions.filter(i=>i.done).length;
     return {artVersion:'clock-v1',hour:hour??13,blobs:[],ribbons:[],light:{...daylightHour(hour??13),luminosity:1,saturation:1,softness:1.8,drift:40,water:0,caffeine:0,puzzle:0},primary:'neutral',secondary:'neutral',energy:.78,brightness:1,completed,progress:completed?Math.min(.7,.56+.14*(1-Math.exp(-(completed-1)/2))):0,moving:false,words:completed+' intentions completed',explanation:''};
   }
-  const historyComposition=(day,key,hour)=>day.artVersion==='clock-v1'?clockComposition(day,key,hour):composition(day,key,hour);
+  const historyComposition=(day,key,hour)=>day.artVersion==='woven-v1'?{...clockComposition(day,key,hour),artVersion:'woven-v1',artKey:key}:day.artVersion==='clock-v1'?clockComposition(day,key,hour):composition(day,key,hour);
   // Same complete/value/elapsedMs vocabulary as the recreational social mock.
   function gameResult(game, raw) {
     assert(['wordle','krillion'].includes(game),'Unknown game.');
@@ -1234,7 +1274,7 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
       assert(DIRECTIONS.some(s => s[0] === (day.direction || '')), 'Invalid direction.');
       assert(['','neutral','sage','amber','blue','lavender','peach','emerald'].includes(day.manualHue || ''),'Invalid chosen color.');
       clean.manualHue = day.manualHue || '';
-      assert(['legacy','clock-v1'].includes(day.artVersion||'legacy'),'Unknown artwork version.');
+      assert(['legacy','clock-v1','woven-v1'].includes(day.artVersion||'legacy'),'Unknown artwork version.');
       clean.artVersion=day.artVersion||'legacy';
       clean.state = day.state || '';
       clean.direction = day.direction || '';
@@ -1299,6 +1339,7 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
   function migrate(raw) {
     assert(raw && typeof raw === 'object', 'Unreadable backup. Nothing was overwritten.');
     if (raw.version === VERSION) return validate(raw);
+    if (raw.version === 5) return validate({...raw,version:VERSION});
     if (raw.version === 4) return validate({...raw,version:VERSION});
     if (raw.version === 3) return validate({...raw,version:VERSION});
     if (raw.version === 2) {
@@ -1327,8 +1368,10 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
   function discovery(key, entries) {
     // Freeze the old slot schedule; extend only at an explicit future shared date.
     if(key<'2027-01-01')return V1.discovery(key,entries.slice(0,68));
-    const index=dateIndex(key)-dateIndex('2027-01-01');
-    return entries[((index%entries.length)+entries.length)%entries.length];
+    const expanded=key>='2027-01-05';let pool=entries.slice(0,91);
+    if(expanded){const originals=entries.slice(4,91).concat(entries.slice(0,4)),fresh=entries.slice(91);pool=[];let cursor=0;for(const entry of fresh){pool.push(entry);pool.push(...originals.slice(cursor,cursor+4));cursor+=4;}pool.push(...originals.slice(cursor));}
+    const index=dateIndex(key)-dateIndex(expanded?'2027-01-05':'2027-01-01');
+    return pool[((index%pool.length)+pool.length)%pool.length];
   }
   return {
     VERSION, RESET, SUDOKU_TRANSITION, clockPalette, clockComposition, historyComposition, DIRECTIONS, RHYTHMS, MOODS, VOICE, dayKey, puzzleKey, dateIndex, rng, puzzle, candidates,
@@ -2014,6 +2057,126 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
     "title": "A modest software update",
     "body": "There is no update so small that it cannot find a reason to restart something at an inconvenient moment.",
     "provenance": "Adapted from supplied Claude original humor"
+  },
+  {
+    "id": "woven-amusement-000",
+    "kind": "Original small amusement",
+    "title": "The Museum of Unnecessary Inventions",
+    "body": "Today’s exhibit is a waterproof towel. It remains completely dry, regardless of how wet you are. The inventor considers this a remarkable success."
+  },
+  {
+    "id": "woven-amusement-001",
+    "kind": "Original small amusement",
+    "title": "Office hours",
+    "body": "The library’s resident cat has begun charging late fees. Payment is accepted in attention. Exact attention, please; no change is available."
+  },
+  {
+    "id": "woven-amusement-002",
+    "kind": "Original small amusement",
+    "title": "A difficult translation",
+    "body": "My printer says it is ready. We appear to have different definitions of that word."
+  },
+  {
+    "id": "woven-amusement-003",
+    "kind": "Original small amusement",
+    "title": "The spare room",
+    "body": "A houseplant has moved into the spare room. It contributes nothing to the rent, but the afternoon light is finally being put to good use."
+  },
+  {
+    "id": "woven-amusement-004",
+    "kind": "Original small amusement",
+    "title": "An independent review",
+    "body": "The teaspoon has given the soup five stars. The fork declined to comment, citing a conflict of utensils."
+  },
+  {
+    "id": "woven-amusement-005",
+    "kind": "Original small amusement",
+    "title": "Early retirement",
+    "body": "The bookmark retired today after years of holding its place. Nobody moved up to replace it. The book says this is exactly the problem."
+  },
+  {
+    "id": "woven-amusement-006",
+    "kind": "Original small amusement",
+    "title": "A small expedition",
+    "body": "I went looking for my glasses. I found an old receipt, three pens and a useful appreciation for the number of surfaces in a room."
+  },
+  {
+    "id": "woven-amusement-007",
+    "kind": "Original small amusement",
+    "title": "Excellent attendance",
+    "body": "The meeting had excellent attendance. Every unfinished thought from last week showed up."
+  },
+  {
+    "id": "woven-amusement-008",
+    "kind": "Original small amusement",
+    "title": "One useful invention",
+    "body": "A reverse umbrella would keep the rain in one place. We already have one of those. It is called a bucket."
+  },
+  {
+    "id": "woven-amusement-009",
+    "kind": "Original small amusement",
+    "title": "The quiet train",
+    "body": "In a miniature railway, a passenger misses their stop. For the first time, someone is delighted that the train keeps going round in circles."
+  },
+  {
+    "id": "woven-amusement-010",
+    "kind": "Original small amusement",
+    "title": "A minor dispute",
+    "body": "The calendar insists it is a new month. The laundry maintains that several matters from the previous one are still outstanding."
+  },
+  {
+    "id": "woven-amusement-011",
+    "kind": "Original small amusement",
+    "title": "The replacement",
+    "body": "I bought a notebook to keep track of my other notebooks. It has settled comfortably into the collection."
+  },
+  {
+    "id": "woven-amusement-012",
+    "kind": "Original small amusement",
+    "title": "A fair question",
+    "body": "If a recipe says to let something rest, may the cook join it? I am willing to supervise from a nearby chair."
+  },
+  {
+    "id": "woven-amusement-013",
+    "kind": "Original small amusement",
+    "title": "A modest proposal",
+    "body": "A clock that runs slightly fast will not make me earlier. It will simply give me another clock to negotiate with."
+  },
+  {
+    "id": "woven-amusement-014",
+    "kind": "Original miniature fiction",
+    "title": "The opening act",
+    "body": "A streetlamp turns on before anyone arrives. Some performances are worth giving to an empty street."
+  },
+  {
+    "id": "woven-amusement-015",
+    "kind": "Original miniature fiction",
+    "title": "A matter of scale",
+    "body": "The smallest shop in town sells very large ideas. Customers leave with empty hands and occasionally need a longer route home."
+  },
+  {
+    "id": "woven-question-000",
+    "kind": "Original thought experiment",
+    "title": "The missing caption",
+    "body": "What ordinary object near you would become interesting if you had to explain it to someone who had never encountered it?"
+  },
+  {
+    "id": "woven-question-001",
+    "kind": "Original thought experiment",
+    "title": "A borrowed sentence",
+    "body": "What piece of practical advice did someone give you that seemed obvious only after you needed it?"
+  },
+  {
+    "id": "woven-question-002",
+    "kind": "Original thought experiment",
+    "title": "The overlooked skill",
+    "body": "What can someone you know do effortlessly that you would enjoy learning, even a little?"
+  },
+  {
+    "id": "woven-question-003",
+    "kind": "Original thought experiment",
+    "title": "A different ending",
+    "body": "If you could keep one small detail from today and forget the rest, which detail would you choose?"
   }
 ];if(typeof module==="object")module.exports=entries;else root.GLINT_CONTENT=entries;})(typeof globalThis!=="undefined"?globalThis:this);
 </script><script>/* Reviewed, replacement-only import. Original Claude bytes are retained locally. */
@@ -2155,6 +2318,7 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
       next=G.validate(next);
       const raw=JSON.stringify(next);
       if(storageWorks){
+        if(baseline && !blocked && JSON.parse(baseline).version===5 && localStorage.getItem(KEY+'.pre-woven')===null)localStorage.setItem(KEY+'.pre-woven',baseline);
         if(baseline && !blocked && JSON.parse(baseline).version===4 && localStorage.getItem(KEY+'.pre-journal')===null)localStorage.setItem(KEY+'.pre-journal',baseline);
         if (baseline && !blocked && JSON.parse(baseline).version === 1 && localStorage.getItem(KEY+'.pre-rc2') === null)
           localStorage.setItem(KEY+'.pre-rc2',baseline);
@@ -2205,6 +2369,7 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
   // as a set of layered, blurred translucent forms inside #ambient — the full
   // canvas is the artwork, not one small decorative object.
   function artworkMarkup(c,{scale=1,ribbons=true}={}){
+    if(c.artVersion==='woven-v1')return GlintArt.svg(c.artKey,c.hour,document.documentElement.dataset.theme==='dark',{thumbnail:!ribbons});
     if(c.artVersion==='clock-v1'){const palette=G.clockPalette(c.hour,document.documentElement.dataset.theme==='dark');return '<i class="clock-art" style="--art-first:'+palette.first+';--art-second:'+palette.second+'"></i>';}
     const blobs=c.blobs.map(b=>'<i class="art-blob" style="--x:'+b.x+'%;--y:'+b.y+'%;--size:'+(b.size*scale)+'%;--rot:'+b.rot+'deg;--hue:var(--'+(b.hue==='primary'?c.primary:c.secondary)+')"></i>').join('');
     const bands=ribbons?c.ribbons.map(r=>'<i class="art-ribbon" style="--x:'+r.x+'%;--y:'+r.y+'%;--rot:'+r.rot+'deg;--len:'+(r.length*scale)+'%;--hue:var(--'+(r.hue==='primary'?c.primary:c.secondary)+')"></i>').join(''):'';
@@ -2214,10 +2379,12 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
     const c=composeToday(),ambient=$('#ambient');
     ambient.setAttribute('style',atmStyle(c)+';'+lightStyle(c));
     ambient.className='atmosphere';
-    const date=new Date(),palette=G.clockPalette(date.getHours()+date.getMinutes()/60,document.documentElement.dataset.theme==='dark');
+    const date=new Date(),artPalette=GlintArt.palette(today,date.getHours()+date.getMinutes()/60,document.documentElement.dataset.theme==='dark'),palette={bg:artPalette.background,first:artPalette.colors[0],second:artPalette.colors[3]};
     document.body.setAttribute('style','--clock-bg:'+palette.bg+';--clock-first:'+palette.first+';--clock-second:'+palette.second+';');
     ambient.querySelector('.art-layer').innerHTML='';
     ambient.querySelector('.atmosphere__glow').className='atmosphere__glow'+'';
+    const display=$('#daily-art-image'),time=new Date(),artHour=time.getHours()+time.getMinutes()/60,artDark=document.documentElement.dataset.theme==='dark';
+    if(display){const stamp=today+':'+Math.floor(artHour*6)+':'+artDark;if(display.dataset.stamp!==stamp){display.innerHTML=GlintArt.svg(today,artHour,artDark);display.dataset.stamp=stamp;}}
     const hero=$('.hero');if(hero)hero.setAttribute('style',atmStyle(c)+';'+lightStyle(c));
     const banner=$('#active-focus-banner');
     banner.hidden=!db.active||page==='today';
@@ -2337,6 +2504,13 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
       (c.proof?'<details class="discovery-proof"><summary>Why it works</summary><p class="small muted">'+esc(c.proof)+'</p></details>':'')+'</article>';
   }
 
+  function shareArt(){
+    const entry=G.discovery(pk,GLINT_CONTENT),dark=document.documentElement.dataset.theme==='dark',svg=GlintArt.svg(today,new Date().getHours()+new Date().getMinutes()/60,dark);
+    // Save a self-contained, offline-readable card. No personal fields enter it.
+    const card='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Glint · '+esc(today)+'</title><style>body{margin:0;background:#151b2c;color:#eee9e3;font:18px/1.6 Georgia}main{max-width:800px;margin:auto}svg{width:100%;display:block}article{padding:32px}small{font:13px system-ui;color:#bcbac7}h1{font-size:26px;font-weight:400}</style><main>'+svg+'<article><small>GLINT · '+esc(today)+' · '+esc(entry.kind)+'</small><h1>'+esc(entry.title)+'</h1><p>'+esc(entry.body)+'</p>'+(entry.sources?'<p><small>Sources: '+entry.sources.map(s=>esc(s)).join(' · ')+'</small></p>':'')+'<small>A little brightness in your day.</small></article></main>';
+    download(card,'glint-card-'+today+'.html','text/html');
+    toast('Saved art and discovery only. No personal entries included.');
+  }
   function renderToday() {
     const d = readDay(), a = G.clockComposition(d,today,new Date().getHours());
     const intentions = d.intentions.map(i =>
@@ -2349,6 +2523,7 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
       '<p class="eyebrow dateline">'+esc(formatDate(today))+'</p><h1 class="heading" id="greeting">'+esc(G.message({...d,state:'',direction:'',metrics:{}},today))+'</h1>'+
       (a.completed?'<p class="progress-caption"><span class="progress-stars" aria-hidden="true">'+'★'.repeat(Math.min(a.completed,5))+'</span> '+a.completed+(a.completed===1?' intention completed':' intentions completed')+'</p>':'')+
       '</section>'+
+      '<figure class="daily-art" aria-label="Today’s original generative artwork"><div id="daily-art-image">'+GlintArt.svg(today,new Date().getHours()+new Date().getMinutes()/60,document.documentElement.dataset.theme==='dark')+'</div><figcaption>A little light, just for today.<button id="share-art" class="text-button">Save art & discovery</button></figcaption></figure>'+
       '<section class="intentions panel"><h2 class="panel__title">Today’s intentions</h2>'+
       '<form class="add-intention" id="intention-form"><label for="intention" class="sr-only">Add an intention</label>'+
       '<input id="intention" name="intention" value="'+esc(intentionDraft)+'" placeholder="One thing on your mind…" maxlength="240" autocomplete="off" required>'+
@@ -2359,6 +2534,7 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
       '<section class="note-area panel panel--tight" aria-labelledby="reflection-title"><h2 class="panel__title" id="reflection-title">Reflection</h2>'+
       '<label class="sr-only" for="note">Private daily note</label><textarea id="note" maxlength="4000" placeholder="A thought, a lesson, a memory — or advice to remember.">'+esc(d.note)+'</textarea><p class="note-hint" id="note-status">Only on this device.</p></section>'+
       '<details class="check-in panel panel--tight" id="check-in" '+(db.settings.checkInOpen?'open':'')+'><summary><span>Optional trackers</span><span class="summary-hint">Sleep, water & caffeine <b aria-hidden="true">+</b></span></summary><div class="check-in-body">'+trackerMarkup(d)+'<button class="text-button" id="customize">Choose what to show</button></div></details>';
+    $('#share-art').onclick=shareArt;
     const checkIn = $('#check-in');
     checkIn.ontoggle = () => {
       if ($('#check-in') !== checkIn) return;
@@ -2864,7 +3040,7 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
     '</div><p class="small muted">A small mark means you left an entry. Your reflections and entries stay here. Older artwork is preserved. Shared puzzles use the Chicago day.</p><section class="history-detail panel"><p class="eyebrow">'+
     esc(formatDate(historySelected).toUpperCase())+
     '</p>'+
-    (has&&d.artVersion==='legacy'?'<details class="historical-art"><summary>Earlier artwork</summary><div class="day-artwork" aria-hidden="true" style="'+atmStyle(detailComposition)+';'+lightStyle(detailComposition)+'"><div class="art-layer">'+artworkMarkup(detailComposition)+'</div></div></details>':'')+
+    (has&&['legacy','woven-v1'].includes(d.artVersion)?'<details class="historical-art"><summary>'+ (d.artVersion==='woven-v1'?'Day’s artwork':'Earlier artwork')+'</summary><div class="day-artwork" aria-hidden="true" style="'+atmStyle(detailComposition)+';'+lightStyle(detailComposition)+'"><div class="art-layer">'+artworkMarkup(detailComposition)+'</div></div></details>':'')+
     '<h3>'+
     (d.note?'Reflection':has?'Your day':'No personal entries.')+
     '</h3>'+
@@ -3014,7 +3190,7 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
     }
   }
   function migrationBackup() {
-    try { return localStorage.getItem(KEY+'.pre-journal')||localStorage.getItem(KEY+'.pre-release')||localStorage.getItem(KEY+'.pre-unified')||localStorage.getItem(KEY+'.pre-rc2'); } catch { return null; }
+    try { return localStorage.getItem(KEY+'.pre-woven')||localStorage.getItem(KEY+'.pre-journal')||localStorage.getItem(KEY+'.pre-release')||localStorage.getItem(KEY+'.pre-unified')||localStorage.getItem(KEY+'.pre-rc2'); } catch { return null; }
   }
   $('#export-rc1').onclick = () => {
     const raw = migrationBackup();
@@ -3024,7 +3200,7 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
     if (await confirmAction('Remove the local migration backup?',
       'This deletes the original copy currently offered for export. Any other retained original stays available. Your current days stay. Export the original first if you want to keep it.',
       'Remove backup')) {
-      try { const key=localStorage.getItem(KEY+'.pre-journal')!==null?KEY+'.pre-journal':localStorage.getItem(KEY+'.pre-release')!==null?KEY+'.pre-release':localStorage.getItem(KEY+'.pre-unified')!==null?KEY+'.pre-unified':KEY+'.pre-rc2'; localStorage.removeItem(key); $('#migration-backup-info').hidden=!migrationBackup(); toast('Local migration backup removed.'); }
+      try { const key=localStorage.getItem(KEY+'.pre-woven')!==null?KEY+'.pre-woven':localStorage.getItem(KEY+'.pre-journal')!==null?KEY+'.pre-journal':localStorage.getItem(KEY+'.pre-release')!==null?KEY+'.pre-release':localStorage.getItem(KEY+'.pre-unified')!==null?KEY+'.pre-unified':KEY+'.pre-rc2'; localStorage.removeItem(key); $('#migration-backup-info').hidden=!migrationBackup(); toast('Local migration backup removed.'); }
       catch { toast('The browser could not remove this backup.'); }
     }
   };
@@ -3129,7 +3305,7 @@ body{background:var(--clock-bg,var(--bg));transition:background-color 20s linear
       }
       )){
         puzzleStarted=null;
-        try { if(storageWorks){localStorage.removeItem(KEY+'.pre-rc2');localStorage.removeItem(KEY+'.pre-unified');localStorage.removeItem(KEY+'.pre-release');localStorage.removeItem(KEY+'.pre-journal');} }
+        try { if(storageWorks){localStorage.removeItem(KEY+'.pre-rc2');localStorage.removeItem(KEY+'.pre-unified');localStorage.removeItem(KEY+'.pre-release');localStorage.removeItem(KEY+'.pre-journal');localStorage.removeItem(KEY+'.pre-woven');} }
         catch { storageAlert('Current entries were cleared, but the browser could not remove the original pre-upgrade migration backup.'); }
         render();
         $('#settings').close();

@@ -20,12 +20,12 @@ test('clock palettes differ at morning/noon/evening/night; midnight joins contin
 });
 test('schema-4 migration preserves historic feelings, colors, hour, focus links and exact source recovery',()=>{
  const old=G.empty();old.version=4;const day=G.blankDay();delete day.artVersion;day.metrics={mood:'sad',energy:'low',sleep:3};day.direction='ambitious';day.state='busy';day.manualHue='sage';day.hour=19;day.note='A reflection';day.sessions=[{label:'Translation',ms:123000,intentionId:'intent'}];old.days[key]=day;
- const raw=JSON.stringify(old),next=G.migrate(old);assert.equal(next.version,5);assert.deepEqual(next.days[key],{...day,artVersion:'legacy'});assert.equal(JSON.stringify(old),raw);
+ const raw=JSON.stringify(old),next=G.migrate(old);assert.equal(next.version,6);assert.deepEqual(next.days[key],{...day,artVersion:'legacy'});assert.equal(JSON.stringify(old),raw);
  assert.deepEqual(G.historyComposition(next.days[key],key,19),G.composition(day,key,19));
  const h=harness({raw});h.find('#note').value='A later reflection';h.find('#note').dispatchEvent({type:'change'});assert.equal(h.values.get('glint.personal.v1.pre-journal'),raw);assert.equal(h.db().days[key].metrics.mood,'sad');h.click('[data-page="history"]');assert(h.find('.historical-art'));assert(h.find('.reflection-link').textContent.includes('A later reflection'));
 });
 test('new days use clock art, while changing visible trackers keeps hidden historic preferences',()=>{
- const db=G.empty();db.settings.trackers=['mood','energy','sleep','water','caffeine'];const h=harness({raw:JSON.stringify(db)});h.click('#open-settings');h.all('#tracker-settings input').find(n=>n.value==='water').checked=false;h.find('#tracker-settings').dispatchEvent({type:'change'});assert(h.db().settings.trackers.includes('mood'));assert(h.db().settings.trackers.includes('energy'));assert(!h.db().settings.trackers.includes('water'));h.find('#note').value='My journal';h.find('#note').dispatchEvent({type:'change'});assert.equal(h.db().days[key].artVersion,'clock-v1');
+ const db=G.empty();db.settings.trackers=['mood','energy','sleep','water','caffeine'];const h=harness({raw:JSON.stringify(db)});h.click('#open-settings');h.all('#tracker-settings input').find(n=>n.value==='water').checked=false;h.find('#tracker-settings').dispatchEvent({type:'change'});assert(h.db().settings.trackers.includes('mood'));assert(h.db().settings.trackers.includes('energy'));assert(!h.db().settings.trackers.includes('water'));h.find('#note').value='My journal';h.find('#note').dispatchEvent({type:'change'});assert.equal(h.db().days[key].artVersion,'woven-v1');
 });
 test('Chicago shared reset introduces classic Sudoku on January 2, retaining the January 1 miniature',()=>{
  assert.equal(G.SUDOKU_TRANSITION,'2027-01-02');assert.equal(G.puzzle(G.puzzleKey(new Date('2027-01-02T09:29:59Z'))).givens.length,16);assert.equal(G.puzzle(G.puzzleKey(new Date('2027-01-02T09:30:00Z'))).givens.length,81);

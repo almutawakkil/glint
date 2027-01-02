@@ -30,7 +30,7 @@ db.puzzles[key]={board:V1.puzzle(key).solution,ms:31000,complete:true};db.active
 }
 test('v1→canonical migration preserves all personal records and archives UTC results without collision',()=>{
 const source=legacyFixture(),before=JSON.stringify(source),next=G.migrate(source);
-assert.equal(JSON.stringify(source),before);assert.equal(next.version,5);assert.deepEqual(next.legacyPuzzles,source.puzzles);assert.deepEqual(next.puzzles,{});
+assert.equal(JSON.stringify(source),before);assert.equal(next.version,6);assert.deepEqual(next.legacyPuzzles,source.puzzles);assert.deepEqual(next.puzzles,{});
 assert.deepEqual(next.active,{...source.active,intentionId:null});assert.deepEqual(next.days['2026-12-30'],{...source.days['2026-12-30'],direction:'',manualHue:'',artVersion:'legacy',hour:null,sessions:[{label:'Reading',ms:60000,intentionId:null}]});assert.equal(next.settings.checkInOpen,false);
 next.puzzles['2026-12-30']={board:G.puzzle('2026-12-30').givens,ms:0,complete:false};
 assert.equal(G.validate(next).legacyPuzzles['2026-12-30'].complete,true);
@@ -40,7 +40,7 @@ test('first migrated write retains exact original bytes in a separate local reco
 const raw=JSON.stringify(legacyFixture(),null,2),h=harness({raw,now:Date.parse('2026-12-30T10:00:00Z')});
 assert.equal(h.values.get('glint.personal.v1'),raw);
 h.find('#intention').value='New intention';h.submit('#intention-form');
-assert.equal(h.values.get('glint.personal.v1.pre-rc2'),raw);assert.equal(h.db().version,5);assert.equal(h.db().legacyPuzzles['2026-12-30'].ms,31000);
+assert.equal(h.values.get('glint.personal.v1.pre-rc2'),raw);assert.equal(h.db().version,6);assert.equal(h.db().legacyPuzzles['2026-12-30'].ms,31000);
 });
 test('v1 historical puzzle remains visible as an explicitly labeled archive',()=>{
 const h=harness({raw:JSON.stringify(legacyFixture())});h.click('[data-page="history"]');

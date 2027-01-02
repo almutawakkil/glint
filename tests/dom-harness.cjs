@@ -46,6 +46,7 @@ class FormData{constructor(form){this.fields=new Map(form.all.filter(n=>n.attrs.
 const context=vm.createContext({Glint:G,GLINT_CONTENT:require('../src/content.js'),document,window,localStorage,location,history:{replaceState:(_,__,v)=>location.hash=v},navigator:{},matchMedia:()=>({matches:false,addEventListener:()=>{}}),setTimeout:()=>1,clearTimeout:()=>{},setInterval:(fn,ms)=>intervals.push({fn,ms}),requestAnimationFrame:fn=>fn(),crypto,Date:FakeDate,FormData,Event:class{constructor(type){this.type=type;}},console,Blob,URL});
 vm.runInContext(fs.readFileSync(require.resolve('../src/legacy-v1.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(require.resolve('../src/sudoku9.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(require.resolve('../src/art.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(require.resolve('../src/core.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(require.resolve('../src/importers.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(require.resolve('../src/app.js'),'utf8'),context);

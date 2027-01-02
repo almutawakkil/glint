@@ -50,3 +50,7 @@ Manual game results are local-only. No external game requests, scraping, APIs, a
 ## Quiet journal revision
 
 Current mood/energy/direction/rhythm/color controls are retired, but previously entered values remain private local data and are included in validated exports. Schema-4 originals are retained at .pre-journal before the first schema-5 write. Whole-data deletion includes that fourth recovery key. Existing source imports and downloaded backups keep their independent deletion boundaries. Clock lighting uses no location permission or remote service. New puzzle assets and classic/mini results stay local; no data is shared by this revision.
+
+## Woven revision
+
+Generated artwork reads only its date, hour and interface appearance. Optional tracker quantities, intentions, private notes, focus labels and game results never enter the artwork or card. Saving a card explicitly downloads an offline HTML artifact with artwork and bundled discovery only; no sharing server/API is used. Schema-5 original bytes are retained at .pre-woven; deletion/export boundaries follow other originals. No analytics or third-party runtime dependency was introduced.
