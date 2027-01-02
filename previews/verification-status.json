@@ -1,33 +1,7 @@
 {
   "attempted": true,
   "rendered": true,
-  "referenceAvailable": true,
-  "screenshots": [
-    "history-journal.png",
-    "journal-dark-12-1440.png",
-    "journal-dark-12-390.png",
-    "journal-dark-19-1440.png",
-    "journal-dark-19-390.png",
-    "journal-dark-23-1440.png",
-    "journal-dark-23-390.png",
-    "journal-dark-8-1440.png",
-    "journal-dark-8-390.png",
-    "journal-light-12-1440.png",
-    "journal-light-12-390.png",
-    "journal-light-19-1440.png",
-    "journal-light-19-390.png",
-    "journal-light-23-1440.png",
-    "journal-light-23-390.png",
-    "journal-light-8-1440.png",
-    "journal-light-8-390.png",
-    "sudoku-dark-1440.png",
-    "sudoku-dark-390.png",
-    "sudoku-light-1440.png",
-    "sudoku-light-390.png",
-    "v1-reference-dark-1440.png",
-    "v1-reference-dark-390.png",
-    "v1-reference-light-1440.png",
-    "v1-reference-light-390.png"
-  ],
-  "note": "Actual rendering and functional checks now completed; earlier missing-browser log is historical. See visual-audit.json and browser-verification.json."
+  "artViews": 64,
+  "browserTests": 18,
+  "details": "art/final-audit.json"
 }

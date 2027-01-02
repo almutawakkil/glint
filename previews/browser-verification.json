@@ -1,13 +1,13 @@
 {
   "rendered": true,
-  "functionalTests": 15,
-  "passed": 15,
+  "passed": 18,
   "failed": 0,
   "skipped": 0,
-  "engine": "Chromium headless via external development-only @sparticuz/chromium package",
-  "sourceSha256": "3f459ee335ede1bc3b03643be36d3cb486daa89376b6aad0de5dd23899d893fa",
-  "offlineReopen": "passed in real browser",
-  "waitingWorkerUpdatePreservesReflection": "passed in real browser",
-  "nativeInstall": "not tested",
-  "SafariFirefox": "not tested"
+  "sourceSha256": "ac7ce219d3b54f479e6d419f1abffee62f6e2178eaf47e2d08f849b8b31d796b",
+  "offlineReopen": "passed in real Chromium",
+  "waitingWorkerUpdate": "passed in real Chromium",
+  "privateSafeCard": "passed",
+  "thirtyDayArtHistory": "passed",
+  "DPR2": "passed",
+  "nativeSafariFirefox": "untested"
 }

@@ -78,7 +78,7 @@ sources = {f.relative_to(ROOT).as_posix(): digest(f.read_bytes()) for folder in 
 implementation = digest(json.dumps(sources, sort_keys=True, separators=(',', ':')).encode())
 report = {
     'version': json.loads((ROOT/'package.json').read_text())['version'],
-    'dataSchema': 5,
+    'dataSchema': 6,
     'implementationSha256': implementation,
     'sourceHashes': sources,
     'generatedHashes': {name: digest(data) for name, data in expected.items()},
@@ -98,7 +98,7 @@ audit = json.loads((ROOT/'docs/RELEASE-AUDIT.json').read_text())
 audit['packaging'] = {'extractedRebuild':'byte-identical', 'extractedTestsPassed':passed, 'implementationSha256':implementation, 'details':'RELEASE-CONSISTENCY.json'}
 (ROOT/'docs/RELEASE-AUDIT.json').write_text(json.dumps(audit, indent=2)+'\n')
 inventory = [{'path':f.relative_to(ROOT).as_posix(), 'bytes':f.stat().st_size, 'sha256':digest(f.read_bytes())} for f in project_files(ROOT) if f.name!='BUILD-INVENTORY.json']
-(ROOT/'docs/BUILD-INVENTORY.json').write_text(json.dumps({'release':report['version'], 'schema':5, 'files':inventory}, indent=2)+'\n')
+(ROOT/'docs/BUILD-INVENTORY.json').write_text(json.dumps({'release':report['version'], 'schema':6, 'files':inventory}, indent=2)+'\n')
 
 OUT.mkdir(exist_ok=True)
 shutil.copyfile(ROOT/'Glint.html', OUT/'Glint.html')

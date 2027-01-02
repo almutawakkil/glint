@@ -75,6 +75,7 @@
       next=G.validate(next);
       const raw=JSON.stringify(next);
       if(storageWorks){
+        if(baseline && !blocked && JSON.parse(baseline).version===5 && localStorage.getItem(KEY+'.pre-woven')===null)localStorage.setItem(KEY+'.pre-woven',baseline);
         if(baseline && !blocked && JSON.parse(baseline).version===4 && localStorage.getItem(KEY+'.pre-journal')===null)localStorage.setItem(KEY+'.pre-journal',baseline);
         if (baseline && !blocked && JSON.parse(baseline).version === 1 && localStorage.getItem(KEY+'.pre-rc2') === null)
           localStorage.setItem(KEY+'.pre-rc2',baseline);
@@ -125,6 +126,7 @@
   // as a set of layered, blurred translucent forms inside #ambient — the full
   // canvas is the artwork, not one small decorative object.
   function artworkMarkup(c,{scale=1,ribbons=true}={}){
+    if(c.artVersion==='woven-v1')return GlintArt.svg(c.artKey,c.hour,document.documentElement.dataset.theme==='dark',{thumbnail:!ribbons});
     if(c.artVersion==='clock-v1'){const palette=G.clockPalette(c.hour,document.documentElement.dataset.theme==='dark');return '<i class="clock-art" style="--art-first:'+palette.first+';--art-second:'+palette.second+'"></i>';}
     const blobs=c.blobs.map(b=>'<i class="art-blob" style="--x:'+b.x+'%;--y:'+b.y+'%;--size:'+(b.size*scale)+'%;--rot:'+b.rot+'deg;--hue:var(--'+(b.hue==='primary'?c.primary:c.secondary)+')"></i>').join('');
     const bands=ribbons?c.ribbons.map(r=>'<i class="art-ribbon" style="--x:'+r.x+'%;--y:'+r.y+'%;--rot:'+r.rot+'deg;--len:'+(r.length*scale)+'%;--hue:var(--'+(r.hue==='primary'?c.primary:c.secondary)+')"></i>').join(''):'';
@@ -134,10 +136,12 @@
     const c=composeToday(),ambient=$('#ambient');
     ambient.setAttribute('style',atmStyle(c)+';'+lightStyle(c));
     ambient.className='atmosphere';
-    const date=new Date(),palette=G.clockPalette(date.getHours()+date.getMinutes()/60,document.documentElement.dataset.theme==='dark');
+    const date=new Date(),artPalette=GlintArt.palette(today,date.getHours()+date.getMinutes()/60,document.documentElement.dataset.theme==='dark'),palette={bg:artPalette.background,first:artPalette.colors[0],second:artPalette.colors[3]};
     document.body.setAttribute('style','--clock-bg:'+palette.bg+';--clock-first:'+palette.first+';--clock-second:'+palette.second+';');
     ambient.querySelector('.art-layer').innerHTML='';
     ambient.querySelector('.atmosphere__glow').className='atmosphere__glow'+'';
+    const display=$('#daily-art-image'),time=new Date(),artHour=time.getHours()+time.getMinutes()/60,artDark=document.documentElement.dataset.theme==='dark';
+    if(display){const stamp=today+':'+Math.floor(artHour*6)+':'+artDark;if(display.dataset.stamp!==stamp){display.innerHTML=GlintArt.svg(today,artHour,artDark);display.dataset.stamp=stamp;}}
     const hero=$('.hero');if(hero)hero.setAttribute('style',atmStyle(c)+';'+lightStyle(c));
     const banner=$('#active-focus-banner');
     banner.hidden=!db.active||page==='today';
@@ -257,6 +261,13 @@
       (c.proof?'<details class="discovery-proof"><summary>Why it works</summary><p class="small muted">'+esc(c.proof)+'</p></details>':'')+'</article>';
   }
 
+  function shareArt(){
+    const entry=G.discovery(pk,GLINT_CONTENT),dark=document.documentElement.dataset.theme==='dark',svg=GlintArt.svg(today,new Date().getHours()+new Date().getMinutes()/60,dark);
+    // Save a self-contained, offline-readable card. No personal fields enter it.
+    const card='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Glint · '+esc(today)+'</title><style>body{margin:0;background:#151b2c;color:#eee9e3;font:18px/1.6 Georgia}main{max-width:800px;margin:auto}svg{width:100%;display:block}article{padding:32px}small{font:13px system-ui;color:#bcbac7}h1{font-size:26px;font-weight:400}</style><main>'+svg+'<article><small>GLINT · '+esc(today)+' · '+esc(entry.kind)+'</small><h1>'+esc(entry.title)+'</h1><p>'+esc(entry.body)+'</p>'+(entry.sources?'<p><small>Sources: '+entry.sources.map(s=>esc(s)).join(' · ')+'</small></p>':'')+'<small>A little brightness in your day.</small></article></main>';
+    download(card,'glint-card-'+today+'.html','text/html');
+    toast('Saved art and discovery only. No personal entries included.');
+  }
   function renderToday() {
     const d = readDay(), a = G.clockComposition(d,today,new Date().getHours());
     const intentions = d.intentions.map(i =>
@@ -269,6 +280,7 @@
       '<p class="eyebrow dateline">'+esc(formatDate(today))+'</p><h1 class="heading" id="greeting">'+esc(G.message({...d,state:'',direction:'',metrics:{}},today))+'</h1>'+
       (a.completed?'<p class="progress-caption"><span class="progress-stars" aria-hidden="true">'+'★'.repeat(Math.min(a.completed,5))+'</span> '+a.completed+(a.completed===1?' intention completed':' intentions completed')+'</p>':'')+
       '</section>'+
+      '<figure class="daily-art" aria-label="Today’s original generative artwork"><div id="daily-art-image">'+GlintArt.svg(today,new Date().getHours()+new Date().getMinutes()/60,document.documentElement.dataset.theme==='dark')+'</div><figcaption>A little light, just for today.<button id="share-art" class="text-button">Save art & discovery</button></figcaption></figure>'+
       '<section class="intentions panel"><h2 class="panel__title">Today’s intentions</h2>'+
       '<form class="add-intention" id="intention-form"><label for="intention" class="sr-only">Add an intention</label>'+
       '<input id="intention" name="intention" value="'+esc(intentionDraft)+'" placeholder="One thing on your mind…" maxlength="240" autocomplete="off" required>'+
@@ -279,6 +291,7 @@
       '<section class="note-area panel panel--tight" aria-labelledby="reflection-title"><h2 class="panel__title" id="reflection-title">Reflection</h2>'+
       '<label class="sr-only" for="note">Private daily note</label><textarea id="note" maxlength="4000" placeholder="A thought, a lesson, a memory — or advice to remember.">'+esc(d.note)+'</textarea><p class="note-hint" id="note-status">Only on this device.</p></section>'+
       '<details class="check-in panel panel--tight" id="check-in" '+(db.settings.checkInOpen?'open':'')+'><summary><span>Optional trackers</span><span class="summary-hint">Sleep, water & caffeine <b aria-hidden="true">+</b></span></summary><div class="check-in-body">'+trackerMarkup(d)+'<button class="text-button" id="customize">Choose what to show</button></div></details>';
+    $('#share-art').onclick=shareArt;
     const checkIn = $('#check-in');
     checkIn.ontoggle = () => {
       if ($('#check-in') !== checkIn) return;
@@ -784,7 +797,7 @@
     '</div><p class="small muted">A small mark means you left an entry. Your reflections and entries stay here. Older artwork is preserved. Shared puzzles use the Chicago day.</p><section class="history-detail panel"><p class="eyebrow">'+
     esc(formatDate(historySelected).toUpperCase())+
     '</p>'+
-    (has&&d.artVersion==='legacy'?'<details class="historical-art"><summary>Earlier artwork</summary><div class="day-artwork" aria-hidden="true" style="'+atmStyle(detailComposition)+';'+lightStyle(detailComposition)+'"><div class="art-layer">'+artworkMarkup(detailComposition)+'</div></div></details>':'')+
+    (has&&['legacy','woven-v1'].includes(d.artVersion)?'<details class="historical-art"><summary>'+ (d.artVersion==='woven-v1'?'Day’s artwork':'Earlier artwork')+'</summary><div class="day-artwork" aria-hidden="true" style="'+atmStyle(detailComposition)+';'+lightStyle(detailComposition)+'"><div class="art-layer">'+artworkMarkup(detailComposition)+'</div></div></details>':'')+
     '<h3>'+
     (d.note?'Reflection':has?'Your day':'No personal entries.')+
     '</h3>'+
@@ -934,7 +947,7 @@
     }
   }
   function migrationBackup() {
-    try { return localStorage.getItem(KEY+'.pre-journal')||localStorage.getItem(KEY+'.pre-release')||localStorage.getItem(KEY+'.pre-unified')||localStorage.getItem(KEY+'.pre-rc2'); } catch { return null; }
+    try { return localStorage.getItem(KEY+'.pre-woven')||localStorage.getItem(KEY+'.pre-journal')||localStorage.getItem(KEY+'.pre-release')||localStorage.getItem(KEY+'.pre-unified')||localStorage.getItem(KEY+'.pre-rc2'); } catch { return null; }
   }
   $('#export-rc1').onclick = () => {
     const raw = migrationBackup();
@@ -944,7 +957,7 @@
     if (await confirmAction('Remove the local migration backup?',
       'This deletes the original copy currently offered for export. Any other retained original stays available. Your current days stay. Export the original first if you want to keep it.',
       'Remove backup')) {
-      try { const key=localStorage.getItem(KEY+'.pre-journal')!==null?KEY+'.pre-journal':localStorage.getItem(KEY+'.pre-release')!==null?KEY+'.pre-release':localStorage.getItem(KEY+'.pre-unified')!==null?KEY+'.pre-unified':KEY+'.pre-rc2'; localStorage.removeItem(key); $('#migration-backup-info').hidden=!migrationBackup(); toast('Local migration backup removed.'); }
+      try { const key=localStorage.getItem(KEY+'.pre-woven')!==null?KEY+'.pre-woven':localStorage.getItem(KEY+'.pre-journal')!==null?KEY+'.pre-journal':localStorage.getItem(KEY+'.pre-release')!==null?KEY+'.pre-release':localStorage.getItem(KEY+'.pre-unified')!==null?KEY+'.pre-unified':KEY+'.pre-rc2'; localStorage.removeItem(key); $('#migration-backup-info').hidden=!migrationBackup(); toast('Local migration backup removed.'); }
       catch { toast('The browser could not remove this backup.'); }
     }
   };
@@ -1049,7 +1062,7 @@
       }
       )){
         puzzleStarted=null;
-        try { if(storageWorks){localStorage.removeItem(KEY+'.pre-rc2');localStorage.removeItem(KEY+'.pre-unified');localStorage.removeItem(KEY+'.pre-release');localStorage.removeItem(KEY+'.pre-journal');} }
+        try { if(storageWorks){localStorage.removeItem(KEY+'.pre-rc2');localStorage.removeItem(KEY+'.pre-unified');localStorage.removeItem(KEY+'.pre-release');localStorage.removeItem(KEY+'.pre-journal');localStorage.removeItem(KEY+'.pre-woven');} }
         catch { storageAlert('Current entries were cleared, but the browser could not remove the original pre-upgrade migration backup.'); }
         render();
         $('#settings').close();

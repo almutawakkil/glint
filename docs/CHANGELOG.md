@@ -1,10 +1,10 @@
-# 1.4.0-rc.1 — quiet journal revision
+# 1.5.0-rc.1 — woven light
 
-- Simplified Today to intentions, named focus, open reflection and optional sleep/water/caffeine.
-- Retired mood/energy/direction/rhythm/manual color controls while preserving all historical fields/backups.
-- Replaced oversized current wallpaper forms with automatic clock lighting; retained V1 surfaces/type and green completion stars.
-- Added recent-reflection discovery and preserved expandable legacy artwork in History.
-- Introduced original beginner 9×9 daily Sudoku with 44 clues and naked-single verification from shared date 2027-01-02; preserved old mini/UTC records and format-aware history.
-- Added schema-5 preservation and exact original schema-4 recovery.
-- 120 automated tests and 15 real Chromium browser tests pass; rendered 16 time/appearance/viewport views plus V1 references/Sudoku screenshots.
-- Rebuilt standalone/static source consistently. Remote publication blocked by GitHub integration write denial; existing main unchanged.
+- Continued experiment/mathematical-art and preserved all three original studies.
+- Rendered alternative approaches and selected an original harmonic engraved field with daily identity, smooth seasonal colors and local-time luminosity.
+- Integrated a desktop art plate and mobile equivalent without changing personal controls or adding editors/tabs.
+- Added woven-v1 historical versioning and schema-5 exact recovery; preserved clock/legacy art, Sudoku, games and private data.
+- Expanded finite content to111 entries, future-effective January5,2027 with historical windows unchanged.
+- Added a private-safe art/discovery-only HTML card save.
+- 127 automated tests,18 Chromium tests,64 visual cases and high-density desktop checks pass. Standalone/static outputs are regenerated together.
+- Publication uses the existing Pages/root redirect/worker scope; prior production is retained in Git history. Exact deployment status is recorded in PR/Actions.

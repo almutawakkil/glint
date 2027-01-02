@@ -9,7 +9,7 @@ function claude(version=1){return {version,settings:{theme:'dark',retention:'30'
 test('Codex RC2 migrates to current schema without changing compatible personal or puzzle data',()=>{
 const before=schema2();before.days['2026-12-30']=day2();before.days['2026-12-30'].metrics={energy:'low',mood:'content'};before.days['2026-12-30'].intentions=[{id:'x',text:'Rest',done:true}];
 before.puzzles['2026-12-30']={board:G.puzzle('2026-12-30').givens,ms:12000,complete:false};
-const next=G.migrate(before);assert.equal(next.version,5);assert.deepEqual(next.puzzles,before.puzzles);assert.deepEqual(next.days['2026-12-30'],{...before.days['2026-12-30'],manualHue:'',artVersion:'legacy'});assert.deepEqual(next.sourceArchives,[]);
+const next=G.migrate(before);assert.equal(next.version,6);assert.deepEqual(next.puzzles,before.puzzles);assert.deepEqual(next.days['2026-12-30'],{...before.days['2026-12-30'],manualHue:'',artVersion:'legacy'});assert.deepEqual(next.sourceArchives,[]);
 });
 test('Claude V1 and V2 use reviewed imports, preserve exact originals and never guess units/scales/puzzle identity',()=>{
 for(const version of [1,2]){
@@ -48,7 +48,7 @@ const after=G.atmosphere(d);assert.equal(after.primary,'blue');assert(after.prog
 });
 test('first schema-2 write retains the exact original RC2 backup',()=>{
 const original=schema2(),raw=JSON.stringify(original,null,2),h=harness({raw});h.find('#intention').value='One';h.submit('#intention-form');
-assert.equal(h.values.get('glint.personal.v1.pre-unified'),raw);assert.equal(h.db().version,5);
+assert.equal(h.values.get('glint.personal.v1.pre-unified'),raw);assert.equal(h.db().version,6);
 });
 test('removing a displayed original backup does not silently remove another retained original',async()=>{
 const h=harness();h.values.set('glint.personal.v1.pre-rc2','{"version":1}');h.values.set('glint.personal.v1.pre-unified','{"version":2}');

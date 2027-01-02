@@ -676,5 +676,125 @@
     "title": "A modest software update",
     "body": "There is no update so small that it cannot find a reason to restart something at an inconvenient moment.",
     "provenance": "Adapted from supplied Claude original humor"
+  },
+  {
+    "id": "woven-amusement-000",
+    "kind": "Original small amusement",
+    "title": "The Museum of Unnecessary Inventions",
+    "body": "Today’s exhibit is a waterproof towel. It remains completely dry, regardless of how wet you are. The inventor considers this a remarkable success."
+  },
+  {
+    "id": "woven-amusement-001",
+    "kind": "Original small amusement",
+    "title": "Office hours",
+    "body": "The library’s resident cat has begun charging late fees. Payment is accepted in attention. Exact attention, please; no change is available."
+  },
+  {
+    "id": "woven-amusement-002",
+    "kind": "Original small amusement",
+    "title": "A difficult translation",
+    "body": "My printer says it is ready. We appear to have different definitions of that word."
+  },
+  {
+    "id": "woven-amusement-003",
+    "kind": "Original small amusement",
+    "title": "The spare room",
+    "body": "A houseplant has moved into the spare room. It contributes nothing to the rent, but the afternoon light is finally being put to good use."
+  },
+  {
+    "id": "woven-amusement-004",
+    "kind": "Original small amusement",
+    "title": "An independent review",
+    "body": "The teaspoon has given the soup five stars. The fork declined to comment, citing a conflict of utensils."
+  },
+  {
+    "id": "woven-amusement-005",
+    "kind": "Original small amusement",
+    "title": "Early retirement",
+    "body": "The bookmark retired today after years of holding its place. Nobody moved up to replace it. The book says this is exactly the problem."
+  },
+  {
+    "id": "woven-amusement-006",
+    "kind": "Original small amusement",
+    "title": "A small expedition",
+    "body": "I went looking for my glasses. I found an old receipt, three pens and a useful appreciation for the number of surfaces in a room."
+  },
+  {
+    "id": "woven-amusement-007",
+    "kind": "Original small amusement",
+    "title": "Excellent attendance",
+    "body": "The meeting had excellent attendance. Every unfinished thought from last week showed up."
+  },
+  {
+    "id": "woven-amusement-008",
+    "kind": "Original small amusement",
+    "title": "One useful invention",
+    "body": "A reverse umbrella would keep the rain in one place. We already have one of those. It is called a bucket."
+  },
+  {
+    "id": "woven-amusement-009",
+    "kind": "Original small amusement",
+    "title": "The quiet train",
+    "body": "In a miniature railway, a passenger misses their stop. For the first time, someone is delighted that the train keeps going round in circles."
+  },
+  {
+    "id": "woven-amusement-010",
+    "kind": "Original small amusement",
+    "title": "A minor dispute",
+    "body": "The calendar insists it is a new month. The laundry maintains that several matters from the previous one are still outstanding."
+  },
+  {
+    "id": "woven-amusement-011",
+    "kind": "Original small amusement",
+    "title": "The replacement",
+    "body": "I bought a notebook to keep track of my other notebooks. It has settled comfortably into the collection."
+  },
+  {
+    "id": "woven-amusement-012",
+    "kind": "Original small amusement",
+    "title": "A fair question",
+    "body": "If a recipe says to let something rest, may the cook join it? I am willing to supervise from a nearby chair."
+  },
+  {
+    "id": "woven-amusement-013",
+    "kind": "Original small amusement",
+    "title": "A modest proposal",
+    "body": "A clock that runs slightly fast will not make me earlier. It will simply give me another clock to negotiate with."
+  },
+  {
+    "id": "woven-amusement-014",
+    "kind": "Original miniature fiction",
+    "title": "The opening act",
+    "body": "A streetlamp turns on before anyone arrives. Some performances are worth giving to an empty street."
+  },
+  {
+    "id": "woven-amusement-015",
+    "kind": "Original miniature fiction",
+    "title": "A matter of scale",
+    "body": "The smallest shop in town sells very large ideas. Customers leave with empty hands and occasionally need a longer route home."
+  },
+  {
+    "id": "woven-question-000",
+    "kind": "Original thought experiment",
+    "title": "The missing caption",
+    "body": "What ordinary object near you would become interesting if you had to explain it to someone who had never encountered it?"
+  },
+  {
+    "id": "woven-question-001",
+    "kind": "Original thought experiment",
+    "title": "A borrowed sentence",
+    "body": "What piece of practical advice did someone give you that seemed obvious only after you needed it?"
+  },
+  {
+    "id": "woven-question-002",
+    "kind": "Original thought experiment",
+    "title": "The overlooked skill",
+    "body": "What can someone you know do effortlessly that you would enjoy learning, even a little?"
+  },
+  {
+    "id": "woven-question-003",
+    "kind": "Original thought experiment",
+    "title": "A different ending",
+    "body": "If you could keep one small detail from today and forget the rest, which detail would you choose?"
   }
 ];if(typeof module==="object")module.exports=entries;else root.GLINT_CONTENT=entries;})(typeof globalThis!=="undefined"?globalThis:this);

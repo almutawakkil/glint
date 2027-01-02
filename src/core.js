@@ -5,7 +5,7 @@
   else root.Glint = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (V1, Nine) {
   'use strict';
-  const VERSION = 5;
+  const VERSION = 6;
   const {dayKey, dateIndex, rng, elapsed} = V1;
   const clamp01 = n => Math.max(0, Math.min(1, n));
   const SUDOKU_TRANSITION='2027-01-02';
@@ -36,7 +36,7 @@
     ['content', 'Content'], ['hopeful', 'Hopeful'], ['excited', 'Excited'], ['calm', 'Calm'], ['quiet', 'Quiet'], ['sad', 'Sad'], ['unsure', 'Unsure'], ['heavy', 'Heavy']
   ]);
   function blankDay() {
-    return {intentions: [], metrics: {}, state: '', direction: '', manualHue: '', note: '', sessions: [], hour: null, artVersion: 'clock-v1'};
+    return {intentions: [], metrics: {}, state: '', direction: '', manualHue: '', note: '', sessions: [], hour: null, artVersion: 'woven-v1'};
   }
   function empty() {
     return {
@@ -171,7 +171,7 @@
     const completed=day.intentions.filter(i=>i.done).length;
     return {artVersion:'clock-v1',hour:hour??13,blobs:[],ribbons:[],light:{...daylightHour(hour??13),luminosity:1,saturation:1,softness:1.8,drift:40,water:0,caffeine:0,puzzle:0},primary:'neutral',secondary:'neutral',energy:.78,brightness:1,completed,progress:completed?Math.min(.7,.56+.14*(1-Math.exp(-(completed-1)/2))):0,moving:false,words:completed+' intentions completed',explanation:''};
   }
-  const historyComposition=(day,key,hour)=>day.artVersion==='clock-v1'?clockComposition(day,key,hour):composition(day,key,hour);
+  const historyComposition=(day,key,hour)=>day.artVersion==='woven-v1'?{...clockComposition(day,key,hour),artVersion:'woven-v1',artKey:key}:day.artVersion==='clock-v1'?clockComposition(day,key,hour):composition(day,key,hour);
   // Same complete/value/elapsedMs vocabulary as the recreational social mock.
   function gameResult(game, raw) {
     assert(['wordle','krillion'].includes(game),'Unknown game.');
@@ -223,7 +223,7 @@
       assert(DIRECTIONS.some(s => s[0] === (day.direction || '')), 'Invalid direction.');
       assert(['','neutral','sage','amber','blue','lavender','peach','emerald'].includes(day.manualHue || ''),'Invalid chosen color.');
       clean.manualHue = day.manualHue || '';
-      assert(['legacy','clock-v1'].includes(day.artVersion||'legacy'),'Unknown artwork version.');
+      assert(['legacy','clock-v1','woven-v1'].includes(day.artVersion||'legacy'),'Unknown artwork version.');
       clean.artVersion=day.artVersion||'legacy';
       clean.state = day.state || '';
       clean.direction = day.direction || '';
@@ -288,6 +288,7 @@
   function migrate(raw) {
     assert(raw && typeof raw === 'object', 'Unreadable backup. Nothing was overwritten.');
     if (raw.version === VERSION) return validate(raw);
+    if (raw.version === 5) return validate({...raw,version:VERSION});
     if (raw.version === 4) return validate({...raw,version:VERSION});
     if (raw.version === 3) return validate({...raw,version:VERSION});
     if (raw.version === 2) {
@@ -316,8 +317,10 @@
   function discovery(key, entries) {
     // Freeze the old slot schedule; extend only at an explicit future shared date.
     if(key<'2027-01-01')return V1.discovery(key,entries.slice(0,68));
-    const index=dateIndex(key)-dateIndex('2027-01-01');
-    return entries[((index%entries.length)+entries.length)%entries.length];
+    const expanded=key>='2027-01-05';let pool=entries.slice(0,91);
+    if(expanded){const originals=entries.slice(4,91).concat(entries.slice(0,4)),fresh=entries.slice(91);pool=[];let cursor=0;for(const entry of fresh){pool.push(entry);pool.push(...originals.slice(cursor,cursor+4));cursor+=4;}pool.push(...originals.slice(cursor));}
+    const index=dateIndex(key)-dateIndex(expanded?'2027-01-05':'2027-01-01');
+    return pool[((index%pool.length)+pool.length)%pool.length];
   }
   return {
     VERSION, RESET, SUDOKU_TRANSITION, clockPalette, clockComposition, historyComposition, DIRECTIONS, RHYTHMS, MOODS, VOICE, dayKey, puzzleKey, dateIndex, rng, puzzle, candidates,
